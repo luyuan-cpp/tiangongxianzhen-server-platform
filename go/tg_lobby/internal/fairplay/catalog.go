@@ -151,6 +151,12 @@ func DefaultCatalog() []StoreItem {
 			IconKey: "design-kit/icon-network", Description: "含 8 枚春节招财道家Q版局内快捷表情与红灯笼气泡（0数值）。",
 		},
 		{
+			SkuID: "fx_party_firework", Name: "仙阵同乐烟花 · 全队喜庆特效礼盒", Category: "social_fx", PlatformTier: "all",
+			PriceCents: 600, SpiritJadePrice: 80, CombatBonus: 0, IsGacha: false, Expires: false,
+			SharesVisualWithParty: true, IconKey: "design-kit/notice_icon",
+			Description: "联机对局燃放全屏春节招财烟花，全队成员可领少量外观灵玉（设周上限防蹲点，0数值）。",
+		},
+		{
 			SkuID: "bundle_spring_fortune_deluxe", Name: "新春纳财全图尊享组合礼盒（7折直购）", Category: "bundle", PlatformTier: "all",
 			PriceCents: 3800, SpiritJadePrice: 0, CombatBonus: 0, IsGacha: false, Expires: false,
 			SharesVisualWithParty: true, IconKey: "design-kit/factory-scene",
@@ -199,6 +205,33 @@ func DefaultPassVolumes() []PassVolumeDef {
 
 func DefaultPassTiers() []PassTierDef {
 	return DefaultPassVolumes()[0].Tiers
+}
+
+// SeriesBundleDef supports Steam-style Complete-the-Set 8.5x discount on missing items only.
+type SeriesBundleDef struct {
+	SeriesID    string   `json:"series_id"`
+	Name        string   `json:"name"`
+	DiscountBps int      `json:"discount_bps"` // 8500 = 8.5折
+	MemberSkus  []string `json:"member_skus"`
+	CombatBonus int      `json:"combat_bonus"` // Always 0
+}
+
+func DefaultSeriesBundles() []SeriesBundleDef {
+	return []SeriesBundleDef{
+		{
+			SeriesID:    "spring_wealth_series",
+			Name:        "新春招财典藏合集（按缺口 8.5 折补齐）",
+			DiscountBps: 8500,
+			MemberSkus: []string{
+				"map_skin_spring_wealth_set",
+				"skin_caishen_qdao",
+				"vfx_golden_ingot_array",
+				"theme_spring_wealth_hall",
+				"emote_spring_wealth_pack",
+			},
+			CombatBonus: 0,
+		},
+	}
 }
 
 // Validate enforces all four player-experience redlines and zero-P2W invariants at boot and test time.

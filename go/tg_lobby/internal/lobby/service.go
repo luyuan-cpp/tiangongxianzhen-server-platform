@@ -17,30 +17,43 @@ import (
 	"time"
 
 	"github.com/luyuan-cpp/tiangongxianzhen-server-platform/go/tg_lobby/internal/fairplay"
+	"github.com/luyuan-cpp/tiangongxianzhen-server-platform/go/tg_lobby/internal/xuanming"
 )
 
 type PlayerRecord struct {
-	PlayerID            string
-	Channel             string
-	PlatformTier        string
-	ExternalUserID      string
-	Nickname            string
-	SpiritJade          int
-	PassXP              int // Tracks XP in default/active volume for backward compatibility
-	ActivePassVolumeID  string
-	VolumeXP            map[string]int
-	OwnsAdFreeCard      bool
-	OwnsPermanentPass   bool
-	EquippedSkinID      string
-	EquippedMapSkinID   string
-	TrialMapSkinID      string // 1-match voluntary-ad trial of full-map skin set
-	EquippedRoomThemeID string
+	PlayerID             string
+	Channel              string
+	PlatformTier         string
+	ExternalUserID       string
+	Nickname             string
+	SpiritJade           int
+	PassXP               int // Tracks XP in default/active volume for backward compatibility
+	ActivePassVolumeID   string
+	VolumeXP             map[string]int
+	OwnsAdFreeCard       bool
+	OwnsPermanentPass    bool
+	EquippedSkinID       string
+	EquippedMapSkinID    string
+	TrialMapSkinID       string // 1-match voluntary-ad trial of full-map skin set
+	EquippedRoomThemeID  string
 	ExtraEncounterReroll bool
-	OwnedSkus           map[string]bool
-	ClaimedVolumeTiers  map[string]map[int]bool
-	Achievements        map[string]bool
-	CloudRevision       int
-	CloudPayloadJSON    string
+	OwnedSkus            map[string]bool
+	ClaimedVolumeTiers   map[string]map[int]bool
+	Achievements         map[string]bool
+	CloudRevision        int
+	CloudPayloadJSON     string
+
+	// Xuanming-inspired zero-chore / zero-P2W progression & loadout state
+	RolloverPool         xuanming.RolloverPoolState
+	FireworkWeekStartMs  int64
+	FireworkJadeThisWeek int
+	SeasonLastTerm       int
+	SeasonPoints         int
+	UnlockedHonors       map[int]bool
+	RetroTargetSeasonID  int
+	RetroProgress        map[int]int
+	ActiveLoadoutSlot    int
+	Loadouts             map[int]xuanming.BuildLoadoutPreset
 }
 
 type PartyMember struct {
@@ -78,10 +91,13 @@ type Service struct {
 	catalogByID    map[string]fairplay.StoreItem
 	passVolumes    []fairplay.PassVolumeDef
 	passVolByID    map[string]fairplay.PassVolumeDef
+	seriesByID     map[string]fairplay.SeriesBundleDef
 	players        map[string]*PlayerRecord
 	byExternalKey  map[string]string
 	partiesByCode  map[string]*PartyRoom
 	partiesByID    map[string]*PartyRoom
+	matchQueues    map[int][]*matchQueueUnit
+	playerMatch    map[string]*matchTicketState
 	nextSeq        int
 }
 
@@ -100,6 +116,10 @@ func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*
 	for _, v := range vols {
 		volByID[v.VolumeID] = v
 	}
+	seriesByID := make(map[string]fairplay.SeriesBundleDef)
+	for _, sb := range fairplay.DefaultSeriesBundles() {
+		seriesByID[sb.SeriesID] = sb
+	}
 	return &Service{
 		secret:         secret,
 		battleBaseURL:  strings.TrimRight(battleBaseURL, "/"),
@@ -111,10 +131,13 @@ func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*
 		catalogByID:    byID,
 		passVolumes:    vols,
 		passVolByID:    volByID,
+		seriesByID:     seriesByID,
 		players:        make(map[string]*PlayerRecord),
 		byExternalKey:  make(map[string]string),
 		partiesByCode:  make(map[string]*PartyRoom),
 		partiesByID:    make(map[string]*PartyRoom),
+		matchQueues:    make(map[int][]*matchQueueUnit),
+		playerMatch:    make(map[string]*matchTicketState),
 		nextSeq:        1000,
 	}, nil
 }
@@ -141,6 +164,7 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("/api/v1/party/start", s.handlePartyStart)
 	mux.HandleFunc("/api/v1/party/reconnect", s.handlePartyReconnect)
 	mux.HandleFunc("/api/v1/match/settle", s.handleMatchSettle)
+	s.registerXuanmingRoutes(mux)
 	return corsMiddleware(mux)
 }
 
@@ -247,6 +271,11 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) {
 			Achievements:       make(map[string]bool),
 			CloudRevision:      0,
 			CloudPayloadJSON:   "{}",
+			RolloverPool:       xuanming.AdvanceRolloverPool(xuanming.RolloverPoolState{}, time.Now().UnixMilli()),
+			UnlockedHonors:     make(map[int]bool),
+			RetroProgress:      make(map[int]int),
+			ActiveLoadoutSlot:  1,
+			Loadouts:           defaultLoadoutMap(),
 		}
 		s.players[pid] = rec
 		s.byExternalKey[extKey] = pid
@@ -1005,14 +1034,22 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 		Nickname    string `json:"nickname"`
 		SkinID      string `json:"skin_id"`
 		RoomThemeID string `json:"room_theme_id"`
+		Skill1ID    string `json:"skill_1_id"`
+		Skill2ID    string `json:"skill_2_id"`
+		SealID      string `json:"seal_id"`
 		CombatBonus int    `json:"combat_bonus"`
 	}
 	seeds := make([]seed, 0, len(room.Members))
 	for _, m := range room.Members {
+		ld := s.activeLoadoutLocked(m.PlayerID)
 		seeds = append(seeds, seed{
-			PlayerID: m.PlayerID, Nickname: m.Nickname, SkinID: m.SkinID, RoomThemeID: m.RoomThemeID, CombatBonus: 0,
+			PlayerID: m.PlayerID, Nickname: m.Nickname, SkinID: m.SkinID, RoomThemeID: m.RoomThemeID,
+			Skill1ID: ld.Skill1ID, Skill2ID: ld.Skill2ID, SealID: ld.SealID, CombatBonus: 0,
 		})
 	}
+	nowMs := time.Now().UnixMilli()
+	weeklyAffix := xuanming.ResolveWeeklyAffix(nowMs)
+	activeSeason := xuanming.ResolveActiveSeason(nowMs)
 	battlePayload, _ := json.Marshal(struct {
 		RoomID              string   `json:"room_id"`
 		RoomCode            string   `json:"room_code"`
@@ -1020,6 +1057,8 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 		MapID               string   `json:"map_id"`
 		MaxWaves            int      `json:"max_waves"`
 		ExtraRerolls        int      `json:"extra_rerolls"`
+		WeeklyAffixID       int      `json:"weekly_affix_id"`
+		SeasonID            int      `json:"season_id"`
 		Affixes             []string `json:"affixes"`
 		SharedThemeID       string   `json:"shared_theme_id"`
 		SharedMapSkinID     string   `json:"shared_map_skin_id"`
@@ -1032,6 +1071,8 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 		MapID:               room.MapID,
 		MaxWaves:            room.MaxWaves,
 		ExtraRerolls:        extraRerolls,
+		WeeklyAffixID:       weeklyAffix.ID,
+		SeasonID:            activeSeason.ActiveSeasonID,
 		Affixes:             room.Affixes,
 		SharedThemeID:       sharedTheme,
 		SharedMapSkinID:     sharedMapSkin,
@@ -1130,6 +1171,7 @@ func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
 	if room, ok := s.partiesByID[cb.RoomID]; ok {
 		room.Status = "finished"
 	}
+	nowMs := time.Now().UnixMilli()
 	for _, p := range cb.Players {
 		rec, ok := s.players[p.PlayerID]
 		if !ok {
@@ -1137,7 +1179,20 @@ func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
 		}
 		rec.VolumeXP[rec.ActivePassVolumeID] += p.PassXPEarned
 		rec.PassXP = rec.VolumeXP[rec.ActivePassVolumeID]
-		rec.SpiritJade += p.SpiritJade
+		// Rollover pool grants 2x Spirit Jade bonus from accumulated anti-chore weekly reservoir
+		rec.RolloverPool = xuanming.AdvanceRolloverPool(rec.RolloverPool, nowMs)
+		poolAvail := rec.RolloverPool.PoolCap - rec.RolloverPool.Used
+		bonusFromPool := p.SpiritJade
+		if bonusFromPool > poolAvail {
+			bonusFromPool = poolAvail
+		}
+		if bonusFromPool > 0 {
+			rec.RolloverPool.Used += bonusFromPool
+		}
+		rec.SpiritJade += p.SpiritJade + bonusFromPool
+		// Award light 12-point season progress + free retro honor overflow
+		s.applySeasonSettlementLocked(rec, cb.Victory, nowMs)
+
 		if cb.Victory {
 			rec.Achievements["ach_first_victory"] = true
 		}
