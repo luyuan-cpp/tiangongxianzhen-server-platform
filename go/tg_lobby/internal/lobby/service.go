@@ -26,13 +26,18 @@ type PlayerRecord struct {
 	ExternalUserID      string
 	Nickname            string
 	SpiritJade          int
-	PassXP              int
+	PassXP              int // Tracks XP in default/active volume for backward compatibility
+	ActivePassVolumeID  string
+	VolumeXP            map[string]int
 	OwnsAdFreeCard      bool
 	OwnsPermanentPass   bool
 	EquippedSkinID      string
+	EquippedMapSkinID   string
+	TrialMapSkinID      string // 1-match voluntary-ad trial of full-map skin set
 	EquippedRoomThemeID string
+	ExtraEncounterReroll bool
 	OwnedSkus           map[string]bool
-	ClaimedPassTiers    map[int]bool
+	ClaimedVolumeTiers  map[string]map[int]bool
 	Achievements        map[string]bool
 	CloudRevision       int
 	CloudPayloadJSON    string
@@ -42,6 +47,7 @@ type PartyMember struct {
 	PlayerID    string `json:"player_id"`
 	Nickname    string `json:"nickname"`
 	SkinID      string `json:"skin_id"`
+	MapSkinID   string `json:"map_skin_id"`
 	RoomThemeID string `json:"room_theme_id"`
 	Ready       bool   `json:"ready"`
 	CombatBonus int    `json:"combat_bonus"`
@@ -52,6 +58,7 @@ type PartyRoom struct {
 	RoomCode     string
 	HostPlayerID string
 	Mode         string
+	MapID        string
 	MaxWaves     int
 	Status       string // waiting | in_battle | finished
 	Affixes      []string
@@ -60,33 +67,38 @@ type PartyRoom struct {
 }
 
 type Service struct {
-	mu              sync.RWMutex
-	secret          string
-	battleBaseURL   string
-	battlePublicWS  string
-	publicCallback  string
-	httpCli         *http.Client
-	policy          fairplay.Policy
-	catalog         []fairplay.StoreItem
-	catalogByID     map[string]fairplay.StoreItem
-	passTiers       []fairplay.PassTierDef
-	players         map[string]*PlayerRecord
-	byExternalKey   map[string]string
-	partiesByCode   map[string]*PartyRoom
-	partiesByID     map[string]*PartyRoom
-	nextSeq         int
+	mu             sync.RWMutex
+	secret         string
+	battleBaseURL  string
+	battlePublicWS string
+	publicCallback string
+	httpCli        *http.Client
+	policy         fairplay.Policy
+	catalog        []fairplay.StoreItem
+	catalogByID    map[string]fairplay.StoreItem
+	passVolumes    []fairplay.PassVolumeDef
+	passVolByID    map[string]fairplay.PassVolumeDef
+	players        map[string]*PlayerRecord
+	byExternalKey  map[string]string
+	partiesByCode  map[string]*PartyRoom
+	partiesByID    map[string]*PartyRoom
+	nextSeq        int
 }
 
 func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*Service, error) {
 	pol := fairplay.DefaultPolicy()
 	cat := fairplay.DefaultCatalog()
-	tiers := fairplay.DefaultPassTiers()
-	if err := fairplay.Validate(pol, cat, tiers); err != nil {
+	vols := fairplay.DefaultPassVolumes()
+	if err := fairplay.Validate(pol, cat, vols); err != nil {
 		return nil, err
 	}
 	byID := make(map[string]fairplay.StoreItem, len(cat))
 	for _, it := range cat {
 		byID[it.SkuID] = it
+	}
+	volByID := make(map[string]fairplay.PassVolumeDef, len(vols))
+	for _, v := range vols {
+		volByID[v.VolumeID] = v
 	}
 	return &Service{
 		secret:         secret,
@@ -97,7 +109,8 @@ func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*
 		policy:         pol,
 		catalog:        cat,
 		catalogByID:    byID,
-		passTiers:      tiers,
+		passVolumes:    vols,
+		passVolByID:    volByID,
 		players:        make(map[string]*PlayerRecord),
 		byExternalKey:  make(map[string]string),
 		partiesByCode:  make(map[string]*PartyRoom),
@@ -115,8 +128,11 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("/api/v1/cloudsave/put", s.handleCloudSavePut)
 	mux.HandleFunc("/api/v1/store/catalog", s.handleStoreCatalog)
 	mux.HandleFunc("/api/v1/store/purchase", s.handleStorePurchase)
+	mux.HandleFunc("/api/v1/cosmetics/equip", s.handleCosmeticsEquip)
 	mux.HandleFunc("/api/v1/ads/rewarded", s.handleVoluntaryRewardedAd)
 	mux.HandleFunc("/api/v1/pass/status", s.handlePassStatus)
+	mux.HandleFunc("/api/v1/pass/volumes", s.handlePassVolumes)
+	mux.HandleFunc("/api/v1/pass/activate", s.handlePassActivate)
 	mux.HandleFunc("/api/v1/pass/claim", s.handlePassClaim)
 	mux.HandleFunc("/api/v1/party/create", s.handlePartyCreate)
 	mux.HandleFunc("/api/v1/party/join", s.handlePartyJoin)
@@ -149,12 +165,14 @@ func (s *Service) handleHealth(w http.ResponseWriter, r *http.Request) {
 		UpstreamIsolated  bool   `json:"upstream_isolated"`
 		FairPlayValidated bool   `json:"fairplay_validated"`
 		CombatBonusMax    int    `json:"combat_bonus_max"`
+		PassVolumeCount   int    `json:"pass_volume_count"`
 	}{
 		OK:                true,
 		Service:           "tiangongxianzhen-tg-lobby",
 		UpstreamIsolated:  true,
 		FairPlayValidated: true,
 		CombatBonusMax:    0,
+		PassVolumeCount:   len(s.passVolumes),
 	})
 }
 
@@ -178,8 +196,10 @@ type loginResp struct {
 	PlatformTier        string   `json:"platform_tier"`
 	SpiritJade          int      `json:"spirit_jade"`
 	PassXP              int      `json:"pass_xp"`
+	ActivePassVolumeID  string   `json:"active_pass_volume_id"`
 	OwnsAdFreeCard      bool     `json:"owns_ad_free_card"`
 	EquippedSkinID      string   `json:"equipped_skin_id"`
+	EquippedMapSkinID   string   `json:"equipped_map_skin_id"`
 	EquippedRoomThemeID string   `json:"equipped_room_theme_id"`
 	OwnedSkus           []string `json:"owned_skus"`
 	Achievements        []string `json:"achievements"`
@@ -211,19 +231,22 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if !exists {
 		s.nextSeq++
 		pid = fmt.Sprintf("tg_u_%d", s.nextSeq)
+		defaultVol := s.passVolumes[0].VolumeID
 		rec = &PlayerRecord{
-			PlayerID:         pid,
-			Channel:          req.Channel,
-			PlatformTier:     req.PlatformTier,
-			ExternalUserID:   req.ExternalUserID,
-			Nickname:         req.Nickname,
-			SpiritJade:       200,
-			OwnsAdFreeCard:   req.PlatformTier == "pc_console",
-			OwnedSkus:        make(map[string]bool),
-			ClaimedPassTiers: make(map[int]bool),
-			Achievements:     make(map[string]bool),
-			CloudRevision:    0,
-			CloudPayloadJSON: "{}",
+			PlayerID:           pid,
+			Channel:            req.Channel,
+			PlatformTier:       req.PlatformTier,
+			ExternalUserID:     req.ExternalUserID,
+			Nickname:           req.Nickname,
+			SpiritJade:         200,
+			ActivePassVolumeID: defaultVol,
+			VolumeXP:           map[string]int{defaultVol: 0},
+			OwnsAdFreeCard:     req.PlatformTier == "pc_console",
+			OwnedSkus:          make(map[string]bool),
+			ClaimedVolumeTiers: make(map[string]map[int]bool),
+			Achievements:       make(map[string]bool),
+			CloudRevision:      0,
+			CloudPayloadJSON:   "{}",
 		}
 		s.players[pid] = rec
 		s.byExternalKey[extKey] = pid
@@ -238,15 +261,24 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) {
 		Nickname:            rec.Nickname,
 		PlatformTier:        rec.PlatformTier,
 		SpiritJade:          rec.SpiritJade,
-		PassXP:              rec.PassXP,
+		PassXP:              rec.VolumeXP[rec.ActivePassVolumeID],
+		ActivePassVolumeID:  rec.ActivePassVolumeID,
 		OwnsAdFreeCard:      rec.OwnsAdFreeCard,
 		EquippedSkinID:      rec.EquippedSkinID,
+		EquippedMapSkinID:   effectiveMapSkin(rec),
 		EquippedRoomThemeID: rec.EquippedRoomThemeID,
 		OwnedSkus:           sortedKeys(rec.OwnedSkus),
 		Achievements:        sortedKeys(rec.Achievements),
 	}
 	s.mu.Unlock()
 	writeJSON(w, http.StatusOK, resp)
+}
+
+func effectiveMapSkin(rec *PlayerRecord) string {
+	if rec.EquippedMapSkinID != "" {
+		return rec.EquippedMapSkinID
+	}
+	return rec.TrialMapSkinID
 }
 
 type cloudSaveReq struct {
@@ -380,47 +412,34 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		msg = fmt.Sprintf("已成功赠礼 %s 给好友 %s（0 数值纯外观）", item.Name, recipient.Nickname)
 	}
 	writeJSON(w, http.StatusOK, struct {
-		OK             bool     `json:"ok"`
-		SkuID          string   `json:"sku_id"`
-		CombatBonus    int      `json:"combat_bonus"`
-		OwnsAdFreeCard bool     `json:"owns_ad_free_card"`
-		Message        string   `json:"message"`
-		OwnedSkus      []string `json:"owned_skus"`
+		OK                  bool     `json:"ok"`
+		SkuID               string   `json:"sku_id"`
+		CombatBonus         int      `json:"combat_bonus"`
+		OwnsAdFreeCard      bool     `json:"owns_ad_free_card"`
+		EquippedMapSkinID   string   `json:"equipped_map_skin_id"`
+		EquippedRoomThemeID string   `json:"equipped_room_theme_id"`
+		ActivePassVolumeID  string   `json:"active_pass_volume_id"`
+		Message             string   `json:"message"`
+		OwnedSkus           []string `json:"owned_skus"`
 	}{
-		OK:             true,
-		SkuID:          item.SkuID,
-		CombatBonus:    0,
-		OwnsAdFreeCard: recipient.OwnsAdFreeCard,
-		Message:        msg,
-		OwnedSkus:      sortedKeys(recipient.OwnedSkus),
+		OK:                  true,
+		SkuID:               item.SkuID,
+		CombatBonus:         0,
+		OwnsAdFreeCard:      recipient.OwnsAdFreeCard,
+		EquippedMapSkinID:   effectiveMapSkin(recipient),
+		EquippedRoomThemeID: recipient.EquippedRoomThemeID,
+		ActivePassVolumeID:  recipient.ActivePassVolumeID,
+		Message:             msg,
+		OwnedSkus:           sortedKeys(recipient.OwnedSkus),
 	})
 }
 
-func (s *Service) grantSkuLocked(rec *PlayerRecord, item fairplay.StoreItem) {
-	rec.OwnedSkus[item.SkuID] = true
-	switch item.Category {
-	case "ad_free_card":
-		rec.OwnsAdFreeCard = true
-	case "permanent_pass":
-		rec.OwnsPermanentPass = true
-	case "skin":
-		rec.EquippedSkinID = item.SkuID
-	case "room_theme":
-		rec.EquippedRoomThemeID = item.SkuID
-	case "bundle":
-		rec.OwnedSkus["skin_caishen_qdao"] = true
-		rec.OwnedSkus["vfx_golden_ingot_array"] = true
-		rec.OwnedSkus["theme_spring_wealth_hall"] = true
-		rec.OwnedSkus["emote_spring_wealth_pack"] = true
-		rec.EquippedSkinID = "skin_caishen_qdao"
-		rec.EquippedRoomThemeID = "theme_spring_wealth_hall"
-	}
-}
-
-func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Request) {
+func (s *Service) handleCosmeticsEquip(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		PlayerID    string `json:"player_id"`
-		PlacementID string `json:"placement_id"`
+		SkinID      string `json:"skin_id"`
+		MapSkinID   string `json:"map_skin_id"`
+		RoomThemeID string `json:"room_theme_id"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
@@ -433,26 +452,132 @@ func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Reque
 		writeErr(w, http.StatusNotFound, "player not found")
 		return
 	}
-	rec.SpiritJade += 30
-	rec.PassXP += 25
-	msg := "已发放自愿激励奖励（锦上添花，绝不强制弹窗）"
-	if rec.OwnsAdFreeCard {
-		msg = "永久免广告特权卡生效：直接跳过广告领取奖励！"
+	if req.SkinID != "" {
+		if !rec.OwnedSkus[req.SkinID] {
+			writeErr(w, http.StatusForbidden, "skin not owned")
+			return
+		}
+		rec.EquippedSkinID = req.SkinID
+	}
+	if req.MapSkinID != "" {
+		if !rec.OwnedSkus[req.MapSkinID] {
+			writeErr(w, http.StatusForbidden, "map skin set not owned")
+			return
+		}
+		rec.EquippedMapSkinID = req.MapSkinID
+	}
+	if req.RoomThemeID != "" {
+		if !rec.OwnedSkus[req.RoomThemeID] {
+			writeErr(w, http.StatusForbidden, "room theme not owned")
+			return
+		}
+		rec.EquippedRoomThemeID = req.RoomThemeID
 	}
 	writeJSON(w, http.StatusOK, struct {
-		OK               bool   `json:"ok"`
-		AdSkippedViaCard bool   `json:"ad_skipped_via_card"`
-		BonusSpiritJade  int    `json:"bonus_spirit_jade"`
-		BonusPassXP      int    `json:"bonus_pass_xp"`
-		CombatBonus      int    `json:"combat_bonus"`
-		Message          string `json:"message"`
+		OK                  bool   `json:"ok"`
+		EquippedSkinID      string `json:"equipped_skin_id"`
+		EquippedMapSkinID   string `json:"equipped_map_skin_id"`
+		EquippedRoomThemeID string `json:"equipped_room_theme_id"`
+		CombatBonus         int    `json:"combat_bonus"`
 	}{
-		OK:               true,
-		AdSkippedViaCard: rec.OwnsAdFreeCard,
-		BonusSpiritJade:  30,
-		BonusPassXP:      25,
-		CombatBonus:      0,
-		Message:          msg,
+		OK:                  true,
+		EquippedSkinID:      rec.EquippedSkinID,
+		EquippedMapSkinID:   effectiveMapSkin(rec),
+		EquippedRoomThemeID: rec.EquippedRoomThemeID,
+		CombatBonus:         0,
+	})
+}
+
+func (s *Service) grantSkuLocked(rec *PlayerRecord, item fairplay.StoreItem) {
+	rec.OwnedSkus[item.SkuID] = true
+	switch item.Category {
+	case "ad_free_card":
+		rec.OwnsAdFreeCard = true
+	case "coop_4pack":
+		rec.OwnedSkus["emote_spring_wealth_pack"] = true
+	case "permanent_pass":
+		rec.OwnsPermanentPass = true
+		if item.PassVolumeID != "" {
+			rec.ActivePassVolumeID = item.PassVolumeID
+		}
+	case "skin":
+		rec.EquippedSkinID = item.SkuID
+	case "map_skin_set":
+		rec.EquippedMapSkinID = item.SkuID
+	case "room_theme":
+		rec.EquippedRoomThemeID = item.SkuID
+	case "bundle":
+		rec.OwnedSkus["map_skin_spring_wealth_set"] = true
+		rec.OwnedSkus["skin_caishen_qdao"] = true
+		rec.OwnedSkus["vfx_golden_ingot_array"] = true
+		rec.OwnedSkus["theme_spring_wealth_hall"] = true
+		rec.OwnedSkus["emote_spring_wealth_pack"] = true
+		rec.EquippedMapSkinID = "map_skin_spring_wealth_set"
+		rec.EquippedSkinID = "skin_caishen_qdao"
+		rec.EquippedRoomThemeID = "theme_spring_wealth_hall"
+	}
+}
+
+func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		PlayerID    string `json:"player_id"`
+		PlacementID string `json:"placement_id"` // post_match_jade_double | encounter_extra_reroll | trial_map_skin_1match
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rec, ok := s.players[req.PlayerID]
+	if !ok {
+		writeErr(w, http.StatusNotFound, "player not found")
+		return
+	}
+	bonusJade := 30
+	bonusXP := 25
+	grantedTrialSkin := ""
+	grantedExtraReroll := false
+	switch req.PlacementID {
+	case "trial_map_skin_1match":
+		rec.TrialMapSkinID = "map_skin_spring_wealth_set"
+		grantedTrialSkin = rec.TrialMapSkinID
+		bonusJade = 15
+	case "encounter_extra_reroll":
+		rec.ExtraEncounterReroll = true
+		grantedExtraReroll = true
+		bonusJade = 10
+	case "post_match_jade_double":
+		bonusJade = 60
+	}
+	rec.SpiritJade += bonusJade
+	rec.VolumeXP[rec.ActivePassVolumeID] += bonusXP
+	rec.PassXP = rec.VolumeXP[rec.ActivePassVolumeID]
+
+	msg := "已发放自愿激励奖励（锦上添花，绝不强制弹窗）"
+	if rec.OwnsAdFreeCard {
+		msg = "永久免广告特权卡生效：直接跳过广告秒领奖励！"
+	}
+	writeJSON(w, http.StatusOK, struct {
+		OK                  bool   `json:"ok"`
+		AdSkippedViaCard    bool   `json:"ad_skipped_via_card"`
+		PlacementID         string `json:"placement_id"`
+		BonusSpiritJade     int    `json:"bonus_spirit_jade"`
+		BonusPassXP         int    `json:"bonus_pass_xp"`
+		GrantedTrialMapSkin string `json:"granted_trial_map_skin"`
+		GrantedExtraReroll  bool   `json:"granted_extra_reroll"`
+		CombatBonus         int    `json:"combat_bonus"`
+		Message             string `json:"message"`
+	}{
+		OK:                  true,
+		AdSkippedViaCard:    rec.OwnsAdFreeCard,
+		PlacementID:         req.PlacementID,
+		BonusSpiritJade:     bonusJade,
+		BonusPassXP:         bonusXP,
+		GrantedTrialMapSkin: grantedTrialSkin,
+		GrantedExtraReroll:  grantedExtraReroll,
+		CombatBonus:         0,
+		Message:             msg,
 	})
 }
 
@@ -466,7 +591,53 @@ type passTierView struct {
 	Claimed     bool   `json:"claimed"`
 }
 
+type passVolumeView struct {
+	VolumeID    string         `json:"volume_id"`
+	Title       string         `json:"title"`
+	SkuID       string         `json:"sku_id"`
+	Owned       bool           `json:"owned"`
+	Active      bool           `json:"active"`
+	Expires     bool           `json:"expires"` // Always false
+	CurrentXP   int            `json:"current_xp"`
+	Description string         `json:"description"`
+	Tiers       []passTierView `json:"tiers"`
+}
+
 func (s *Service) handlePassStatus(w http.ResponseWriter, r *http.Request) {
+	pid := r.URL.Query().Get("player_id")
+	volID := r.URL.Query().Get("volume_id")
+	s.mu.RLock()
+	rec, ok := s.players[pid]
+	if !ok {
+		s.mu.RUnlock()
+		writeErr(w, http.StatusNotFound, "player not found")
+		return
+	}
+	if volID == "" {
+		volID = rec.ActivePassVolumeID
+	}
+	vol, vok := s.passVolByID[volID]
+	if !vok {
+		vol = s.passVolumes[0]
+	}
+	views := s.buildPassViewsLocked(rec, vol)
+	owned := rec.OwnedSkus[vol.SkuID] || rec.OwnsPermanentPass
+	xp := rec.VolumeXP[vol.VolumeID]
+	s.mu.RUnlock()
+	writeJSON(w, http.StatusOK, struct {
+		OK        bool           `json:"ok"`
+		VolumeID  string         `json:"volume_id"`
+		Title     string         `json:"title"`
+		Owned     bool           `json:"owned"`
+		Expires   bool           `json:"expires"` // Always false
+		CurrentXP int            `json:"current_xp"`
+		Tiers     []passTierView `json:"tiers"`
+	}{
+		OK: true, VolumeID: vol.VolumeID, Title: vol.Title, Owned: owned, Expires: false, CurrentXP: xp, Tiers: views,
+	})
+}
+
+func (s *Service) handlePassVolumes(w http.ResponseWriter, r *http.Request) {
 	pid := r.URL.Query().Get("player_id")
 	s.mu.RLock()
 	rec, ok := s.players[pid]
@@ -475,24 +646,69 @@ func (s *Service) handlePassStatus(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "player not found")
 		return
 	}
-	views := s.buildPassViewsLocked(rec)
-	owned := rec.OwnsPermanentPass
-	xp := rec.PassXP
+	list := make([]passVolumeView, 0, len(s.passVolumes))
+	for _, v := range s.passVolumes {
+		list = append(list, passVolumeView{
+			VolumeID:    v.VolumeID,
+			Title:       v.Title,
+			SkuID:       v.SkuID,
+			Owned:       rec.OwnedSkus[v.SkuID],
+			Active:      rec.ActivePassVolumeID == v.VolumeID,
+			Expires:     false,
+			CurrentXP:   rec.VolumeXP[v.VolumeID],
+			Description: v.Description,
+			Tiers:       s.buildPassViewsLocked(rec, v),
+		})
+	}
+	activeVol := rec.ActivePassVolumeID
 	s.mu.RUnlock()
 	writeJSON(w, http.StatusOK, struct {
-		OK        bool           `json:"ok"`
-		Owned     bool           `json:"owned"`
-		Expires   bool           `json:"expires"` // Always false
-		CurrentXP int            `json:"current_xp"`
-		Tiers     []passTierView `json:"tiers"`
+		OK                 bool             `json:"ok"`
+		ActivePassVolumeID string           `json:"active_pass_volume_id"`
+		AnyVolumeExpires   bool             `json:"any_volume_expires"` // Always false
+		Volumes            []passVolumeView `json:"volumes"`
 	}{
-		OK: true, Owned: owned, Expires: false, CurrentXP: xp, Tiers: views,
+		OK: true, ActivePassVolumeID: activeVol, AnyVolumeExpires: false, Volumes: list,
+	})
+}
+
+func (s *Service) handlePassActivate(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		PlayerID string `json:"player_id"`
+		VolumeID string `json:"volume_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rec, ok := s.players[req.PlayerID]
+	if !ok {
+		writeErr(w, http.StatusNotFound, "player not found")
+		return
+	}
+	vol, vok := s.passVolByID[req.VolumeID]
+	if !vok {
+		writeErr(w, http.StatusNotFound, "pass volume not found")
+		return
+	}
+	rec.ActivePassVolumeID = vol.VolumeID
+	rec.PassXP = rec.VolumeXP[vol.VolumeID]
+	writeJSON(w, http.StatusOK, struct {
+		OK                 bool   `json:"ok"`
+		ActivePassVolumeID string `json:"active_pass_volume_id"`
+		CurrentXP          int    `json:"current_xp"`
+		Expires            bool   `json:"expires"`
+	}{
+		OK: true, ActivePassVolumeID: vol.VolumeID, CurrentXP: rec.VolumeXP[vol.VolumeID], Expires: false,
 	})
 }
 
 func (s *Service) handlePassClaim(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		PlayerID string `json:"player_id"`
+		VolumeID string `json:"volume_id"`
 		Tier     int    `json:"tier"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -506,10 +722,19 @@ func (s *Service) handlePassClaim(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "player not found")
 		return
 	}
+	volID := req.VolumeID
+	if volID == "" {
+		volID = rec.ActivePassVolumeID
+	}
+	vol, vok := s.passVolByID[volID]
+	if !vok {
+		writeErr(w, http.StatusNotFound, "pass volume not found")
+		return
+	}
 	var target *fairplay.PassTierDef
-	for i := range s.passTiers {
-		if s.passTiers[i].Tier == req.Tier {
-			target = &s.passTiers[i]
+	for i := range vol.Tiers {
+		if vol.Tiers[i].Tier == req.Tier {
+			target = &vol.Tiers[i]
 			break
 		}
 	}
@@ -517,36 +742,43 @@ func (s *Service) handlePassClaim(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "pass tier not found")
 		return
 	}
-	if rec.PassXP < target.RequiredXP {
+	if rec.VolumeXP[vol.VolumeID] < target.RequiredXP {
 		writeErr(w, http.StatusBadRequest, "insufficient pass xp")
 		return
 	}
-	rec.ClaimedPassTiers[target.Tier] = true
+	if rec.ClaimedVolumeTiers[vol.VolumeID] == nil {
+		rec.ClaimedVolumeTiers[vol.VolumeID] = make(map[int]bool)
+	}
+	rec.ClaimedVolumeTiers[vol.VolumeID][target.Tier] = true
 	if sku, exists := s.catalogByID[target.RewardSkuID]; exists {
 		s.grantSkuLocked(rec, sku)
 	}
 	writeJSON(w, http.StatusOK, struct {
 		OK        bool           `json:"ok"`
+		VolumeID  string         `json:"volume_id"`
 		Owned     bool           `json:"owned"`
 		Expires   bool           `json:"expires"`
 		CurrentXP int            `json:"current_xp"`
 		Tiers     []passTierView `json:"tiers"`
 	}{
-		OK: true, Owned: rec.OwnsPermanentPass, Expires: false, CurrentXP: rec.PassXP, Tiers: s.buildPassViewsLocked(rec),
+		OK: true, VolumeID: vol.VolumeID, Owned: rec.OwnedSkus[vol.SkuID] || rec.OwnsPermanentPass,
+		Expires: false, CurrentXP: rec.VolumeXP[vol.VolumeID], Tiers: s.buildPassViewsLocked(rec, vol),
 	})
 }
 
-func (s *Service) buildPassViewsLocked(rec *PlayerRecord) []passTierView {
-	out := make([]passTierView, 0, len(s.passTiers))
-	for _, t := range s.passTiers {
+func (s *Service) buildPassViewsLocked(rec *PlayerRecord, vol fairplay.PassVolumeDef) []passTierView {
+	xp := rec.VolumeXP[vol.VolumeID]
+	claimedMap := rec.ClaimedVolumeTiers[vol.VolumeID]
+	out := make([]passTierView, 0, len(vol.Tiers))
+	for _, t := range vol.Tiers {
 		out = append(out, passTierView{
 			Tier:        t.Tier,
 			RequiredXP:  t.RequiredXP,
 			RewardSkuID: t.RewardSkuID,
 			RewardName:  t.RewardName,
 			CombatBonus: 0,
-			Unlocked:    rec.PassXP >= t.RequiredXP,
-			Claimed:     rec.ClaimedPassTiers[t.Tier],
+			Unlocked:    xp >= t.RequiredXP,
+			Claimed:     claimedMap != nil && claimedMap[t.Tier],
 		})
 	}
 	return out
@@ -556,26 +788,31 @@ type partyReq struct {
 	PlayerID string   `json:"player_id"`
 	RoomCode string   `json:"room_code"`
 	Mode     string   `json:"mode"`
+	MapID    string   `json:"map_id"`
 	MaxWaves int      `json:"max_waves"`
 	Affixes  []string `json:"affixes"`
 	Ready    bool     `json:"ready"`
 }
 
 type partyResp struct {
-	OK                     bool           `json:"ok"`
-	RoomID                 string         `json:"room_id"`
-	RoomCode               string         `json:"room_code"`
-	Mode                   string         `json:"mode"`
-	MaxWaves               int            `json:"max_waves"`
-	Status                 string         `json:"status"`
-	SharedThemeID          string         `json:"shared_theme_id"`
-	SharedThemeProvider    string         `json:"shared_theme_provider"`
-	SharedThemeCombatBonus int            `json:"shared_theme_combat_bonus"`
-	Affixes                []string       `json:"affixes"`
-	Members                []PartyMember  `json:"members"`
-	BattleWSURL            string         `json:"battle_ws_url"`
-	JoinTicket             string         `json:"join_ticket"`
-	Error                  string         `json:"error"`
+	OK                     bool          `json:"ok"`
+	RoomID                 string        `json:"room_id"`
+	RoomCode               string        `json:"room_code"`
+	Mode                   string        `json:"mode"`
+	MapID                  string        `json:"map_id"`
+	MaxWaves               int           `json:"max_waves"`
+	Status                 string        `json:"status"`
+	SharedThemeID          string        `json:"shared_theme_id"`
+	SharedThemeProvider    string        `json:"shared_theme_provider"`
+	SharedMapSkinID        string        `json:"shared_map_skin_id"`
+	SharedMapSkinProvider  string        `json:"shared_map_skin_provider"`
+	SharedThemeCombatBonus int           `json:"shared_theme_combat_bonus"`
+	SharedDlcIDs           []string      `json:"shared_dlc_ids"`
+	Affixes                []string      `json:"affixes"`
+	Members                []PartyMember `json:"members"`
+	BattleWSURL            string        `json:"battle_ws_url"`
+	JoinTicket             string        `json:"join_ticket"`
+	Error                  string        `json:"error"`
 }
 
 func (s *Service) handlePartyCreate(w http.ResponseWriter, r *http.Request) {
@@ -602,11 +839,16 @@ func (s *Service) handlePartyCreate(w http.ResponseWriter, r *http.Request) {
 	if maxWaves <= 0 {
 		maxWaves = 5
 	}
+	mapID := req.MapID
+	if mapID == "" {
+		mapID = "default_spirit_valley"
+	}
 	room := &PartyRoom{
 		RoomID:       roomID,
 		RoomCode:     code,
 		HostPlayerID: rec.PlayerID,
 		Mode:         mode,
+		MapID:        mapID,
 		MaxWaves:     maxWaves,
 		Status:       "waiting",
 		Affixes:      append([]string(nil), req.Affixes...),
@@ -614,6 +856,7 @@ func (s *Service) handlePartyCreate(w http.ResponseWriter, r *http.Request) {
 			PlayerID:    rec.PlayerID,
 			Nickname:    rec.Nickname,
 			SkinID:      rec.EquippedSkinID,
+			MapSkinID:   effectiveMapSkin(rec),
 			RoomThemeID: rec.EquippedRoomThemeID,
 			Ready:       true,
 			CombatBonus: 0,
@@ -650,6 +893,7 @@ func (s *Service) handlePartyJoin(w http.ResponseWriter, r *http.Request) {
 	for _, m := range room.Members {
 		if m.PlayerID == rec.PlayerID {
 			m.SkinID = rec.EquippedSkinID
+			m.MapSkinID = effectiveMapSkin(rec)
 			m.RoomThemeID = rec.EquippedRoomThemeID
 			found = true
 		}
@@ -659,6 +903,7 @@ func (s *Service) handlePartyJoin(w http.ResponseWriter, r *http.Request) {
 			PlayerID:    rec.PlayerID,
 			Nickname:    rec.Nickname,
 			SkinID:      rec.EquippedSkinID,
+			MapSkinID:   effectiveMapSkin(rec),
 			RoomThemeID: rec.EquippedRoomThemeID,
 			Ready:       true,
 			CombatBonus: 0,
@@ -705,6 +950,9 @@ func (s *Service) handlePartyAffix(w http.ResponseWriter, r *http.Request) {
 	if req.Mode != "" {
 		room.Mode = req.Mode
 	}
+	if req.MapID != "" {
+		room.MapID = req.MapID
+	}
 	writeJSON(w, http.StatusOK, s.partyRespLocked(room, "", ""))
 }
 
@@ -721,14 +969,37 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "room not found")
 		return
 	}
-	// Refresh member skins/themes from latest player records
+	extraRerolls := 0
 	for _, m := range room.Members {
 		if rec, ok := s.players[m.PlayerID]; ok {
 			m.SkinID = rec.EquippedSkinID
+			m.MapSkinID = effectiveMapSkin(rec)
 			m.RoomThemeID = rec.EquippedRoomThemeID
+			if rec.ExtraEncounterReroll {
+				extraRerolls = 1
+				rec.ExtraEncounterReroll = false
+			}
+			// Clear 1-match trial flag after consuming it into this match
+			if rec.TrialMapSkinID != "" {
+				rec.TrialMapSkinID = ""
+			}
 		}
 	}
 	sharedTheme, _ := computeSharedVisualThemeLocked(room)
+	sharedMapSkin, _ := computeSharedMapSkinLocked(room)
+	sharedDlcs := s.computeSharedDlcsLocked(room)
+	mapID := room.MapID
+	if mapID == "default_spirit_valley" && len(sharedDlcs) > 0 {
+		// Automatically allow host-shared DLC realm if selected or unlocked by party
+		if item, ok := s.catalogByID[sharedDlcs[0]]; ok && item.MapID != "" && req.MapID == item.MapID {
+			mapID = item.MapID
+		}
+	}
+	if req.MapID != "" {
+		mapID = req.MapID
+	}
+	room.MapID = mapID
+
 	type seed struct {
 		PlayerID    string `json:"player_id"`
 		Nickname    string `json:"nickname"`
@@ -746,18 +1017,24 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 		RoomID              string   `json:"room_id"`
 		RoomCode            string   `json:"room_code"`
 		Mode                string   `json:"mode"`
+		MapID               string   `json:"map_id"`
 		MaxWaves            int      `json:"max_waves"`
+		ExtraRerolls        int      `json:"extra_rerolls"`
 		Affixes             []string `json:"affixes"`
 		SharedThemeID       string   `json:"shared_theme_id"`
+		SharedMapSkinID     string   `json:"shared_map_skin_id"`
 		PlatformCallbackURL string   `json:"platform_callback_url"`
 		Players             []seed   `json:"players"`
 	}{
 		RoomID:              room.RoomID,
 		RoomCode:            room.RoomCode,
 		Mode:                room.Mode,
+		MapID:               room.MapID,
 		MaxWaves:            room.MaxWaves,
+		ExtraRerolls:        extraRerolls,
 		Affixes:             room.Affixes,
 		SharedThemeID:       sharedTheme,
+		SharedMapSkinID:     sharedMapSkin,
 		PlatformCallbackURL: s.publicCallback + "/api/v1/match/settle",
 		Players:             seeds,
 	})
@@ -821,16 +1098,17 @@ func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var cb struct {
-		RoomID        string `json:"room_id"`
-		RoomCode      string `json:"room_code"`
-		Victory       bool   `json:"victory"`
-		WavesCleared  int    `json:"waves_cleared"`
-		Endless       bool   `json:"endless"`
-		EnemiesSlain  int    `json:"enemies_slain"`
-		DurationSec   int    `json:"duration_sec"`
-		SharedThemeID string `json:"shared_theme_id"`
-		CombatBonus   int    `json:"combat_bonus"`
-		Players       []struct {
+		RoomID          string `json:"room_id"`
+		RoomCode        string `json:"room_code"`
+		Victory         bool   `json:"victory"`
+		WavesCleared    int    `json:"waves_cleared"`
+		Endless         bool   `json:"endless"`
+		EnemiesSlain    int    `json:"enemies_slain"`
+		DurationSec     int    `json:"duration_sec"`
+		SharedThemeID   string `json:"shared_theme_id"`
+		SharedMapSkinID string `json:"shared_map_skin_id"`
+		CombatBonus     int    `json:"combat_bonus"`
+		Players         []struct {
 			PlayerID     string `json:"player_id"`
 			BuiltCount   int    `json:"built_count"`
 			KillsAssist  int    `json:"kills_assist"`
@@ -857,7 +1135,8 @@ func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			continue
 		}
-		rec.PassXP += p.PassXPEarned
+		rec.VolumeXP[rec.ActivePassVolumeID] += p.PassXPEarned
+		rec.PassXP = rec.VolumeXP[rec.ActivePassVolumeID]
 		rec.SpiritJade += p.SpiritJade
 		if cb.Victory {
 			rec.Achievements["ach_first_victory"] = true
@@ -865,7 +1144,7 @@ func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
 		if p.BuiltCount >= 2 {
 			rec.Achievements["ach_coop_artisan"] = true
 		}
-		if cb.SharedThemeID != "" {
+		if cb.SharedThemeID != "" || cb.SharedMapSkinID != "" {
 			rec.Achievements["ach_spring_visual_resonance"] = true
 		}
 	}
@@ -916,6 +1195,8 @@ func (s *Service) issueTicketLocked(room *PartyRoom, playerID string, isReconnec
 
 func (s *Service) partyRespLocked(room *PartyRoom, wsURL, ticket string) partyResp {
 	sharedTheme, provider := computeSharedVisualThemeLocked(room)
+	sharedMapSkin, mapSkinProvider := computeSharedMapSkinLocked(room)
+	sharedDlcs := s.computeSharedDlcsLocked(room)
 	members := make([]PartyMember, 0, len(room.Members))
 	for _, m := range room.Members {
 		members = append(members, *m)
@@ -925,11 +1206,15 @@ func (s *Service) partyRespLocked(room *PartyRoom, wsURL, ticket string) partyRe
 		RoomID:                 room.RoomID,
 		RoomCode:               room.RoomCode,
 		Mode:                   room.Mode,
+		MapID:                  room.MapID,
 		MaxWaves:               room.MaxWaves,
 		Status:                 room.Status,
 		SharedThemeID:          sharedTheme,
 		SharedThemeProvider:    provider,
+		SharedMapSkinID:        sharedMapSkin,
+		SharedMapSkinProvider:  mapSkinProvider,
 		SharedThemeCombatBonus: 0,
+		SharedDlcIDs:           sharedDlcs,
 		Affixes:                append([]string(nil), room.Affixes...),
 		Members:                members,
 		BattleWSURL:            wsURL,
@@ -944,6 +1229,34 @@ func computeSharedVisualThemeLocked(room *PartyRoom) (string, string) {
 		}
 	}
 	return "", ""
+}
+
+func computeSharedMapSkinLocked(room *PartyRoom) (string, string) {
+	for _, m := range room.Members {
+		if m.MapSkinID != "" {
+			return m.MapSkinID, m.Nickname
+		}
+	}
+	return "", ""
+}
+
+func (s *Service) computeSharedDlcsLocked(room *PartyRoom) []string {
+	set := make(map[string]bool)
+	for _, m := range room.Members {
+		rec, ok := s.players[m.PlayerID]
+		if !ok {
+			continue
+		}
+		for skuID, owned := range rec.OwnedSkus {
+			if !owned {
+				continue
+			}
+			if it, ok := s.catalogByID[skuID]; ok && it.SharesDlcAccessWithParty {
+				set[skuID] = true
+			}
+		}
+	}
+	return sortedKeys(set)
 }
 
 func (s *Service) signBodyHex(body []byte) string {

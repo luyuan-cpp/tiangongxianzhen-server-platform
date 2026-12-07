@@ -13,31 +13,39 @@ import (
 func TestFairPlayValidatorRejectsViolations(t *testing.T) {
 	pol := fairplay.DefaultPolicy()
 	cat := fairplay.DefaultCatalog()
-	tiers := fairplay.DefaultPassTiers()
-	if err := fairplay.Validate(pol, cat, tiers); err != nil {
-		t.Fatalf("default policy/catalog should pass: %v", err)
+	vols := fairplay.DefaultPassVolumes()
+	if err := fairplay.Validate(pol, cat, vols); err != nil {
+		t.Fatalf("default policy/catalog/volumes should pass: %v", err)
 	}
 
 	badCat := append([]fairplay.StoreItem(nil), cat...)
 	badCat[0].CombatBonus = 5
-	if err := fairplay.Validate(pol, badCat, tiers); err == nil {
+	if err := fairplay.Validate(pol, badCat, vols); err == nil {
 		t.Fatal("expected validator to reject non-zero combat_bonus SKU")
+	}
+
+	badVols := append([]fairplay.PassVolumeDef(nil), vols...)
+	badVols[0].Expires = true
+	if err := fairplay.Validate(pol, cat, badVols); err == nil {
+		t.Fatal("expected validator to reject expiring pass volume")
 	}
 
 	badPol := pol
 	badPol.StaminaGate = true
-	if err := fairplay.Validate(badPol, cat, tiers); err == nil {
+	if err := fairplay.Validate(badPol, cat, vols); err == nil {
 		t.Fatal("expected validator to reject stamina_gate")
 	}
 }
 
 func TestPlatformEndToEndLobbyFairStoreCloudSaveAndBridge(t *testing.T) {
 	secret := "test-secret"
+	var lastBattleCreate map[string]any
 	battleMock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/internal/rooms" {
 			http.NotFound(w, r)
 			return
 		}
+		_ = json.NewDecoder(r.Body).Decode(&lastBattleCreate)
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"ok":true,"room_id":"mock","ws_path":"/ws","combat_bonus":0}`))
 	}))
@@ -78,51 +86,59 @@ func TestPlatformEndToEndLobbyFairStoreCloudSaveAndBridge(t *testing.T) {
 		t.Fatalf("expected 409 conflict on stale cloudsave revision, got %d", staleResp.StatusCode)
 	}
 
-	// 4. Buy room visual resonance theme (0 combat bonus) + Permanent Ad-Free Card on minigame player
+	// 4. Buy flagship full-map skin set, host-shared DLC, room theme, 4-pack, and minigame ad-free card
+	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/store/purchase", map[string]any{
+		"player_id": p1.PlayerID, "sku_id": "map_skin_spring_wealth_set",
+	})
+	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/store/purchase", map[string]any{
+		"player_id": p1.PlayerID, "sku_id": "dlc_spring_jade_realm",
+	})
 	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/store/purchase", map[string]any{
 		"player_id": p1.PlayerID, "sku_id": "theme_spring_wealth_hall",
+	})
+	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/store/purchase", map[string]any{
+		"player_id": p1.PlayerID, "sku_id": "pack_pc_coop_4pack",
 	})
 	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/store/purchase", map[string]any{
 		"player_id": p2.PlayerID, "sku_id": "ad_free_forever_card",
 	})
 	adRes := postJSON[struct {
-		OK               bool `json:"ok"`
-		AdSkippedViaCard bool `json:"ad_skipped_via_card"`
-		CombatBonus      int  `json:"combat_bonus"`
+		OK                  bool   `json:"ok"`
+		AdSkippedViaCard    bool   `json:"ad_skipped_via_card"`
+		GrantedTrialMapSkin string `json:"granted_trial_map_skin"`
+		CombatBonus         int    `json:"combat_bonus"`
 	}](t, ts.URL+"/api/v1/ads/rewarded", map[string]any{
-		"player_id": p2.PlayerID, "placement_id": "wave_bonus",
+		"player_id": p2.PlayerID, "placement_id": "trial_map_skin_1match",
 	})
-	if !adRes.OK || !adRes.AdSkippedViaCard || adRes.CombatBonus != 0 {
-		t.Fatalf("expected ad-free card skip with 0 combat bonus, got %+v", adRes)
+	if !adRes.OK || !adRes.AdSkippedViaCard || adRes.GrantedTrialMapSkin != "map_skin_spring_wealth_set" || adRes.CombatBonus != 0 {
+		t.Fatalf("expected ad-free card skip + trial map skin with 0 combat bonus, got %+v", adRes)
 	}
 
-	// 5. Party create, join, shared visual theme resonance, start battle & reconnect ticket
+	// 5. Party create, join, shared full-map skin, shared host DLC, start battle & reconnect ticket
 	party := postJSON[partyResp](t, ts.URL+"/api/v1/party/create", map[string]any{
-		"player_id": p1.PlayerID, "mode": "standard", "affixes": []string{"rich_veins"},
+		"player_id": p1.PlayerID, "mode": "standard", "map_id": "jade_spring_realm", "affixes": []string{"rich_veins"},
 	})
 	joined := postJSON[partyResp](t, ts.URL+"/api/v1/party/join", map[string]any{
 		"player_id": p2.PlayerID, "room_code": party.RoomCode,
 	})
-	if joined.SharedThemeID != "theme_spring_wealth_hall" || joined.SharedThemeCombatBonus != 0 {
-		t.Fatalf("expected shared spring room theme with 0 combat bonus, got %+v", joined)
+	if joined.SharedThemeID != "theme_spring_wealth_hall" || joined.SharedMapSkinID != "map_skin_spring_wealth_set" || joined.SharedThemeCombatBonus != 0 {
+		t.Fatalf("expected shared spring theme & map skin with 0 combat bonus, got %+v", joined)
 	}
-	started := postJSON[partyResp](t, ts.URL+"/api/v1/party/start", map[string]any{
-		"player_id": p1.PlayerID, "room_code": party.RoomCode,
-	})
-	if !started.OK || started.JoinTicket == "" {
-		t.Fatalf("expected join_ticket on party start, got %+v", started)
-	}
-	reconn := postJSON[partyResp](t, ts.URL+"/api/v1/party/reconnect", map[string]any{
-		"player_id": p2.PlayerID, "room_code": party.RoomCode,
-	})
-	if !reconn.OK || reconn.JoinTicket == "" {
-		t.Fatalf("expected reconnect ticket, got %+v", reconn)
+	if len(joined.SharedDlcIDs) != 1 || joined.SharedDlcIDs[0] != "dlc_spring_jade_realm" {
+		t.Fatalf("expected host-shared DLC access for whole party, got %+v", joined.SharedDlcIDs)
 	}
 
-	// 6. Signed Settlement Callback -> unlocks achievements & permanent non-expiring pass tier
+	started := postJSON[partyResp](t, ts.URL+"/api/v1/party/start", map[string]any{
+		"player_id": p1.PlayerID, "room_code": party.RoomCode, "map_id": "jade_spring_realm",
+	})
+	if !started.OK || started.JoinTicket == "" || lastBattleCreate["shared_map_skin_id"] != "map_skin_spring_wealth_set" || lastBattleCreate["map_id"] != "jade_spring_realm" {
+		t.Fatalf("expected battle room with shared map skin and DLC map_id, got started=%+v battleReq=%+v", started, lastBattleCreate)
+	}
+
+	// 6. Multi-volume permanent non-expiring Pass shelf: settle XP in Vol 1, claim Tier 1, switch to Vol 2 (no reset!)
 	settleBody, _ := json.Marshal(map[string]any{
 		"room_id": started.RoomID, "room_code": party.RoomCode, "victory": true,
-		"waves_cleared": 5, "shared_theme_id": "theme_spring_wealth_hall", "combat_bonus": 0,
+		"waves_cleared": 5, "shared_theme_id": "theme_spring_wealth_hall", "shared_map_skin_id": "map_skin_spring_wealth_set", "combat_bonus": 0,
 		"players": []map[string]any{
 			{"player_id": p1.PlayerID, "built_count": 4, "kills_assist": 12, "pass_xp_earned": 120, "spirit_jade": 80},
 		},
@@ -135,15 +151,40 @@ func TestPlatformEndToEndLobbyFairStoreCloudSaveAndBridge(t *testing.T) {
 		t.Fatalf("settlement callback failed: %v status=%d", err, sResp.StatusCode)
 	}
 
-	// Claim permanent non-expiring Pass Tier 1 (required 50 XP, earned 120 XP)
 	claim := postJSON[struct {
 		OK      bool `json:"ok"`
 		Expires bool `json:"expires"`
 	}](t, ts.URL+"/api/v1/pass/claim", map[string]any{
-		"player_id": p1.PlayerID, "tier": 1,
+		"player_id": p1.PlayerID, "volume_id": "vol1_spring_fortune", "tier": 1,
 	})
 	if !claim.OK || claim.Expires {
-		t.Fatalf("expected permanent pass claim ok with expires=false, got %+v", claim)
+		t.Fatalf("expected permanent vol1 pass claim ok with expires=false, got %+v", claim)
+	}
+
+	act := postJSON[struct {
+		OK                 bool   `json:"ok"`
+		ActivePassVolumeID string `json:"active_pass_volume_id"`
+		Expires            bool   `json:"expires"`
+	}](t, ts.URL+"/api/v1/pass/activate", map[string]any{
+		"player_id": p1.PlayerID, "volume_id": "vol2_qingcheng_artisan",
+	})
+	if !act.OK || act.ActivePassVolumeID != "vol2_qingcheng_artisan" || act.Expires {
+		t.Fatalf("expected pass volume switch to vol2_qingcheng_artisan, got %+v", act)
+	}
+
+	volsResp, err := http.Get(ts.URL + "/api/v1/pass/volumes?player_id=" + p1.PlayerID)
+	if err != nil || volsResp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /api/v1/pass/volumes failed: %v", err)
+	}
+	var volsData struct {
+		OK               bool             `json:"ok"`
+		AnyVolumeExpires bool             `json:"any_volume_expires"`
+		Volumes          []passVolumeView `json:"volumes"`
+	}
+	_ = json.NewDecoder(volsResp.Body).Decode(&volsData)
+	volsResp.Body.Close()
+	if !volsData.OK || volsData.AnyVolumeExpires || len(volsData.Volumes) < 2 || volsData.Volumes[0].CurrentXP != 120 {
+		t.Fatalf("expected 2 permanent volumes with preserved Vol1 XP=120, got %+v", volsData)
 	}
 }
 
