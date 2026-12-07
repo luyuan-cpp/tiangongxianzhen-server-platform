@@ -1,0 +1,135 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="data_service\data_service_grpc_client.cpp" />
+    <ClCompile Include="grpc_init_client.cpp" />
+    <ClCompile Include="etcd\etcd_grpc_client.cpp" />
+    <ClCompile Include="login\login_grpc_client.cpp" />
+    <ClCompile Include="scene_manager\scene_manager_service_grpc_client.cpp" />
+    <ClCompile Include="chat\chat_grpc_client.cpp" />
+    <ClCompile Include="guild\guild_grpc_client.cpp" />
+    <ClCompile Include="guild\guild_internal_grpc_client.cpp" />
+    <ClCompile Include="trade\jubaozhai_grpc_client.cpp" />
+    <ClCompile Include="trade\trade_admin_grpc_client.cpp" />
+    <ClCompile Include="player_inbox\player_inbox_grpc_client.cpp" />
+    <ClCompile Include="player_inbox\player_inbox_admin_grpc_client.cpp" />
+    <ClCompile Include="friend\friend_grpc_client.cpp" />
+    <ClCompile Include="rank\rank_grpc_client.cpp" />
+    <ClCompile Include="mail\mail_grpc_client.cpp" />
+    <ClCompile Include="mail\mail_admin_grpc_client.cpp" />
+    <ClCompile Include="scene_manager\scene_node_service_grpc_client.cpp" />
+    <ClCompile Include="db\db_grpc_client.cpp" />
+    <ClCompile Include="team\team_grpc_client.cpp" />
+    <ClCompile Include="match\match_internal_grpc_client.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="grpc_init_client.h" />
+    <ClInclude Include="etcd\etcd_grpc_client.h" />
+    <ClInclude Include="login\login_grpc_client.h" />
+    <ClInclude Include="scene_manager\scene_manager_service_grpc_client.h" />
+    <ClInclude Include="data_service\data_service_grpc_client.h" />
+    <ClInclude Include="chat\chat_grpc_client.h" />
+    <ClInclude Include="guild\guild_grpc_client.h" />
+    <ClInclude Include="guild\guild_internal_grpc_client.h" />
+    <ClInclude Include="trade\jubaozhai_grpc_client.h" />
+    <ClInclude Include="trade\trade_admin_grpc_client.h" />
+    <ClInclude Include="player_inbox\player_inbox_grpc_client.h" />
+    <ClInclude Include="player_inbox\player_inbox_admin_grpc_client.h" />
+    <ClInclude Include="friend\friend_grpc_client.h" />
+    <ClInclude Include="rank\rank_grpc_client.h" />
+    <ClInclude Include="mail\mail_grpc_client.h" />
+    <ClInclude Include="mail\mail_admin_grpc_client.h" />
+    <ClInclude Include="scene_manager\scene_node_service_grpc_client.h" />
+    <ClInclude Include="db\db_grpc_client.h" />
+    <ClInclude Include="team\team_grpc_client.h" />
+    <ClInclude Include="match\match_internal_grpc_client.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="battle\battle_node_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="battle\player_battle_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="client_rpc_router\client_rpc_router_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="match\match_service_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="rank\rank_admin_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClInclude Include="battle\battle_node_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="battle\player_battle_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="client_rpc_router\client_rpc_router_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="match\match_service_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="rank\rank_admin_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="player_locator\player_locator_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClInclude Include="player_locator\player_locator_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="team\team_authority_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClInclude Include="team\team_authority_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="player_store\player_store_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClInclude Include="player_store\player_store_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="role_fence\role_fence_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClInclude Include="role_fence\role_fence_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="payment\payment_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClInclude Include="payment\payment_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="content_guard\content_guard_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClInclude Include="content_guard\content_guard_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="login\login_admin_grpc_client.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClInclude Include="login\login_admin_grpc_client.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

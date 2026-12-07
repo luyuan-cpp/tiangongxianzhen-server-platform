@@ -1,0 +1,15 @@
+#include "{{ .HeaderFile }}"
+#include "thread_context/ecs_context.h"
+
+{{ .GlobalUserCode }}
+{{- range .EventMessages }}
+void {{ $.ClassName }}::{{ .HandlerName }}(const {{ .QualifiedName }}& event)
+{
+{{ index $.UserCodeBlocks .Signature }}
+}
+{{- if .IsLast }}
+{{- else }}
+
+{{- end }}
+{{- end }}
+

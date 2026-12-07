@@ -1,0 +1,44 @@
+{{ .IncludeName }}
+
+{{- if .FirstCode }}
+{{ .FirstCode }}
+{{- end }}
+
+{{ .Service }}Impl::{{ .Service }}Impl(muduo::net::EventLoop& loop)
+    : loop(loop)
+{
+}
+{{ range .Methods }}
+void {{ $.Service }}Impl::Handle{{ .HandlerName }}(const {{ .CppRequest }}* request{{ if not .IsVoidResponse }},
+    {{ .CppResponse }}* response{{ end }})
+{
+{{ if .HasCode }}{{ .Code }}{{ else }}{{ $.YourCodePair }}{{ end }}
+}
+{{ end }}
+{{- range .Methods }}
+void {{ $.Service }}Impl::{{ .HandlerName }}(const std::shared_ptr<{{ .HandlerName }}Call>& call)
+{
+    [[maybe_unused]] const {{ .CppRequest }}* request = &call->Request();
+{{ .GuardCode }}
+    call->Proceed();
+}
+{{ end }}
+void {{ .Service }}Impl::RegisterMethods(muduo_grpc::MethodTable& table)
+{
+{{- range .Methods }}
+    table.AddUnary(std::string(k{{ .HandlerName }}Path),
+        [this](muduo_grpc::ServerCall serverCall, std::string_view requestBytes)
+        {
+{{- if .IsVoidResponse }}
+            const auto call = {{ .HandlerName }}Call::Create(std::move(serverCall),
+                [](const {{ .CppRequest }}* request, {{ .CppResponse }}* /*response*/) { Handle{{ .HandlerName }}(request); });
+{{- else }}
+            const auto call = {{ .HandlerName }}Call::Create(std::move(serverCall), &Handle{{ .HandlerName }});
+{{- end }}
+            if (call->ParseRequest(requestBytes))
+            {
+                {{ .HandlerName }}(call);
+            }
+        });
+{{- end }}
+}

@@ -1,0 +1,172 @@
+
+syntax = "proto3";
+
+option go_package = "generated/pb/table";
+
+option java_package = "com.game.table";
+
+
+enum guild_error {
+  kGuild_errorOK = 0;
+
+  kGuildAlreadyInGuild = 14000;
+
+  kGuildNotFound = 14001;
+
+  kGuildNotInGuild = 14002;
+
+  kGuildFull = 14003;
+
+  kGuildLeaderCantLeave = 14004;
+
+  kGuildNotLeader = 14005;
+
+  kGuildNoPermission = 14006;
+
+  kGuildNotRanked = 14007;
+
+  kGuildIdGenUnavailable = 14008;
+
+  kGuildNameInvalid = 14009;
+
+  kGuildNameTaken = 14010;
+
+  kGuildAnnouncementTooLong = 14011;
+
+  kGuildHomeZoneUnknown = 14012;
+
+  kGuildZoneMerging = 14013;
+
+  kGuildTargetNotMember = 14014;
+
+  kGuildCannotTargetSelf = 14015;
+
+  kGuildRankTooLow = 14016;
+
+  kGuildOfficerLimit = 14017;
+
+  kGuildApplicationNotFound = 14018;
+
+  kGuildApplicationLimit = 14019;
+
+  kGuildApplicationQueueFull = 14020;
+
+  kGuildBusyRetry = 14021;
+
+  kGuildFundsInsufficient = 14022;
+
+  kGuildMaxLevel = 14023;
+
+  kGuildDonateLimit = 14024;
+
+  kGuildCurrencyInsufficient = 14025;
+
+  kGuildAssetPending = 14026;
+
+  kGuildAssetRejected = 14027;
+
+  kGuildShopGoodsNotFound = 14028;
+
+  kGuildShopLevelTooLow = 14029;
+
+  kGuildShopLimit = 14030;
+
+  kGuildContributionInsufficient = 14031;
+
+  kGuildActivityNotOpen = 14032;
+
+  kGuildActivityAlreadyClaimed = 14033;
+
+  kGuildActivityThresholdNotReached = 14034;
+
+  kGuildTrialTeamInvalid = 14035;
+
+  kGuildActivityLevelTooLow = 14036;
+
+  kGuildActivityJoinTooRecent = 14037;
+
+  kGuildTrialInviteExpired = 14038;
+
+  kGuildTrialInviteDeclined = 14039;
+
+  kGuildTrialInviteCooldown = 14040;
+
+  kGuildTrialServiceBusy = 14041;
+
+  kGuildTrialBattleAborted = 14042;
+
+  kGuildNameSensitive = 14043;
+
+  kGuildAnnouncementSensitive = 14044;
+
+  kGuildTextCheckUnavailable = 14045;
+
+  kGuildRenameCooldown = 14046;
+
+  kGuildRenameSameName = 14047;
+
+  kGuildWarNotOpen = 14048;
+
+  kGuildWarLevelTooLow = 14049;
+
+  kGuildWarSameGuild = 14050;
+
+  kGuildWarTargetPeaceMode = 14051;
+
+  kGuildWarSelfPeaceMode = 14052;
+
+  kGuildWarPeaceCooldown = 14053;
+
+  kGuildWarTargetProtected = 14054;
+
+  kGuildWarTargetInBattle = 14055;
+
+  kGuildWarTargetOffline = 14056;
+
+  kGuildWarSafeZone = 14057;
+
+  kGuildWarTeamInvalid = 14058;
+
+  kGuildWarTeamSizeExceedsRoadLimit = 14059;
+
+  kGuildWarLeylineNotFound = 14060;
+
+  kGuildWarGarrisonFull = 14061;
+
+  kGuildWarGarrisonCooldown = 14062;
+
+  kGuildWarMilestoneLocked = 14063;
+
+  kGuildWarMilestoneClaimed = 14064;
+
+  kGuildWarDividendEmpty = 14065;
+
+  kGuildWarBountyInvalidTarget = 14066;
+
+  kGuildWarBountyAlreadyActive = 14067;
+
+  kGuildWarBountyLimit = 14068;
+
+  kGuildWarBountyNotFound = 14069;
+
+  kGuildWarTrackCooldown = 14070;
+
+  kGuildWarServiceBusy = 14071;
+
+  kGuildWarFeudCooldown = 14072;
+
+  kGuildWarFeudAlreadyActive = 14073;
+
+  kGuildWarFeudNotFound = 14074;
+
+  kGuildWarFeudInvalidTarget = 14075;
+
+  kGuildEmblemInvalid = 14076;
+
+  kGuildEmblemAlreadyUnlocked = 14077;
+
+  kGuildEmblemNotUnlocked = 14078;
+
+  kGuildEmblemPriceChanged = 14079;
+
+};

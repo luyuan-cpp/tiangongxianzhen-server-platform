@@ -1,0 +1,152 @@
+# 玩家持久收件箱 player_inbox 服务配置(docs/design/player-inbox-service.md §1.4、§3.3、§10;D-13 / D-14 / D14)
+# 全局服务:全服一份、多副本;调用方是 C++ scene(Fetch / Ack,经 etcd 前缀 PlayerInboxNodeService.rpc 发现)
+# 与运维工具(PlayerInboxAdmin,直连,带 x-admin-token)。
+# 本文件的键名与 internal/config/config.go(第 4 批起还有 k8s_deploy.ps1 的 ConfigMap)必须逐字一致。
+Name: player_inbox.rpc
+ListenOn: 127.0.0.1:50950
+
+# zrpc 服务端整体超时(毫秒),config.Validate 要求 [1000, 5000]。
+# scene 侧 base_deploy_config.yaml 的 GrpcClient.CallDeadlineMs.PlayerInboxNodeService 必须 ≥ 本值 + 2000(部署门禁)。
+# 逻辑层整请求 I/O 预算 = Timeout − 500ms(config.InBandReplyReserve):依赖变慢时先在预算内
+# in-band 回 kPlayerInboxStoreUnavailable,不让 go-zero 超时拦截器抢先回 DeadlineExceeded。
+Timeout: 3000
+
+# go-zero 的 Mode 默认是 pro;本地显式写 dev(只影响是否注册 gRPC reflection,方便 grpcurl)。
+Mode: dev
+
+# ⚠ 必配,且由 config.Validate 强制(评审 L12,照 go/client_rpc_router):go-zero 的 Stat 拦截器默认开启,
+# 对每个非慢调用把请求体整包 JSON 按 INFO 打日志。FetchItems / AckItems 每次落地、每次确认各一条,
+# 量随在线人数线性涨,请求体对排障没有增量(异常结局另有带 player_id 的 ERROR 日志),所以只屏蔽它们的内容:
+# 方法名、对端、耗时照常记,慢调用(缺省 500ms)照样打 slowcall。
+# PlayerInboxAdmin(GM 处置 / 作废等)的请求体是审计线索,**不**列进来。K8s 的 player-inbox ConfigMap 必须写出同一段。
+Middlewares:
+  StatConf:
+    IgnoreContentMethods:
+      - /player_inbox.PlayerInbox/FetchItems
+      - /player_inbox.PlayerInbox/AckItems
+      - /player_inbox.PlayerInbox/EnqueueBattleSettlement
+      - /player_inbox.PlayerInbox/LookupBattleSettlement
+
+# etcd:只给 shared/noderegistry 注册 PlayerInboxNodeService.rpc/...、scene 节点镜像(SceneNodeService.rpc/)
+# 与 shared/killswitch 用。Key 必须显式写空串(契约 D-13):填了会让 go-zero 额外注册 player_inbox.rpc。
+Etcd:
+  Hosts:
+    - 127.0.0.1:2379
+  Key: ""
+
+# etcd 注册路径 <Prefix>/zone/<z>/... 用的 zone id;必填非 0。全局服务,zone 只影响注册路径。
+# ⚠ 顶层唯一一处 ZoneId,且必须写在任何嵌套段之前:go_services.ps1 -Zone 只改写文件里第一处 ZoneId。
+ZoneId: 1
+
+# etcd 节点注册租约 TTL(秒)= 崩溃场景的切换窗口。
+LeaseTTL: 60
+
+# Prometheus /metrics。端口分工:9210 chat / 9220 guild / 9230 trade / 9270 player_inbox(D14)。置空关闭。
+# 必须是顶层单行:-Zone 的端口位移正则只认这个形状。指标清单见 internal/metrics/metrics.go(前缀 player_inbox_)。
+MetricsListenAddr: ":9270"
+
+# RPC 级热关停(shared/killswitch)规则在 etcd 里的前缀。留空 = 默认 /mmorpg/killswitch/。
+KillSwitchPrefix: ""
+
+# ---- 独占库 mmorpg_player_inbox(D-14)----
+# 库由 deploy/mysql-init/00_init_zone_dbs.sql 预建(第 4 批登记);表由 schemamigrate 按
+# proto/player_inbox/player_inbox_table.proto 建。DBName 必须等于代码常量 mmorpg_player_inbox(config.Validate 断言)。
+# 连接池即设计 §10 的独立连接池:会话级 RC + innodb_lock_wait_timeout=1 由 svc.BuildDSN 固定。
+MySQL:
+  Host: 127.0.0.1:4000
+  User: appuser
+  Password: apppass123
+  DBName: mmorpg_player_inbox
+  MaxOpenConn: 20
+  MaxIdleConn: 5
+
+# 建表策略(D-14 第 4 条):不写或 true = 启动时跑 schemamigrate.Up;false = 只跑只读 plan,不一致即拒启,
+# 补救命令 player_inbox -f etc/player_inbox.yaml -migrate。K8s 非 dev 档由 ConfigMap 固定 false。
+Schema:
+  AutoMigrate: false
+
+# 控制集群(docs/design/redis-cluster-all-domains-20261110.md §4.8、§5.1;2026-11-12 取代 CoreRedis 段):
+# player_inbox:maintenance:leader —— 后台循环选主锁(单键,不带 tag)。
+# 段名不能叫 Redis:与 zrpc.RpcServerConf 的同名字段冲突,加载期报 conflict key Redis。
+# 集群部署写种子地址并打开 Cluster:
+#   Addrs: [127.0.0.1:7000, 127.0.0.1:7001, 127.0.0.1:7002]
+#   Cluster: true
+# 口令写 Password 字面量,或在 SharedRedisPasswordEnv 指名变量(PasswordEnv 不用)。
+ControlRedis:
+  Addrs: [127.0.0.1:6379]
+  # 每个节点的连接池上限(P0-E 第 3 批,共享 Redis 连接总账),单实例即总上限。必须显式写正整数
+  # (评审 L7,config.Validate 拒绝 ≤ 0):不写就是客户端缺省值,随版本漂移。20 = 换句柄之前 K8s 上 GOMAXPROCS 按 2 时的缺省值。
+  # tools/scripts/k8s_deploy.ps1 把它镜像进 player-inbox ConfigMap(要求正整数),Redis 连接总账读同一个键:
+  # 改它看部署时打印的 "Redis connection ledger" 一行。
+  # 读 / 写超时不写 = 各 1s 兜底(config.EffectiveControlRedis),ctx 截止约束缺省开启。
+  PoolSizePerNode: 20
+
+# 玩家域 Redis(docs/design/redis-player-store-cluster.md §5.7、§5.8):
+#   player:{id}:owner_epoch —— 围栏上界 R(IB-8);
+#   player:{id}:location    —— 在线提醒定位玩家所在 scene 节点。
+# 不写 Addrs = 指向上面的 ControlRedis。集群部署写种子地址并打开 Cluster:
+#   Addrs: [127.0.0.1:7000, 127.0.0.1:7001, 127.0.0.1:7002]
+#   Cluster: true
+# PoolSizePerNode 是每个节点的连接池上限,单实例即总上限。
+PlayerRedis:
+  PoolSizePerNode: 20
+
+# 在线提醒:SceneCommand{DispatchEvent, PlayerInboxNotifyEvent} 写 scene-cmd_g<N>(分区 = scene node_id % P),
+# key = player_id,target_instance_id = 目标 scene 节点 uuid(AGENTS §7 #2 #3)。
+Kafka:
+  Brokers:
+    - 127.0.0.1:9092
+  WriteTimeoutMs: 2000
+
+# data_service 客户端:玩家存在校验(GetPlayerHomeZone)、对账读已落盘账本(GetPlayerInboxLedger)、
+# 运维 GetItemGainBlocks 读已落盘物品获取封禁表(GetPlayerItemGainBlock)。
+# 写 Key: dataservice.rpc 不违反 D-13(data_service 按 zone 部署,先例 go/trade/etc/trade.yaml)。
+# -Zone N 时本行会被改写为 dataservice.rpc.zN;data_service 按 home_zone 路由读玩家 blob,行为等价。
+DataServiceRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: dataservice.rpc
+  Timeout: 3000
+  NonBlock: true
+  Middlewares:
+    Breaker: false
+
+# 收件箱业务参数(D14)。
+PlayerInbox:
+  # 运维口令所在的**环境变量名**(PlayerInboxAdmin 全部方法要求 metadata x-admin-token)。口令值绝不写进本文件:
+  # K8s 由 Secret player-inbox-admin-token 注入同名变量(k8s_deploy.ps1,runbook §1);本机要调 GmSanctionPlayer 时
+  # 在启动本服务的终端里设置该变量(至少 16 字节)。变量未设置 / 为空 = 运维面停用(fail-closed)。
+  # 另有字面键 AdminToken(与本键二选一),仓库里的 yaml 永远不写它。
+  AdminTokenEnv: PLAYER_INBOX_ADMIN_TOKEN
+  # 允许入箱的类型白名单(PlayerInboxMessageType 枚举名)。默认空 = 全部停用,回 kPlayerInboxDisabled。
+  # 上线顺序(设计 §11.7):scene 全部打开 consumer_enabled 之后,才在所有实例上一次性填入。GM 域只放封锁 / 解封
+  # (货币两种、单玩家物品获取两种,设计 §2.2):
+  #   EnqueueTypes:
+  #     - PLAYER_INBOX_MSG_GM_BLOCK_CURRENCY_GAIN
+  #     - PLAYER_INBOX_MSG_GM_UNBLOCK_CURRENCY_GAIN
+  #     - PLAYER_INBOX_MSG_GM_BLOCK_ITEM_GAIN
+  #     - PLAYER_INBOX_MSG_GM_UNBLOCK_ITEM_GAIN
+  # v1 **不开** PLAYER_INBOX_MSG_GM_ATTACH_CURRENCY_DEBT(用户拍板 2026-10-16,交接 §6 M2 / M3):scene 挂欠款会合并
+  # 同币种旧欠款、并用后来那单覆盖到期时间,挂错之后也没有撤销路径。合并语义、撤销类型与单笔上限做完之前,
+  # 把它列进来 config.Validate 拒启;GmSanctionPlayer 对它回 kPlayerInboxDisabled。
+  EnqueueTypes: [PLAYER_INBOX_MSG_BATTLE_SETTLEMENT]
+  # 条目行全部永久保留(终态行是 request 的永久收据,设计 §9.1),没有清理循环。原来的 TerminalRetentionDays、
+  # SweepIntervalSeconds 两项 2026-11-12 随空转的清理循环删除;旧配置里还留着也能启动(go-zero 忽略未知键)。
+  # 提醒补发循环 30 秒一轮(设计 §6.3)。
+  NotifyResendIntervalSeconds: 30
+  GaugeIntervalSeconds: 60
+  # 对账(设计 §9.3):每小时一轮,看最近 24 小时内由消费方终结的行。0 = 不跑。
+  # 窗口必须覆盖至少两轮间隔(窗口小时 × 60 ≥ 2 × 间隔分钟,config.Validate 拒启);当选后第一轮 1–5 分钟内起跑。
+  ReconcileIntervalMinutes: 60
+  ReconcileWindowHours: 24
+
+# 链路追踪阶段三(docs/design/distributed-tracing.md §10.3):go-zero 把 span 经 OTLP/gRPC 送本机 Alloy
+# (deploy/docker-compose.observability.yml,dev.bat obs 起),Alloy 尾部采样后存进 Tempo。Name 与 Loki 的 service 标签同值。
+# 头部全采(Sampler 1.0),取舍在采集器。Alloy 没起时导出器在后台重连、丢 span,不影响业务;不想导出就加 Disabled: true。
+# K8s 上由 k8s_deploy.ps1 按是否部署了节点采集器重写整段(New-GoSvcConfigMapYaml),不搬本机这个地址。
+Telemetry:
+  Name: player_inbox
+  Endpoint: 127.0.0.1:4317
+  Sampler: 1.0
+  Batcher: otlpgrpc

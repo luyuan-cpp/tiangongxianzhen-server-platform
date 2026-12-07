@@ -1,0 +1,111 @@
+Name: db.rpc
+ListenOn: 0.0.0.0:6000
+Etcd:
+  Hosts:
+    - 127.0.0.1:2379
+  Key: db.rpc
+ZoneId: 1
+# 存盘接口的预算要大于 SQL 锁等待(10s):zrpc 默认 2s 就取消,取消就是结果未知。
+MethodTimeouts:
+  - FullMethod: /playerstore.PlayerStore/SavePlayer
+    Timeout: 12s
+  - FullMethod: /playerstore.PlayerStore/LoadAndClaim
+    Timeout: 12s
+ServerConfig:
+  # 存盘接口要求环境变量 MMORPG_PLAYER_STORE_SECRET_SCENE(至少 32 字节),库里要有 player_store 表。
+  PlayerStore: {}
+  JsonPath: "../../generated/data/mysql_database_table_list.json"
+  Database:
+    # 后端档位 tidb | mysql,不写就是 tidb;tidb 档固定 leader 严格读,mysql 档必须连主库。
+    Backend: tidb
+    Hosts: "127.0.0.1:3306"
+    User: "root"
+    Passwd: "Mmorpg#2026db"
+    # ── 库名白名单 ───────────────────────────────────────────────────
+    # 能写哪些存档库是部署的决定:本地域的 K 个地域存档库 player_store_<id>_db(docs/design/player-data-tidb-scaling-plan.md §7.2)。
+    # 清单里只许有存档库名,zone 库名会让 go/db 拒启(zone 库已退役,A17c)。按需打开存档库时,
+    # 连上的 DATABASE() 必须就是被选中的那个库,不在清单里又不被 Placement.AllowStoreFamilies 放行就拒绝。
+    # 解析优先级:环境变量 DB_ALLOWED_DATABASES > AllowedDatabasesFile > 本字段。
+    # 生产部署请在 Deployment 上注入 DB_ALLOWED_DATABASES,不要依赖本文件。
+    AllowedDatabases: []
+    # AllowlistEnforcement=warn 表示「三个来源全空时打 WARN 放行」。
+    # ⚠️ 本文件是**本地/dev 配置**(127.0.0.1 + MetricsListenAddr 都是 dev 默认),
+    # 本地 go_services.ps1 会按 -Zone 改写 ZoneId,写死清单反而挡住多 zone 调试。
+    # 生产配置一律不要带这一行(缺省即 strict = 拒启)。
+    AllowlistEnforcement: warn
+    # ── 启动期 DDL 开关(必须全关)──────────────────────────────────
+    # 常驻 db 进程拒绝任何启动期 DDL(两个开关任一为 true 或环境变量 DB_AUTO_CREATE_DATABASE / DB_AUTO_MIGRATE_SCHEMA
+    # 打开都拒启):多副本同时启动会对同一张大表并发 ALTER,proto2mysql 还会在类型不匹配时自动 MODIFY COLUMN,
+    # 无版本记录、无 lock 超时。建库建表在部署阶段逐库跑:
+    #     go run ./cmd/migrate -f etc/db.yaml -storage-id 1000000 -command up
+    AutoCreateDatabase: false
+    AutoMigrateSchema: false
+    Migration:
+      LockWaitSeconds: 5           # MDL 等待上限:撞上长事务时秒级失败,别堵死整表
+      InnodbLockWaitSeconds: 5     # 行锁等待上限
+      StatementTimeoutSeconds: 300 # 单条 DDL 硬超时,超时后旁路 KILL QUERY
+      AdvisoryLockSeconds: 60      # GET_LOCK 等待:多副本同时部署时后到的排队
+    # ── 业务连接池的超时与会话级锁等待 ──
+    # 按需打开的每个存档库都用这组值;迁移入口(cmd/migrate)与建库不用(DDL 可能合法地跑几分钟)。
+    # 不写或写 0 取默认值(即下面这几个数);写负数表示不设。K8s 的 ConfigMap 不写这几项,走默认值。
+    # 会话级锁等待必须短于读超时:客户端读超时撤不回已经发出的语句,让服务端先以 1205 中止排队中的语句,
+    # 超时之后才不会留下事后生效的在途写。本地打开 AutoMigrateSchema 时启动期建表 / 补列也走这个池,大表上可能撞读超时。
+    DialTimeoutSeconds: 5
+    ReadTimeoutSeconds: 30
+    WriteTimeoutSeconds: 30
+    SessionLockWaitSeconds: 10       # MySQL lock_wait_timeout(元数据锁);TiDB 是否接受未核实,不接受时写 -1
+    SessionInnodbLockWaitSeconds: 10 # MySQL innodb_lock_wait_timeout(行锁)
+    # 没有本区库的池了(A17c):go/db 不连固定的库,每个存档库的池参数在下面 Placement.Store*。
+    Net: ""
+
+# ── 玩家存储落点(docs/design/player-storage-placement.md §6)────────────────
+# 认领和实体已没的空行释放调 data_service 的 GetPlayerRoute 选库,go/db 不连目录。调用方密钥在环境变量 MMORPG_ROLE_FENCE_SECRET_DB。
+# 没有路由行或 storage_id 为 NULL 一律拒绝,不回落 home_zone 或本 zone 库;读不到 → 暂不可用,scene 过一会儿重试。
+DataServiceRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: dataservice.rpc
+  Timeout: 2000
+  NonBlock: true
+Placement:
+  # 允许按需打开存档库家族 player_store_{>=1000000}_db 的库(不在上面的库名白名单里也行)。
+  # 按需打开只 Ping + 只读 schema 闸,**从不建库**。设 false 时,每个存档库都必须写进白名单。
+  AllowStoreFamilies: true
+  # 每个地域存档库一个连接池(docs/design/player-data-tidb-scaling-plan.md §7.2);go/db 没有本区库,全部存盘都走它。
+  # 这里写的是「本地域只有一个库」(K=1)时的预算;K8s 的 ConfigMap 按存档库数 K 摊到每个库
+  # (tools/scripts/k8s_deploy.ps1 Get-PlayerStorePoolLimit,每库至少 2 条),连接总账读同一条规则。调大前先重做总账规划档。
+  StoreMaxOpenConn: 60
+  StoreMaxIdleConn: 20
+  # 存档库池里空闲超过这么多秒的连接即关闭(SetConnMaxIdleTime):没有流量的库的池回到 0 条,不按 MaxIdleConn 常驻。
+  # ConnMaxLifetime 是 5 分钟,本值大于 300 等于不生效。
+  StoreConnMaxIdleSeconds: 60
+
+# ── 审计发件箱转发(docs/design/player-audit-outbox.md §7)────────────────
+# 存盘事务把随这一笔交来的流水与快照写进存档库的 player_audit_outbox;这一段决定本副本把它投到哪里、多久扫一次。
+# Brokers 留空 = 不投:发件箱照常写,只积不丢,db_audit_outbox_relay_enabled 报 0,积压告警会响。
+# 转发按 (存档库, 片) 分给本地域的 stable go/db,每片同一时刻只有拿到命名锁的那个副本在投;canary 不投。
+# TopicGeneration 与两个基名必须和 go/data_service/etc/data_service.yaml 的 Kafka 段相同(单测核对):
+# 不同就是写进没人消费的 topic,保留期一到就没了。K8s 的 ConfigMap 由部署脚本从 data_service 那份渲染。
+AuditOutbox:
+  Brokers:
+    - 127.0.0.1:9092
+  TopicGeneration: 1
+  TransactionLogTopic: transaction_log_topic   # 基名;有效名带 _g<TopicGeneration>
+  SnapshotTopic: player_snapshot_topic         # 基名;同上
+  IntervalMs: 1000                             # 空闲时两轮之间的间隔,[100, 30000];整批读满时不等
+
+# Prometheus /metrics endpoint. Dev default; disable for prod by setting
+# empty string. Exposes db_player_store_requests_total{op,result}, db_player_store_seconds{op},
+# db_player_store_row_bytes{kind} and the placement store and pool gauges.
+MetricsListenAddr: ":9160"
+
+# 链路追踪阶段三(docs/design/distributed-tracing.md §10.3):go-zero 把 span 经 OTLP/gRPC 送本机 Alloy
+# (deploy/docker-compose.observability.yml,dev.bat obs 起),Alloy 尾部采样后存进 Tempo。Name 与 Loki 的 service 标签同值。
+# 头部全采(Sampler 1.0),取舍在采集器。Alloy 没起时导出器在后台重连、丢 span,不影响业务;不想导出就加 Disabled: true。
+# K8s 上由 k8s_deploy.ps1 按是否部署了节点采集器重写整段(New-GoSvcConfigMapYaml),不搬本机这个地址。
+Telemetry:
+  Name: db
+  Endpoint: 127.0.0.1:4317
+  Sampler: 1.0
+  Batcher: otlpgrpc

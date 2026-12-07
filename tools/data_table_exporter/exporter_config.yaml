@@ -1,0 +1,184 @@
+# ============================================================
+# Data Table Exporter Configuration
+# All paths are relative to this file's directory.
+# ============================================================
+
+# --- Excel source ---
+excel:
+  data_dir: ../../data # Main data tables (*.xlsx)
+  operator_file: ../../data/operator/Operator.xlsx
+  tip_file: ../../data/tip/Tip.xlsx
+  data_begin_row: 6 # 1-based row where data starts
+  metadata_rows: # 1-based Excel row numbers
+    field_name: 1 # field name (one per logical field span)
+    field_type: 2 # type declaration: "uint32", "map<K,V>", "repeated { ... }", etc.
+    owner: 3 # server | client | common | design
+    options: 4 # space-separated: bit_index key multi fk:T gfk:T expr:type expr_params:a,b
+    comment: 5 # human-readable comment
+  server_owner_types: [server, common] # owner values included in server gen
+  client_owner_types: [client, common] # owner values included in client binary tables (server-only columns stripped)
+
+# --- Output roots ---
+output:
+  generated_dir: ../../generated
+  json_dir: ../../generated/tables
+  binary_dir: ../../generated/tables # .pb files go alongside .json files
+  client_binary_dir: ../../generated/client_tables # server-only fields stripped for client packaging
+  proto_dir: ../../generated/code/proto
+  proto_python_output_dir: ../../generated/code/proto/python # *_pb2.py for binary gen
+  state_dir: ./state
+
+# --- Protoc compiler ---
+protoc:
+  command: protoc
+  extra_includes:
+    - ../../third_party/protobuf/src
+
+# --- Language generation ---
+languages:
+  cpp:
+    enabled: true
+    code_dir: ../../generated/code/cpp
+    proto_output_dir: ../../generated/code/proto/cpp
+    constants_dir: ../../generated/code/cpp/constants
+    table_id_dir: ../../generated/code/cpp/table_id
+    bit_index_dir: ../../generated/code/cpp/bit_index
+    deploy:
+      - src: ../../generated/code/cpp
+        dst: ../../cpp/generated/table/code
+      - src: ../../generated/code/cpp/bit_index
+        dst: ../../cpp/generated/table/code/bit_index
+      - src: ../../generated/code/cpp/constants
+        dst: ../../cpp/generated/table/code/constants
+      - src: ../../generated/code/proto/cpp
+        dst: ../../cpp/generated/table/proto
+      - src: ../../generated/code/proto/cpp/operator
+        dst: ../../cpp/generated/table/proto/operator
+      - src: ../../generated/code/proto/cpp/tip
+        dst: ../../cpp/generated/table/proto/tip
+      - src: ../../generated/code/cpp/table_id
+        dst: ../../cpp/generated/table/code/table_id
+
+  go:
+    enabled: true
+    code_dir: ../../generated/code/go/generated/table
+    proto_output_dir: ../../generated/code/go
+    proto_import_path: "shared/generated/pb/table"
+    constants_dir: ../../generated/code/go/generated/constants
+    table_id_dir: ../../generated/code/go/generated/table/table_id
+    bit_index_dir: ../../generated/code/go/generated/bit_index
+    deploy:
+      - src: ../../generated/code/go/generated
+        dst: ../../go/shared/generated
+
+  java:
+    enabled: true
+    code_dir: ../../generated/code/java
+    proto_output_dir: ../../generated/code/proto/java
+    package: "com.game.table"
+    constants_dir: ../../generated/code/java/constants
+    table_id_dir: ../../generated/code/java/table_id
+    bit_index_dir: ../../generated/code/java/bit_index
+    deploy:
+      - src: ../../generated/code/java
+        dst: ../../java/config_node/src/main/java/com/game/table
+      - src: ../../generated/code/proto/java/com/game/table
+        dst: ../../java/config_node/src/main/java/com/game/table
+      # tip 故障码表(tip/TipFaults.java,只依赖 JDK)另给 Java 网关一份:网关按 Tip.xlsx 的
+      # fault 列把 login 的 in-band 故障码回 500(docs/design/tip-code-axis.md §2.10)。
+      # 只部署 tip/ 子目录,网关不加载配置表。保持在列表末尾:CI 的陈旧产物检查取 deploy[0] 作 config_node 目标。
+      - src: ../../generated/code/java/tip
+        dst: ../../java/gateway_node/src/main/java/com/game/table/tip
+
+  # --- C#（Unity 客户端）---
+  # 刻意不配 constants_dir / table_id_dir / bit_index_dir：这三样目前没有 C# 模板，
+  # constants_gen / table_id_gen / bit_index_gen 也只 gate 在 cpp/go/java 上。
+  # 将来补了模板再加，别现在先把路径写上让人以为已经生成了。
+  csharp:
+    enabled: true
+    code_dir: ../../generated/code/csharp
+    proto_output_dir: ../../generated/code/proto/csharp
+    # C# 侧 proto 消息类所在的 namespace。generated/code/proto/*.proto 既没有
+    # package 也没有 option csharp_namespace，protoc 会把消息类放进**全局 namespace**，
+    # 与独立客户端 mmorpg-client/Assets/Scripts/Net/Generated 的现有网络协议产物口径一致，
+    # 所以这里留空，模板就不写 using。将来若给 proto_table.proto.j2 加上
+    # option csharp_namespace，把那个 namespace 原样填进来即可，模板会自动 using。
+    proto_import_path: ""
+    package: "MmorpgClient.Table"
+    deploy:
+      - src: ../../generated/code/csharp
+        dst: ../../../mmorpg-client/Assets/Scripts/Table/Generated
+      - src: ../../generated/code/proto/csharp
+        dst: ../../../mmorpg-client/Assets/Scripts/Table/Generated
+      - src: ../../generated/client_tables
+        dst: ../../../mmorpg-client/Assets/StreamingAssets/Tables
+
+  python:
+    enabled: true
+    code_dir: ../../generated/code/python/table
+    proto_output_dir: ../../generated/code/proto/python
+    # 留空 -> 产物按顶层模块名 `import xxx_table_pb2`，消费方要把
+    # generated/code/proto/python 放进 sys.path（core/generators/binary_gen.py
+    # 自己就是这么干的）。真起 Python 服务、把 pb2 装成一个包之后，这里填包名，
+    # 产物会自动改成 `from <包名> import xxx_table_pb2 as _pb`。
+    proto_import_path: ""
+    # 仓里还没有 Python 服务，暂不部署，产物只落在 generated/code/python/table。
+    # 将来要部署，除了这里加 deploy，还得在 core/orchestrator.py 的 _deploy()
+    # 里加 cfg.python 分支 —— 那个函数目前只认 cpp/go/java 三家。
+    deploy: []
+
+  # --- UE（Unreal Engine 客户端 / DS）---
+  # 刻意**不引 protobuf**：产物用 FJsonObjectConverter 直接读
+  # generated/tables/<表名小写>.json，所以这里没有 proto_output_dir。
+  # 消费方模块的 Build.cs 需要：Core, CoreUObject, Engine, Json, JsonUtilities。
+  #   （Engine 是因为 FTableRowBase 在 Engine/DataTable.h、UGameInstanceSubsystem 在 Engine 模块；
+  #     Json 出 FJsonObject/FJsonSerializer，JsonUtilities 出 FJsonObjectConverter。）
+  # 同样刻意不配 constants_dir / table_id_dir / bit_index_dir：那三样没有 UE 模板，
+  # constants_gen / table_id_gen / bit_index_gen 也只 gate 在 cpp/go/java 上。
+  ue:
+    enabled: true
+    code_dir: ../../generated/code/ue
+    # package 在 UE 这门被当作**模块导出宏**用（UCLASS 前的 XXX_API），
+    # 不是 namespace —— UE 产物不放 namespace（UHT 不支持带 namespace 的 UCLASS）。
+    # 单模块工程可以留空，模板就不写这个宏；跨模块引用这些类就必须填。
+    package: "MMORPGCONFIG_API"
+    # 暂不部署：UE 工程路径未定。将来要部署，除了这里加 deploy，
+    # 还得在 core/orchestrator.py 的 _deploy() 里加 cfg.ue 分支
+    # —— 那个函数目前只认 cpp/go/java/csharp/python。
+    # 另外部署时建议拆两个 dst：*.h 进模块 Public/，*.cpp 进 Private/
+    # （放同一个目录也能编，只是不符合 UE 的模块惯例）。
+    deploy: []
+
+# --- Client UI, Tip, Table & Server Mail/Notice Localization ---
+localization:
+  enabled: true
+  source_dir: ../../data/localization
+  tip_overlay_file: ../../data/localization/TipText.xlsx
+  table_overlay_file: ../../data/localization/TableText.xlsx
+  data_begin_row: 3
+  default_language: zh_cn
+  languages:
+    - code: zh_cn
+      display_name: "简体中文"
+    - code: en
+      display_name: "English"
+  proto_dir: ../../generated/code/localization/proto
+  proto_python_output_dir: ../../generated/code/localization/python
+  csharp_code_dir: ../../generated/code/localization/csharp
+  csharp_namespace: "MmorpgClient.Localization"
+  go_server_code_dir: ../../generated/code/localization/go
+  cpp_server_code_dir: ../../generated/code/localization/cpp
+  java_server_code_dir: ../../generated/code/localization/java
+  client_binary_dir: ../../generated/client_localization
+  deploy:
+    - src: ../../generated/code/localization/csharp
+      dst: ../../../mmorpg-client/Assets/Scripts/Localization/Generated
+    - src: ../../generated/client_localization
+      dst: ../../../mmorpg-client/Assets/StreamingAssets/Localization
+    - src: ../../generated/code/localization/go
+      dst: ../../go/shared/localization
+    - src: ../../generated/code/localization/cpp
+      dst: ../../cpp/generated/localization
+
+# --- Tables with named ID constants ---
+constant_tables: [GlobalVariable]

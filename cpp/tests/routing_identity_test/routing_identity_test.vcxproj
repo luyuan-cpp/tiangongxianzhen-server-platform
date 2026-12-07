@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{5C1E7A34-8F62-4D90-B3A7-6E2D0C4B915A}</ProjectGuid>
+    <RootNamespace>routing_identity_test</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings"></ImportGroup>
+  <ImportGroup Label="Shared"></ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>../../../build/cpp/tests/</OutDir>
+    <IntDir>../../../build/cpp/intermediate/tests/$(ProjectName)/</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;_TCHAR_DEFINED;UNICODE;_SILENCE_ALL_CXX23_DEPRECATION_WARNINGS;YAML_CPP_STATIC_DEFINE;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>../../../third_party/boringssl/install_vs2026_dbg/include/;../../../third_party/;../../../third_party/boost/;../../../third_party/zlib/;../../../third_party/redis/;../../../third_party/muduo/;../../../third_party/muduo/contrib/windows/include/;../../../third_party/redis/deps/;../../../third_party/abseil-cpp/;../../../third_party/ue5navmesh/Public;../../../third_party/spdlog/include/;../../../third_party/hexagons_grids/;../../../third_party/protobuf/src/;../../../third_party/xxhash/;../../../third_party/yaml-cpp/include/;../../../third_party/librdkafka/src-cpp/;../../libs/;../../libs/engine/;../../libs/services/scene/;../../generated/;../../libs/engine/core/;../../libs/engine/modules/;../../libs/engine/config/;./;../../libs/engine/infra/;../../../third_party/googletest/googletest/include/;../../../third_party/googletest/googlemock/include/</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <DisableSpecificWarnings>4819;4244;4018;4267;4819;</DisableSpecificWarnings>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <EnableParallelCodeGeneration>false</EnableParallelCodeGeneration>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>../../../third_party/protobuf/install_vs2026_dbg/lib/;../../../third_party/boringssl/install_vs2026_dbg/lib/;../../../third_party/googletest/install_vs2026_dbg/lib/;../../../lib/;../../../third_party/nghttp2/install_vs2026_dbg/lib/</AdditionalLibraryDirectories>
+      <AdditionalDependencies>rdkafka.lib;absl_base.lib;absl_city.lib;absl_civil_time.lib;absl_cord.lib;absl_cordz_functions.lib;absl_cordz_handle.lib;absl_cordz_info.lib;absl_cordz_sample_token.lib;absl_cord_internal.lib;absl_crc32c.lib;absl_crc_cord_state.lib;absl_crc_cpu_detect.lib;absl_crc_internal.lib;absl_debugging_internal.lib;absl_decode_rust_punycode.lib;absl_demangle_internal.lib;absl_demangle_rust.lib;absl_die_if_null.lib;absl_examine_stack.lib;absl_exponential_biased.lib;absl_failure_signal_handler.lib;absl_flags_commandlineflag.lib;absl_flags_commandlineflag_internal.lib;absl_flags_config.lib;absl_flags_internal.lib;absl_flags_marshalling.lib;absl_flags_parse.lib;absl_flags_private_handle_accessor.lib;absl_flags_program_name.lib;absl_flags_reflection.lib;absl_flags_usage.lib;absl_flags_usage_internal.lib;absl_graphcycles_internal.lib;absl_hash.lib;absl_hashtablez_sampler.lib;absl_int128.lib;absl_kernel_timeout_internal.lib;absl_leak_check.lib;absl_log_flags.lib;absl_log_globals.lib;absl_log_initialize.lib;absl_log_internal_check_op.lib;absl_log_internal_conditions.lib;absl_log_internal_fnmatch.lib;absl_log_internal_format.lib;absl_log_internal_globals.lib;absl_log_internal_log_sink_set.lib;absl_log_internal_message.lib;absl_log_internal_nullguard.lib;absl_log_internal_proto.lib;absl_log_internal_structured_proto.lib;absl_log_severity.lib;absl_log_sink.lib;absl_low_level_hash.lib;absl_malloc_internal.lib;absl_periodic_sampler.lib;absl_poison.lib;absl_random_distributions.lib;absl_random_internal_distribution_test_util.lib;absl_random_internal_entropy_pool.lib;absl_random_internal_platform.lib;absl_random_internal_randen.lib;absl_random_internal_randen_hwaes.lib;absl_random_internal_randen_hwaes_impl.lib;absl_random_internal_randen_slow.lib;absl_random_internal_seed_material.lib;absl_random_seed_gen_exception.lib;absl_random_seed_sequences.lib;absl_raw_hash_set.lib;absl_raw_logging_internal.lib;absl_scoped_set_env.lib;absl_spinlock_wait.lib;absl_stacktrace.lib;absl_status.lib;absl_statusor.lib;absl_strerror.lib;absl_strings.lib;absl_strings_internal.lib;absl_string_view.lib;absl_str_format_internal.lib;absl_symbolize.lib;absl_synchronization.lib;absl_throw_delegate.lib;absl_time.lib;absl_time_zone.lib;absl_tracing_internal.lib;absl_utf8_for_code_point.lib;absl_vlog_config_internal.lib;battle.lib;config.lib;core.lib;crypto.lib;gate.lib;gmock.lib;grpc_client.lib;gtest.lib;hiredisd.lib;infra.lib;libprotobuf-lited.lib;libprotobufd.lib;libprotocd.lib;libutf8_range.lib;libutf8_validity.lib;modules.lib;muduo.lib;muduo_grpc.lib;nghttp2.lib;proto.lib;proto_helpers.lib;rdkafka++.lib;rpc.lib;scene.lib;session.lib;ssl.lib;table.lib;third_party.lib;thread_context.lib;yaml-cppd.lib;zlibd.lib;zlibstaticd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;_TCHAR_DEFINED;UNICODE;_SILENCE_ALL_CXX23_DEPRECATION_WARNINGS;YAML_CPP_STATIC_DEFINE;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>../../../third_party/;../../../third_party/boost/;../../../third_party/zlib/;../../../third_party/redis/;../../../third_party/muduo/;../../../third_party/muduo/contrib/windows/include/;../../../third_party/redis/deps/;../../../third_party/abseil-cpp/;../../../third_party/ue5navmesh/Public;../../../third_party/spdlog/include/;../../../third_party/hexagons_grids/;../../../third_party/protobuf/src/;../../../third_party/xxhash/;../../../third_party/yaml-cpp/include/;../../../third_party/librdkafka/src-cpp/;../../libs/;../../libs/engine/;../../libs/services/scene/;../../generated/;../../libs/engine/core/;../../libs/engine/modules/;../../libs/engine/config/;./;../../libs/engine/infra/;../../../third_party/googletest/googletest/include/;../../../third_party/googletest/googlemock/include/</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="routing_identity_test.cpp" />
+    <ClCompile Include="gate_client_entry_admission_test.cpp" />
+    <ClCompile Include="scene_client_call_reply_test.cpp" />
+    <ClCompile Include="scene_manager_selector_test.cpp" />
+    <ClCompile Include="session_details_builder_test.cpp" />
+    <!-- gate 观战订阅中心:被测源码直接编进测试,发送函数与时钟注入,不需要 gate 进程。
+         ObjectFileName 单独指定:gate 工程也编这两个源文件,默认的 $(IntDir)%(RelativeDir) 会与它落到同一个中间目录、互相覆盖。 -->
+    <ClCompile Include="../../nodes/gate/spectate/gate_spectate_hub.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_spectate\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/spectate/gate_spectate_ticket.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_spectate\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/gate_spectate_hub_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_spectate\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/gate_spectate_ticket_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_spectate\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 推送收口:被测源码直接编进测试,会话表 tlsSessionManager 来自 gate.lib,连接是回环 TCP。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/gate_push_delivery.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_push\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/gate_push_delivery_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_push\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 客户端心跳(docs/design/gate-client-heartbeat.md):纯逻辑头 client_liveness.h 只依赖 STL;装配层 client_heartbeat.cpp
+         直接编进测试,会话表 tlsSessionManager 来自 gate.lib,连接是回环 TCP。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/rpc/client_heartbeat.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_heartbeat\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/client_heartbeat_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_heartbeat\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/client_liveness_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_heartbeat\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 排空迁移调度(handler/rpc/drain_migration.h,docs/design/gate-drain-session-migration.md §4.3):被测源码直接编进测试,
+         要票与推 124 两个出口注入替身,会话表 tlsSessionManager 来自 gate.lib,滞留关闭那组用回环 TCP。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/rpc/drain_migration.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_drain_migration\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/drain_migration_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_drain_migration\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 登录态续租调度(handler/rpc/login_session_renewal.h,docs/design/gate-online-identity.md §10.4):被测源码直接编进测试,
+         发请求的出口注入替身,会话表 tlsSessionManager 来自 gate.lib。client_request_lane.cpp 在登录成功时调用它,
+         下面 lane 那组也靠这里的目标文件链接。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/rpc/login_session_renewal.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_login_renewal\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/login_session_renewal_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_login_renewal\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 未成年人到点断开(handler/rpc/minor_play_deadline.h,docs/design/real-name-anti-addiction.md §5.4):被测源码直接编进测试,
+         关连接的出口注入替身,会话表 tlsSessionManager 来自 gate.lib。client_request_lane.cpp 在登录成功时调用它,
+         下面 lane 那组也靠这里的目标文件链接。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/rpc/minor_play_deadline.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_minor_deadline\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/minor_play_deadline_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_minor_deadline\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 客户端连接准入(handler/rpc/connection_admission.h,docs/design/gate-connection-admission-control.md P1-1 ~ P1-4):
+         被测源码直接编进测试;会话表 tlsSessionManager 来自 gate.lib,握手超时计数读上面已编进来的 client_heartbeat.cpp。
+         ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/rpc/connection_admission.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_connection_admission\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/connection_admission_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_connection_admission\</ObjectFileName>
+    </ClCompile>
+    <!-- 验签之前的单帧上限(ProtobufCodec::setPreAuthMessageLimit,准入设计 G10):codec 在 core.lib,判据在上面的
+         connection_admission.cpp,连接用回环 TCP(nodes/gate/tests/loopback_connection.h)。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/tests/pre_auth_message_limit_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_pre_auth_limit\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 路由服子集(handler/rpc/router_subset_policy.h,docs/design/connection-fanout-subsetting-20261106.md §3.2):
+         只测纯计算头,不编 router_subset.cpp(它拖着节点注册表与 gRPC 通道)。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/tests/router_subset_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_router_subset\</ObjectFileName>
+    </ClCompile>
+    <!-- 世界频道推送的每台 gate 转发预算(handler/event/world_chat_push_budget.h,docs/design/chat-world-channel-fanout.md §4):
+         纯逻辑头,只依赖 STL。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/tests/world_chat_push_budget_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_world_chat\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 路由 lane(docs/design/client-request-ordering.md §4):纯逻辑头 router_lane.h 只依赖 STL;装配层 client_request_lane.cpp
+         直接编进测试,发送函数与发出钩子注入替身,会话表 tlsSessionManager 来自 gate.lib。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/rpc/client_request_lane.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_lane\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/router_lane_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../libs/services/gate/session/comp/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_lane\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="client_request_lane_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_lane\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 场景 lane(docs/design/client-scene-request-handoff-hold.md §4):纯逻辑头 scene_lane.h 只依赖 STL;装配层 client_scene_lane.cpp
+         直接编进测试,发送函数注入替身、时刻由用例传入,会话表 tlsSessionManager 来自 gate.lib;它用到的 SendEnvelope / FindLiveSession
+         在上面已编进来的 client_request_lane.cpp 里。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/rpc/client_scene_lane.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_scene_lane\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/scene_lane_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../libs/services/gate/session/comp/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_scene_lane\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="client_scene_lane_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_scene_lane\</ObjectFileName>
+    </ClCompile>
+    <!-- 排空迁移遇上 lane 不空的会话:只测 Classify,被测源码随上面 drain_migration 那组编进来。 -->
+    <ClCompile Include="drain_migration_lane_busy_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_drain_migration\</ObjectFileName>
+    </ClCompile>
+    <!-- 推 msg 124 的收口(handler/gate_redirect_delivery.h,跨 zone 传送与 gate 排空迁移共用):被测源码直接编进测试;它用到的路由 lane、
+         场景 lane 装配层与排空迁移调度在上面已编进来,会话连接是回环 TCP(nodes/gate/tests/loopback_connection.h)。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/gate_redirect_delivery.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_redirect\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/gate_redirect_delivery_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_redirect\</ObjectFileName>
+    </ClCompile>
+    <!-- 小游戏客户端的 WebSocket 入口(libs/engine/core/network/codec/websocket.h,docs/design/minigame-websocket-gate.md):被测代码在 core.lib 里,
+         改了它要先重编 core 再编本工程;连接是回环 TCP(nodes/gate/tests/loopback_connection.h),广播帧用 gate_push::EncodedFrame(头文件内联)。 -->
+    <ClCompile Include="../../nodes/gate/tests/websocket_entry_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_websocket\</ObjectFileName>
+    </ClCompile>
+    <!-- gate 客户端入口两道 login 相关闸的装配层(handler/rpc/client_entry_admission.h,2026-11-12):被测源码直接编进测试;
+         回执信封经上面已编进来的路由 lane 装配层(client_request_lane.cpp)与真实的回环 TCP 写出(nodes/gate/tests/loopback_connection.h),
+         会话表 tlsSessionManager 来自 gate.lib。ObjectFileName 的理由同上。 -->
+    <ClCompile Include="../../nodes/gate/handler/rpc/client_entry_admission.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_client_entry\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="../../nodes/gate/tests/client_entry_admission_test.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      <AdditionalIncludeDirectories>../../nodes/gate/;../../libs/services/gate/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)gate_client_entry\</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets"></ImportGroup>
+</Project>

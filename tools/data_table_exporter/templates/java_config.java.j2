@@ -1,0 +1,277 @@
+{# java_config.java.j2 — per-table config manager class #}
+package {{ package }};
+
+import com.google.protobuf.util.JsonFormat;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
+
+/**
+ * Auto-generated config manager for {{ sheetname }}.
+ * DO NOT EDIT — regenerate from Excel via Data Table Exporter.
+ */
+public class {{ sheetname }}TableManager {
+
+    private static final {{ sheetname }}TableManager INSTANCE = new {{ sheetname }}TableManager();
+
+    /**
+     * Internal snapshot holding all parsed data and indices.
+     * load() builds a new snapshot and swaps it in, replacing the old one.
+     */
+    private static class Snapshot {
+        final {{ sheetname }}TableData data;
+        final {% if table.multi_primary_key %}Map<Integer, List<{{ sheetname }}Table>>{% else %}Map<Integer, {{ sheetname }}Table>{% endif %} kvData;
+{% for col in table.table_keys if not col.is_multi_key %}
+        final Map<{{ to_java_boxed(col.data_type) }}, {{ sheetname }}Table> kv{{ to_pascal_case(col.name) }}Data;
+{% endfor %}
+{% for col in table.table_keys if col.is_multi_key %}
+        final Map<{{ to_java_boxed(col.data_type) }}, List<{{ sheetname }}Table>> kv{{ to_pascal_case(col.name) }}Data;
+{% endfor %}
+{% for arr in table.repeated_comp_arrays %}
+        final Map<{{ to_java_repeated_elem_type(arr.data_type) }}, List<{{ sheetname }}Table>> idx{{ to_pascal_case(arr.name) }};
+{% endfor %}
+{% for col in table.index_columns %}
+        final Map<{{ to_java_boxed(col.data_type) }}, List<{{ sheetname }}Table>> idx{{ to_pascal_case(col.name) }};
+{% endfor %}
+
+        Snapshot({{ sheetname }}TableData data,
+                 {% if table.multi_primary_key %}Map<Integer, List<{{ sheetname }}Table>>{% else %}Map<Integer, {{ sheetname }}Table>{% endif %} kvData
+{%- for col in table.table_keys if not col.is_multi_key %},
+                 Map<{{ to_java_boxed(col.data_type) }}, {{ sheetname }}Table> kv{{ to_pascal_case(col.name) }}Data
+{%- endfor %}
+{%- for col in table.table_keys if col.is_multi_key %},
+                 Map<{{ to_java_boxed(col.data_type) }}, List<{{ sheetname }}Table>> kv{{ to_pascal_case(col.name) }}Data
+{%- endfor %}
+{%- for arr in table.repeated_comp_arrays %},
+                 Map<{{ to_java_repeated_elem_type(arr.data_type) }}, List<{{ sheetname }}Table>> idx{{ to_pascal_case(arr.name) }}
+{%- endfor %}
+{%- for col in table.index_columns %},
+                 Map<{{ to_java_boxed(col.data_type) }}, List<{{ sheetname }}Table>> idx{{ to_pascal_case(col.name) }}
+{%- endfor %}) {
+            this.data = data;
+            this.kvData = kvData;
+{%- for col in table.table_keys %}
+            this.kv{{ to_pascal_case(col.name) }}Data = kv{{ to_pascal_case(col.name) }}Data;
+{%- endfor %}
+{%- for arr in table.repeated_comp_arrays %}
+            this.idx{{ to_pascal_case(arr.name) }} = idx{{ to_pascal_case(arr.name) }};
+{%- endfor %}
+{%- for col in table.index_columns %}
+            this.idx{{ to_pascal_case(col.name) }} = idx{{ to_pascal_case(col.name) }};
+{%- endfor %}
+        }
+    }
+
+    private Snapshot snapshot = new Snapshot(
+            {{ sheetname }}TableData.getDefaultInstance(),
+            Collections.emptyMap()
+{%- for col in table.table_keys %},
+            Collections.emptyMap()
+{%- endfor %}
+{%- for arr in table.repeated_comp_arrays %},
+            Collections.emptyMap()
+{%- endfor %}
+{%- for col in table.index_columns %},
+            Collections.emptyMap()
+{%- endfor %}
+    );
+
+    public static {{ sheetname }}TableManager getInstance() {
+        return INSTANCE;
+    }
+
+    public void load(String configDir, boolean useBinary) throws Exception {
+        {{ sheetname }}TableData.Builder builder = {{ sheetname }}TableData.newBuilder();
+        if (useBinary) {
+            byte[] raw = Files.readAllBytes(Path.of(configDir, "{{ sheetname | lower }}.pb"));
+            builder.mergeFrom(raw);
+        } else {
+            String json = Files.readString(Path.of(configDir, "{{ sheetname | lower }}.json"));
+            JsonFormat.parser().ignoringUnknownFields().merge(json, builder);
+        }
+        {{ sheetname }}TableData data = builder.build();
+
+        {% if table.multi_primary_key %}Map<Integer, List<{{ sheetname }}Table>>{% else %}Map<Integer, {{ sheetname }}Table>{% endif %} kvData = new HashMap<>(data.getDataCount());
+{%- for col in table.table_keys if not col.is_multi_key %}
+        Map<{{ to_java_boxed(col.data_type) }}, {{ sheetname }}Table> kv{{ to_pascal_case(col.name) }}Data = new HashMap<>(data.getDataCount());
+{%- endfor %}
+{%- for col in table.table_keys if col.is_multi_key %}
+        Map<{{ to_java_boxed(col.data_type) }}, List<{{ sheetname }}Table>> kv{{ to_pascal_case(col.name) }}Data = new HashMap<>();
+{%- endfor %}
+{%- for arr in table.repeated_comp_arrays %}
+        Map<{{ to_java_repeated_elem_type(arr.data_type) }}, List<{{ sheetname }}Table>> idx{{ to_pascal_case(arr.name) }} = new HashMap<>();
+{%- endfor %}
+{%- for col in table.index_columns %}
+        Map<{{ to_java_boxed(col.data_type) }}, List<{{ sheetname }}Table>> idx{{ to_pascal_case(col.name) }} = new HashMap<>();
+{%- endfor %}
+
+        for ({{ sheetname }}Table row : data.getDataList()) {
+{%- if table.multi_primary_key %}
+            kvData.computeIfAbsent(row.getId(), k -> new ArrayList<>()).add(row);
+{%- else %}
+            kvData.put(row.getId(), row);
+{%- endif %}
+{%- for col in table.table_keys if not col.is_multi_key %}
+            kv{{ to_pascal_case(col.name) }}Data.put(row.{{ to_java_proto_getter(col.name) }}(), row);
+{%- endfor %}
+{%- for col in table.table_keys if col.is_multi_key %}
+            kv{{ to_pascal_case(col.name) }}Data.computeIfAbsent(row.{{ to_java_proto_getter(col.name) }}(), k -> new ArrayList<>()).add(row);
+{%- endfor %}
+{%- for arr in table.repeated_comp_arrays %}
+            for ({{ to_java_repeated_elem_type(arr.data_type) }} elem : row.{{ to_java_proto_getter(arr.name) }}List()) {
+                idx{{ to_pascal_case(arr.name) }}.computeIfAbsent(elem, k -> new ArrayList<>()).add(row);
+            }
+{%- endfor %}
+{%- for col in table.index_columns %}
+            idx{{ to_pascal_case(col.name) }}.computeIfAbsent(row.{{ to_java_proto_getter(col.name) }}(), k -> new ArrayList<>()).add(row);
+{%- endfor %}
+        }
+
+        this.snapshot = new Snapshot(data, kvData
+{%- for col in table.table_keys %}, kv{{ to_pascal_case(col.name) }}Data{% endfor %}
+{%- for arr in table.repeated_comp_arrays %}, idx{{ to_pascal_case(arr.name) }}{% endfor %}
+{%- for col in table.index_columns %}, idx{{ to_pascal_case(col.name) }}{% endfor %});
+    }
+
+    public {{ sheetname }}TableData findAll() {
+        return snapshot.data;
+    }
+
+{%- if table.multi_primary_key %}
+
+    /**
+     * 返回该 id 命中的全部行。这张表的主键声明了 (cfg_multi)，单值语义不成立，
+     * 因此不提供 findById —— 把可重复主键当单值用会在编译期断，而不是悄悄只看第一行。
+     *
+     * <p>热更契约：返回的对象属于当前快照，只许当场用，调用方**只存 id**。
+     */
+    public List<{{ sheetname }}Table> findAllById(int id) {
+        return snapshot.kvData.getOrDefault(id, Collections.emptyList());
+    }
+{%- else %}
+
+    /** 热更契约：返回的对象属于当前快照，调用方**只存 id**，不要长期持有引用。 */
+    public {{ sheetname }}Table findById(int id) {
+        return snapshot.kvData.get(id);
+    }
+{%- endif %}
+
+    public {% if table.multi_primary_key %}Map<Integer, List<{{ sheetname }}Table>>{% else %}Map<Integer, {{ sheetname }}Table>{% endif %} getKvData() {
+        return Collections.unmodifiableMap(snapshot.kvData);
+    }
+
+{% for col in table.table_keys if not col.is_multi_key %}
+    public {{ sheetname }}Table findBy{{ to_pascal_case(col.name) }}({{ to_java_type(col.data_type) }} key) {
+        return snapshot.kv{{ to_pascal_case(col.name) }}Data.get(key);
+    }
+{% endfor %}
+{% for col in table.table_keys if col.is_multi_key %}
+    public List<{{ sheetname }}Table> findBy{{ to_pascal_case(col.name) }}({{ to_java_type(col.data_type) }} key) {
+        return snapshot.kv{{ to_pascal_case(col.name) }}Data.getOrDefault(key, Collections.emptyList());
+    }
+{% endfor %}
+
+{% for arr in table.repeated_comp_arrays %}
+    public List<{{ sheetname }}Table> findBy{{ to_pascal_case(arr.name) }}Index({{ to_java_type(arr.data_type) }} key) {
+        return snapshot.idx{{ to_pascal_case(arr.name) }}.getOrDefault(key, Collections.emptyList());
+    }
+{% endfor %}
+
+{% for col in table.index_columns %}
+    public List<{{ sheetname }}Table> getBy{{ to_pascal_case(col.name) }}({{ to_java_type(col.data_type) }} key) {
+        return snapshot.idx{{ to_pascal_case(col.name) }}.getOrDefault(key, Collections.emptyList());
+    }
+{% endfor %}
+
+{% for col in table.foreign_key_columns %}
+    // FK: {{ col.name }} → {{ col.foreign_key.target_table }}.{{ col.foreign_key.target_column }}
+{% endfor %}
+
+    // ---- Exists ----
+
+    public boolean exists(int id) {
+        return snapshot.kvData.containsKey(id);
+    }
+
+{% for col in table.table_keys if not col.is_multi_key %}
+    public boolean existsBy{{ to_pascal_case(col.name) }}({{ to_java_type(col.data_type) }} key) {
+        return snapshot.kv{{ to_pascal_case(col.name) }}Data.containsKey(key);
+    }
+{% endfor %}
+
+    // ---- Count ----
+
+    public int count() {
+{%- if table.multi_primary_key %}
+        return snapshot.data.getDataCount();
+{%- else %}
+        return snapshot.kvData.size();
+{%- endif %}
+    }
+
+{% for col in table.table_keys if col.is_multi_key %}
+    public int countBy{{ to_pascal_case(col.name) }}({{ to_java_type(col.data_type) }} key) {
+        return snapshot.kv{{ to_pascal_case(col.name) }}Data.getOrDefault(key, Collections.emptyList()).size();
+    }
+{% endfor %}
+{% for arr in table.repeated_comp_arrays %}
+    public int countBy{{ to_pascal_case(arr.name) }}Index({{ to_java_type(arr.data_type) }} key) {
+        return snapshot.idx{{ to_pascal_case(arr.name) }}.getOrDefault(key, Collections.emptyList()).size();
+    }
+{% endfor %}
+{% for col in table.index_columns %}
+    public int countBy{{ to_pascal_case(col.name) }}Index({{ to_java_type(col.data_type) }} key) {
+        return snapshot.idx{{ to_pascal_case(col.name) }}.getOrDefault(key, Collections.emptyList()).size();
+    }
+{% endfor %}
+
+    // ---- FindByIds (IN) ----
+
+    public List<{{ sheetname }}Table> findByIds(List<Integer> ids) {
+        Snapshot snap = this.snapshot;
+        List<{{ sheetname }}Table> result = new ArrayList<>(ids.size());
+        for (int id : ids) {
+{%- if table.multi_primary_key %}
+            result.addAll(snap.kvData.getOrDefault(id, Collections.emptyList()));
+{%- else %}
+            {{ sheetname }}Table row = snap.kvData.get(id);
+            if (row != null) { result.add(row); }
+{%- endif %}
+        }
+        return result;
+    }
+
+    // ---- RandOne ----
+
+    public {{ sheetname }}Table randOne() {
+        Snapshot snap = this.snapshot;
+        if (snap.data == null || snap.data.getDataCount() == 0) return null;
+        int idx = ThreadLocalRandom.current().nextInt(snap.data.getDataCount());
+        return snap.data.getData(idx);
+    }
+
+    // ---- Where / First ----
+
+    public List<{{ sheetname }}Table> where(Predicate<{{ sheetname }}Table> pred) {
+        Snapshot snap = this.snapshot;
+        List<{{ sheetname }}Table> result = new ArrayList<>();
+        for ({{ sheetname }}Table row : snap.data.getDataList()) {
+            if (pred.test(row)) { result.add(row); }
+        }
+        return result;
+    }
+
+    public {{ sheetname }}Table first(Predicate<{{ sheetname }}Table> pred) {
+        Snapshot snap = this.snapshot;
+        for ({{ sheetname }}Table row : snap.data.getDataList()) {
+            if (pred.test(row)) { return row; }
+        }
+        return null;
+    }
+}

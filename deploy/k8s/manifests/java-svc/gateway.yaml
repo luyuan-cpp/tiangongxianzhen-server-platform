@@ -1,0 +1,133 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  labels:
+    app: gateway
+    tier: java-svc
+spec:
+  selector:
+    app: gateway
+  ports:
+    - name: http
+      port: 8081
+      targetPort: 8081
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: gateway
+  labels:
+    app: gateway
+    tier: java-svc
+spec:
+  replicas: 2
+  # SQL 写者是 StatefulSet:Pod 序号就是写者名册的槽位,每次启动在同一槽位上换代,名册不随启动次数消耗
+  # (docs/design/writer-roster-exhaustion-20261106.md §5.5)。滚动一次换一个副本,不能 maxSurge。
+  serviceName: gateway
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+        tier: java-svc
+    spec:
+      affinity:
+        podAntiAffinity:
+          # 两个副本尽量不落同一节点,否则单节点故障会同时带走整个登录入口。写法同 match.yaml;
+          # 用 preferred 而不是 required,单节点的 dev 集群仍能调度。
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: gateway
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: gateway
+          image: PLACEHOLDER_IMAGE
+          imagePullPolicy: PLACEHOLDER_PULL_POLICY
+          ports:
+            - containerPort: 8081
+              name: http
+            # actuator 独立管理端口(只给探针用,Service 不暴露),由 gateway ConfigMap 的 management.server.port 打开,见下面探针注释。
+            - containerPort: 8082
+              name: management
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: k8s
+            # 显式限制堆，避免 JDK/cgroup 组合误按宿主内存计算最大堆。
+            # 1Gi 容器预算中保留 640Mi 给 metaspace、线程栈、直接缓冲区及其他 native 内存。
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms64m -Xmx384m"
+          volumeMounts:
+            - name: svc-config
+              mountPath: /app/config
+              readOnly: true
+          # Spring/JPA 冷启动在资源受限时可能超过 liveness 的失败预算。
+          # startupProbe 成功前暂停 readiness/liveness，避免启动尚未完成就反复被杀。
+          # 探针打 actuator 的分组端点,不打复合的 /actuator/health:后者含 db 与 redis 两个指示器,
+          # 所有副本共享的 MySQL 或 Redis 一挂,两个副本会同时 NotReady 并被 liveness 反复杀。
+          # 两个分组在 application.yaml 的 management.endpoint.health.group 里声明,都不含外部依赖。
+          # startup 与 readiness 同口径(应用完成启动即可接流量);Redis 不可用不该挡住网关启动。
+          # 端口(2026-10-15):三个探针打独立管理端口 8082(tools/scripts/k8s_deploy.ps1 生成的 java-svc-gateway-config 写
+          # management.server.port: 8082,契约测试钉住两边一致)。原先与业务共用 8081 的 Tomcat 线程池:MySQL 慢 / 不可达
+          # (Hikari 取连接要等)、Redis 卡住或被不限流的端点刷时,业务线程耗尽,liveness 跟着超时,两个副本被一起杀掉,
+          # 重启时依赖还没恢复又起不来。代价:探针不再反映业务连接器能否接新连接,业务线程卡死时 liveness 仍是 UP。
+          # 不要跨越本改动做 kubectl rollout undo:它把探针退回 8081,ConfigMap 却仍把 actuator 放在 8082,探针全部失败;
+          # 回退一律用旧 commit 重跑 k8s_deploy.ps1(ConfigMap 与 Pod 模板同批生成)。
+          # 2026-10-16 补注:readiness 同样打 8082、只看 readinessState,业务线程被占满或死锁时仍是 Ready —— 这个副本不会被摘出
+          # Service 的 Endpoints,PDB 也照样算它健康。gateway 没有导出指标,仓库里也没有它的错误率告警;发现与人工处置(含 MySQL
+          # 不可达时不要删 Pod)见 deploy/k8s/README.md「gateway 探针、管理端口与回退口径」一节的 2026-10-16 补注。
+          startupProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8082
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8082
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8082
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+      volumes:
+        - name: svc-config
+          configMap:
+            name: java-svc-gateway-config
+---
+# PDB 直接放在本文件里:k8s_deploy.ps1 只 apply 目录表里登记的主 manifest,独立的 *-pdb.yaml 不会被
+# 脚本应用 —— 别拆出去。本段自 go-svc/gateway-pdb.yaml 原样搬入(那份放在从不被部署的 Go 网关清单旁边,
+# 从未生效过);selector app=gateway 与本文件 Deployment 的 Pod 模板标签一致。tier 标签改为 java-svc,
+# 与本文件其余对象一致(labels 不参与 PDB 的选择)。
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gateway-pdb
+  labels:
+    app: gateway
+    tier: java-svc
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: gateway

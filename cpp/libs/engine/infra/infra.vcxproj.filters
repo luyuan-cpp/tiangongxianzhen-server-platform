@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="agones\agones_client_endpoint_source.cpp" />
+    <ClCompile Include="agones\agones_gameserver_lifecycle.cpp" />
+    <ClCompile Include="agones\agones_gameserver_status.cpp" />
+    <ClCompile Include="agones\agones_rest_client.cpp" />
+    <ClCompile Include="messaging\kafka\kafka_consumer.cpp" />
+    <ClCompile Include="messaging\kafka\kafka_manager.cpp" />
+    <ClCompile Include="messaging\kafka\kafka_producer.cpp" />
+    <ClCompile Include="storage\redis_cluster\redis_cluster_client.cpp" />
+    <ClCompile Include="storage\redis_cluster\redis_cluster_topology.cpp" />
+    <ClCompile Include="storage\redis_cluster\redis_command_route.cpp" />
+    <ClCompile Include="storage\redis_cluster\redis_reply_classifier.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="agones\agones_client_endpoint_source.h" />
+    <ClInclude Include="agones\agones_gameserver_lifecycle.h" />
+    <ClInclude Include="agones\agones_gameserver_status.h" />
+    <ClInclude Include="agones\agones_rest_client.h" />
+    <ClInclude Include="messaging\kafka\kafka_consumer.h" />
+    <ClInclude Include="messaging\kafka\kafka_manager.h" />
+    <ClInclude Include="messaging\kafka\kafka_producer.h" />
+    <ClInclude Include="messaging\kafka\kafka_producer_policy.h" />
+    <ClInclude Include="messaging\kafka\kafka_trace_header.h" />
+    <ClInclude Include="storage\redis_cluster\redis_cluster_client.h" />
+    <ClInclude Include="storage\redis_cluster\redis_cluster_topology.h" />
+    <ClInclude Include="storage\redis_cluster\redis_command_route.h" />
+    <ClInclude Include="storage\redis_cluster\redis_node_endpoint.h" />
+    <ClInclude Include="storage\redis_cluster\redis_reply_classifier.h" />
+    <ClInclude Include="storage\redis_cluster\redis_slot.h" />
+    <ClInclude Include="storage\redis_cluster\redis_slot_queues.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\network\protoc.exe" />
+  </ItemGroup>
+</Project>

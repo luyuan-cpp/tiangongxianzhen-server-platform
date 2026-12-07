@@ -1,0 +1,547 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="battle\battle_data.pb.cc" />
+    <ClCompile Include="battle\battle_node.pb.cc" />
+    <ClCompile Include="battle\player_battle.pb.cc" />
+    <ClCompile Include="match\match_service.pb.cc" />
+    <ClCompile Include="match\match_internal.pb.cc" />
+    <ClCompile Include="client_rpc_router\client_rpc_router.pb.cc" />
+    <ClCompile Include="common\asset\asset_op.pb.cc" />
+    <ClCompile Include="common\component\asset_op_ledger_comp.pb.cc" />
+    <ClCompile Include="common\component\player_mystery_merchant_comp.pb.cc" />
+    <ClCompile Include="common\component\battle_comp.pb.cc" />
+    <ClCompile Include="common\event\battle_event.pb.cc" />
+    <ClCompile Include="common\event\team_event.pb.cc" />
+    <ClCompile Include="chat\chat.pb.cc" />
+    <ClCompile Include="team\team.pb.cc" />
+    <ClCompile Include="common\base\common.pb.cc" />
+    <ClCompile Include="common\base\config.pb.cc" />
+    <ClCompile Include="common\base\empty.pb.cc" />
+    <ClCompile Include="common\base\gm_admin.pb.cc" />
+    <ClCompile Include="common\base\rpc_message.pb.cc" />
+    <ClCompile Include="common\base\message.pb.cc" />
+    <ClCompile Include="common\base\node.pb.cc" />
+    <ClCompile Include="common\base\session.pb.cc" />
+    <ClCompile Include="common\base\statistics.pb.cc" />
+    <ClCompile Include="common\base\tip.pb.cc" />
+    <ClCompile Include="common\base\user_accounts.pb.cc" />
+    <ClCompile Include="common\component\actor_attribute_state_comp.pb.cc" />
+    <ClCompile Include="common\component\actor_combat_state_comp.pb.cc" />
+    <ClCompile Include="common\component\actor_comp.pb.cc" />
+    <ClCompile Include="common\component\buff_comp.pb.cc" />
+    <ClCompile Include="common\component\base_comp.pb.cc" />
+    <ClCompile Include="common\component\currency_comp.pb.cc" />
+    <ClCompile Include="common\component\frame_comp.pb.cc" />
+    <ClCompile Include="common\component\node_player_comp.pb.cc" />
+    <ClCompile Include="common\component\item_base_comp.pb.cc" />
+    <ClCompile Include="common\component\mission_comp.pb.cc" />
+    <ClCompile Include="common\component\npc_comp.pb.cc" />
+    <ClCompile Include="common\component\player_async_comp.pb.cc" />
+    <ClCompile Include="common\component\player_attribute_comp.pb.cc" />
+    <ClCompile Include="common\component\player_pet_comp.pb.cc" />
+    <ClCompile Include="common\component\player_comp.pb.cc" />
+    <ClCompile Include="common\component\player_inbox_ledger_comp.pb.cc" />
+    <ClCompile Include="common\component\player_login_comp.pb.cc" />
+    <ClCompile Include="common\component\player_network_comp.pb.cc" />
+    <ClCompile Include="common\component\player_scene_comp.pb.cc" />
+    <ClCompile Include="common\component\player_skill_comp.pb.cc" />
+    <ClCompile Include="common\component\scene_comp.pb.cc" />
+    <ClCompile Include="common\component\skill_comp.pb.cc" />
+    <ClCompile Include="common\component\team_comp.pb.cc" />
+    <ClCompile Include="common\component\time_comp.pb.cc" />
+    <ClCompile Include="common\constants\etcd_grpc.pb.cc" />
+    <ClCompile Include="common\constants\function_switch.pb.cc" />
+    <ClCompile Include="common\constants\scene.pb.cc" />
+    <ClCompile Include="common\constants\test_switch.pb.cc" />
+    <ClCompile Include="common\database\mysql_database_table.pb.cc" />
+    <ClCompile Include="common\database\player_cache.pb.cc" />
+    <ClCompile Include="common\database\rollback_database_table.pb.cc" />
+    <ClCompile Include="common\database\bag_quest_mail_data.pb.cc" />
+    <ClCompile Include="common\event\player_inbox_event.pb.cc" />
+    <ClCompile Include="common\options\attribute_sync_option.pb.cc" />
+    <ClCompile Include="common\options\event_ingress_option.pb.cc" />
+    <ClCompile Include="common\rollback\player_snapshot.pb.cc" />
+    <ClCompile Include="common\rollback\transaction_log.pb.cc" />
+    <ClCompile Include="contracts\kafka\gate_command.pb.cc" />
+    <ClCompile Include="contracts\kafka\match_event.pb.cc" />
+    <ClCompile Include="contracts\kafka\gate_event.pb.cc" />
+    <ClCompile Include="contracts\kafka\player_event.pb.cc" />
+    <ClCompile Include="contracts\kafka\scene_command.pb.cc" />
+    <ClCompile Include="data_service\data_service.pb.cc" />
+    <ClCompile Include="db\db.pb.cc" />
+    <ClCompile Include="db\proto_option.pb.cc" />
+    <ClCompile Include="etcd\etcd.pb.cc" />
+    <ClCompile Include="etcd\kv.pb.cc" />
+    <ClCompile Include="etcd\version.pb.cc" />
+    <ClCompile Include="friend\friend.pb.cc" />
+    <ClCompile Include="rank\rank.pb.cc" />
+    <ClCompile Include="mail\mail.pb.cc" />
+    <ClCompile Include="mail\mail_admin.pb.cc" />
+    <ClCompile Include="gate\gate_service.pb.cc" />
+    <ClCompile Include="guild\guild.pb.cc" />
+    <ClCompile Include="guild\guild_db.pb.cc" />
+    <ClCompile Include="guild\guild_internal.pb.cc" />
+    <ClCompile Include="trade\jubaozhai.pb.cc" />
+    <ClCompile Include="trade\trade_admin.pb.cc" />
+    <ClCompile Include="trade\trade_table.pb.cc" />
+    <ClCompile Include="player_inbox\player_inbox.pb.cc" />
+    <ClCompile Include="player_inbox\player_inbox_admin.pb.cc" />
+    <ClCompile Include="player_inbox\player_inbox_table.pb.cc" />
+    <ClCompile Include="login\login.pb.cc" />
+    <ClCompile Include="scene\client_player_common.pb.cc" />
+    <ClCompile Include="scene\player_lifecycle.pb.cc" />
+    <ClCompile Include="scene\player_movement.pb.cc" />
+    <ClCompile Include="scene\s2s_player_scene.pb.cc" />
+    <ClCompile Include="scene\scene_admin.pb.cc" />
+    <ClCompile Include="scene\player_attribute.pb.cc" />
+    <ClCompile Include="scene\player_pet.pb.cc" />
+    <ClCompile Include="scene\player_currency.pb.cc" />
+    <ClCompile Include="scene\player_scene.pb.cc" />
+    <ClCompile Include="scene\player_skill.pb.cc" />
+    <ClCompile Include="scene\player_state_attribute_sync.pb.cc" />
+    <ClCompile Include="scene\scene.pb.cc" />
+    <ClCompile Include="scene\scene_info.pb.cc" />
+    <ClCompile Include="scene_manager\scene_manager_service.pb.cc" />
+    <ClCompile Include="scene_manager\scene_node_service.pb.cc" />
+    <ClCompile Include="scene_manager\storage.pb.cc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="chat\chat.pb.h" />
+    <ClInclude Include="team\team.pb.h" />
+    <ClInclude Include="common\base\common.pb.h" />
+    <ClInclude Include="common\base\config.pb.h" />
+    <ClInclude Include="common\base\empty.pb.h" />
+    <ClInclude Include="common\base\gm_admin.pb.h" />
+    <ClInclude Include="common\base\rpc_message.pb.h" />
+    <ClInclude Include="common\base\message.pb.h" />
+    <ClInclude Include="common\base\node.pb.h" />
+    <ClInclude Include="common\base\session.pb.h" />
+    <ClInclude Include="common\base\statistics.pb.h" />
+    <ClInclude Include="common\base\tip.pb.h" />
+    <ClInclude Include="common\base\user_accounts.pb.h" />
+    <ClInclude Include="common\component\actor_attribute_state_comp.pb.h" />
+    <ClInclude Include="common\component\actor_combat_state_comp.pb.h" />
+    <ClInclude Include="common\asset\asset_op.pb.h" />
+    <ClInclude Include="common\component\actor_comp.pb.h" />
+    <ClInclude Include="common\component\asset_op_ledger_comp.pb.h" />
+    <ClInclude Include="common\component\player_mystery_merchant_comp.pb.h" />
+    <ClInclude Include="common\component\buff_comp.pb.h" />
+    <ClInclude Include="common\component\base_comp.pb.h" />
+    <ClInclude Include="common\component\currency_comp.pb.h" />
+    <ClInclude Include="common\component\frame_comp.pb.h" />
+    <ClInclude Include="common\component\node_player_comp.pb.h" />
+    <ClInclude Include="common\component\item_base_comp.pb.h" />
+    <ClInclude Include="common\component\mission_comp.pb.h" />
+    <ClInclude Include="common\component\npc_comp.pb.h" />
+    <ClInclude Include="common\component\player_async_comp.pb.h" />
+    <ClInclude Include="common\component\player_attribute_comp.pb.h" />
+    <ClInclude Include="common\component\player_pet_comp.pb.h" />
+    <ClInclude Include="common\component\player_comp.pb.h" />
+    <ClInclude Include="common\component\player_inbox_ledger_comp.pb.h" />
+    <ClInclude Include="common\component\player_login_comp.pb.h" />
+    <ClInclude Include="common\component\player_network_comp.pb.h" />
+    <ClInclude Include="common\component\player_scene_comp.pb.h" />
+    <ClInclude Include="common\component\player_skill_comp.pb.h" />
+    <ClInclude Include="common\component\scene_comp.pb.h" />
+    <ClInclude Include="common\component\skill_comp.pb.h" />
+    <ClInclude Include="common\component\team_comp.pb.h" />
+    <ClInclude Include="common\component\time_comp.pb.h" />
+    <ClInclude Include="common\constants\etcd_grpc.pb.h" />
+    <ClInclude Include="common\constants\function_switch.pb.h" />
+    <ClInclude Include="common\constants\scene.pb.h" />
+    <ClInclude Include="common\constants\test_switch.pb.h" />
+    <ClInclude Include="common\database\mysql_database_table.pb.h" />
+    <ClInclude Include="common\database\player_cache.pb.h" />
+    <ClInclude Include="common\database\rollback_database_table.pb.h" />
+    <ClInclude Include="common\event\player_inbox_event.pb.h" />
+    <ClInclude Include="common\event\team_event.pb.h" />
+    <ClInclude Include="common\options\attribute_sync_option.pb.h" />
+    <ClInclude Include="common\options\event_ingress_option.pb.h" />
+    <ClInclude Include="common\rollback\player_snapshot.pb.h" />
+    <ClInclude Include="common\rollback\transaction_log.pb.h" />
+    <ClInclude Include="contracts\kafka\gate_command.pb.h" />
+    <ClInclude Include="contracts\kafka\gate_event.pb.h" />
+    <ClInclude Include="contracts\kafka\player_event.pb.h" />
+    <ClInclude Include="contracts\kafka\scene_command.pb.h" />
+    <ClInclude Include="data_service\data_service.pb.h" />
+    <ClInclude Include="db\db.pb.h" />
+    <ClInclude Include="db\proto_option.pb.h" />
+    <ClInclude Include="etcd\etcd.pb.h" />
+    <ClInclude Include="etcd\kv.pb.h" />
+    <ClInclude Include="etcd\version.pb.h" />
+    <ClInclude Include="friend\friend.pb.h" />
+    <ClInclude Include="rank\rank.pb.h" />
+    <ClInclude Include="mail\mail.pb.h" />
+    <ClInclude Include="mail\mail_admin.pb.h" />
+    <ClInclude Include="gate\gate_service.pb.h" />
+    <ClInclude Include="guild\guild.pb.h" />
+    <ClInclude Include="guild\guild_db.pb.h" />
+    <ClInclude Include="guild\guild_internal.pb.h" />
+    <ClInclude Include="trade\jubaozhai.pb.h" />
+    <ClInclude Include="trade\trade_admin.pb.h" />
+    <ClInclude Include="trade\trade_table.pb.h" />
+    <ClInclude Include="player_inbox\player_inbox.pb.h" />
+    <ClInclude Include="player_inbox\player_inbox_admin.pb.h" />
+    <ClInclude Include="player_inbox\player_inbox_table.pb.h" />
+    <ClInclude Include="login\login.pb.h" />
+    <ClInclude Include="scene\client_player_common.pb.h" />
+    <ClInclude Include="scene\player_lifecycle.pb.h" />
+    <ClInclude Include="scene\player_movement.pb.h" />
+    <ClInclude Include="scene\s2s_player_scene.pb.h" />
+    <ClInclude Include="scene\scene_admin.pb.h" />
+    <ClInclude Include="scene\player_attribute.pb.h" />
+    <ClInclude Include="scene\player_pet.pb.h" />
+    <ClInclude Include="scene\player_currency.pb.h" />
+    <ClInclude Include="scene\player_scene.pb.h" />
+    <ClInclude Include="scene\player_skill.pb.h" />
+    <ClInclude Include="scene\player_state_attribute_sync.pb.h" />
+    <ClInclude Include="scene\scene.pb.h" />
+    <ClInclude Include="scene\scene_info.pb.h" />
+    <ClInclude Include="scene_manager\scene_manager_service.pb.h" />
+    <ClInclude Include="scene_manager\scene_node_service.pb.h" />
+    <ClInclude Include="scene_manager\storage.pb.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7d732139-58fd-4e6f-a12a-f6b3f8b13577}</ProjectGuid>
+    <RootNamespace>proto</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>proto</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings"></ImportGroup>
+  <ImportGroup Label="Shared"></ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>../../../lib/</OutDir>
+    <IntDir>../../../build/cpp/intermediate/lib/$(ProjectName)/</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile></PrecompiledHeaderFile>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <AdditionalIncludeDirectories>./src/;../third_party/protobuf/src/;../third_party/abseil-cpp/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem></SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem></SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;NOMINMAX;GOOGLE_CHECK_EQ=ABSL_CHECK_EQ;GOOGLE_LOG=ABSL_LOG;GOOGLE_DCHECK=ABSL_DCHECK;_SILENCE_ALL_CXX23_DEPRECATION_WARNINGS</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile></PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>../;../../../third_party/;../../../third_party/protobuf/src/;../../../third_party/abseil-cpp/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <DisableSpecificWarnings>4018;4244;4082;4267;4819;</DisableSpecificWarnings>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <EnableParallelCodeGeneration>false</EnableParallelCodeGeneration>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem></SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;NOMINMAX;GOOGLE_CHECK_EQ=ABSL_CHECK_EQ;GOOGLE_LOG=ABSL_LOG;GOOGLE_DCHECK=ABSL_DCHECK;_SILENCE_ALL_CXX23_DEPRECATION_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>../;../../../third_party/;../../../third_party/protobuf/src/;../../../third_party/abseil-cpp/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <EnableParallelCodeGeneration>false</EnableParallelCodeGeneration>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem></SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets"></ImportGroup>
+  <ItemGroup>
+    <ClCompile Include="scene\player_bag.pb.cc" />
+    <ClInclude Include="scene\player_bag.pb.h" />
+    <ClCompile Include="scene\player_mission.pb.cc" />
+    <ClInclude Include="scene\player_mission.pb.h" />
+    <ClCompile Include="scene\player_activity.pb.cc" />
+    <ClInclude Include="scene\player_activity.pb.h" />
+    <ClCompile Include="scene\player_mystery_merchant.pb.cc" />
+    <ClInclude Include="scene\player_mystery_merchant.pb.h" />
+    <ClCompile Include="scene\player_afk_pass.pb.cc" />
+    <ClInclude Include="scene\player_afk_pass.pb.h" />
+    <ClCompile Include="scene\player_appearance.pb.cc" />
+    <ClInclude Include="scene\player_appearance.pb.h" />
+    <ClInclude Include="battle\battle_data.pb.h" />
+    <ClInclude Include="battle\battle_node.pb.h" />
+    <ClInclude Include="battle\player_battle.pb.h" />
+    <ClInclude Include="client_rpc_router\client_rpc_router.pb.h" />
+    <ClInclude Include="common\component\battle_comp.pb.h" />
+    <ClInclude Include="common\database\bag_quest_mail_data.pb.h" />
+    <ClInclude Include="common\event\battle_event.pb.h" />
+    <ClInclude Include="contracts\kafka\match_event.pb.h" />
+    <ClInclude Include="match\match_service.pb.h" />
+    <ClInclude Include="match\match_internal.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\base\service_call_auth.pb.cc" />
+    <ClCompile Include="friend\friend_table.pb.cc" />
+    <ClCompile Include="mail\mail_table.pb.cc" />
+    <ClCompile Include="match\match_authority.pb.cc" />
+    <ClCompile Include="match\match_network.pb.cc" />
+    <ClCompile Include="rank\rank_admin.pb.cc" />
+    <ClCompile Include="rank\rank_table.pb.cc" />
+    <ClCompile Include="trade\commerce.pb.cc" />
+    <ClInclude Include="common\base\service_call_auth.pb.h" />
+    <ClInclude Include="friend\friend_table.pb.h" />
+    <ClInclude Include="mail\mail_table.pb.h" />
+    <ClInclude Include="match\match_authority.pb.h" />
+    <ClInclude Include="match\match_network.pb.h" />
+    <ClInclude Include="rank\rank_admin.pb.h" />
+    <ClInclude Include="rank\rank_table.pb.h" />
+    <ClInclude Include="trade\commerce.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="player_locator\player_locator.pb.cc" />
+    <ClInclude Include="player_locator\player_locator.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\base\role_admission.pb.cc" />
+    <ClCompile Include="team\team_authority.pb.cc" />
+    <ClInclude Include="common\base\role_admission.pb.h" />
+    <ClInclude Include="team\team_authority.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\base\currency_type.pb.cc" />
+    <ClInclude Include="common\base\currency_type.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="gate\gate_client_spectate.pb.cc" />
+    <ClCompile Include="gate\gate_spectate_ticket.pb.cc" />
+    <ClInclude Include="gate\gate_client_spectate.pb.h" />
+    <ClInclude Include="gate\gate_spectate_ticket.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="player_store\player_store.pb.cc" />
+    <ClInclude Include="player_store\player_store.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="role_fence\role_fence.pb.cc" />
+    <ClInclude Include="role_fence\role_fence.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_battle_result_comp.pb.cc" />
+    <ClCompile Include="common\component\player_item_gain_block_comp.pb.cc" />
+    <ClCompile Include="scene\player_battle_result.pb.cc" />
+    <ClInclude Include="common\component\player_battle_result_comp.pb.h" />
+    <ClInclude Include="common\component\player_item_gain_block_comp.pb.h" />
+    <ClInclude Include="scene\player_battle_result.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\client_request_ledger_comp.pb.cc" />
+    <ClInclude Include="common\component\client_request_ledger_comp.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_item_hold_comp.pb.cc" />
+    <ClInclude Include="common\component\player_item_hold_comp.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\event\player_placement_event.pb.cc" />
+    <ClInclude Include="common\event\player_placement_event.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="battle\battle_script.pb.cc" />
+    <ClCompile Include="common\component\player_mail_outbox_comp.pb.cc" />
+    <ClInclude Include="battle\battle_script.pb.h" />
+    <ClInclude Include="common\component\player_mail_outbox_comp.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="opentelemetry\proto\collector\trace\v1\trace_service.pb.cc" />
+    <ClCompile Include="opentelemetry\proto\common\v1\common.pb.cc" />
+    <ClCompile Include="opentelemetry\proto\resource\v1\resource.pb.cc" />
+    <ClCompile Include="opentelemetry\proto\trace\v1\trace.pb.cc" />
+    <ClCompile Include="payment\payment.pb.cc" />
+    <ClCompile Include="payment\payment_table.pb.cc" />
+    <ClInclude Include="opentelemetry\proto\collector\trace\v1\trace_service.pb.h" />
+    <ClInclude Include="opentelemetry\proto\common\v1\common.pb.h" />
+    <ClInclude Include="opentelemetry\proto\resource\v1\resource.pb.h" />
+    <ClInclude Include="opentelemetry\proto\trace\v1\trace.pb.h" />
+    <ClInclude Include="payment\payment.pb.h" />
+    <ClInclude Include="payment\payment_table.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\equipment_effects.pb.cc" />
+    <ClInclude Include="common\component\equipment_effects.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\pet_cultivation_effects.pb.cc" />
+    <ClCompile Include="common\component\support_effects.pb.cc" />
+    <ClInclude Include="common\component\pet_cultivation_effects.pb.h" />
+    <ClInclude Include="common\component\support_effects.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="content_guard\content_guard.pb.cc" />
+    <ClInclude Include="content_guard\content_guard.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_season_comp.pb.cc" />
+    <ClCompile Include="scene\player_season.pb.cc" />
+    <ClInclude Include="common\component\player_season_comp.pb.h" />
+    <ClInclude Include="scene\player_season.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_trial_journal_comp.pb.cc" />
+    <ClCompile Include="scene\player_trial_journal.pb.cc" />
+    <ClInclude Include="common\component\player_trial_journal_comp.pb.h" />
+    <ClInclude Include="scene\player_trial_journal.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_craft_comp.pb.cc" />
+    <ClInclude Include="common\component\player_craft_comp.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_festival_beast_comp.pb.cc" />
+    <ClInclude Include="common\component\player_festival_beast_comp.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_spirit_shop_comp.pb.cc" />
+    <ClCompile Include="scene\player_spirit_shop.pb.cc" />
+    <ClInclude Include="common\component\player_spirit_shop_comp.pb.h" />
+    <ClInclude Include="scene\player_spirit_shop.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_travel_pass_comp.pb.cc" />
+    <ClInclude Include="common\component\player_travel_pass_comp.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_equip_loadout_comp.pb.cc" />
+    <ClInclude Include="common\component\player_equip_loadout_comp.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="scene\player_rewarded_ad.pb.cc" />
+    <ClInclude Include="scene\player_rewarded_ad.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\component\player_jianghu_comp.pb.cc" />
+    <ClCompile Include="scene\player_jianghu.pb.cc" />
+    <ClInclude Include="common\component\player_jianghu_comp.pb.h" />
+    <ClInclude Include="scene\player_jianghu.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="common\base\admin_approval.pb.cc" />
+    <ClInclude Include="common\base\admin_approval.pb.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProtoGeneratorSources">
+    <ClCompile Include="login\login_admin.pb.cc" />
+    <ClInclude Include="login\login_admin.pb.h" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,334 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Editor / IDE
+*.swp
+*.suo
+*.db*
+.vs/
+!.vs/tasks.vs.json
+.vscode/
+!.vscode/tasks.json
+.idea/
+game.slnLaunch.user
+*.slnLaunch.user
+
+# Build artifacts
+bazel-*
+compile_commands.json
+*.ilk
+*.pdb
+*.tlog
+*.idb
+*.recipe
+*.stamp
+*.exp
+*.log
+*.user
+*.pc
+*.tmp
+*md5
+x64/
+build/
+Cmake/
+cmake-build-debug*/
+vsout/
+
+# Runtime artifacts (logs, pid files, scratch dumps) — separate from build outputs in bin/
+run/*
+# snowflake 槽位本地缓存(design: node-id-overhaul-plan-20260908.md §3.5)。
+# 现在只有 scene_manager 写,默认在 run/snowflake/(已被 run/* 覆盖)。C++ scene 的槽位客户端已删,
+# 它以前写 <cwd>/data/(从 bin 起就是 bin/data/);下面两条规则留着,只为忽略本机残留的旧文件。
+bin/data/snowflake-*.json
+data/snowflake-*.json
+
+# Robot 行为/压测明细是每次运行重新生成的本地产物，可能超过 GitHub 单文件 100 MiB 限制。
+robot/behavior_test_results.csv
+robot/behavior_test_results.jsonl
+
+# Binary output logs (transient, legacy location)
+bin/*.txt
+
+# Legacy sa_token log (held open by Java; new writes go to run/logs/sa_token.log)
+# 用 bin/logs/* 而不是 bin/logs/:被排除的是**目录**时,git 不允许再用 ! 放行
+# 里面的文件,下面那条 .gitkeep 会失效。
+bin/logs/*
+# 但 cpp_nodes 这个目录本身必须存在:muduo 的 AsyncLogging 用 fopen("a"),不会
+# 创建中间目录,缺了就在 FileUtil::AppendFile 的 assert(fp_) 直接 abort ——
+# 而且是一行日志都没有的那种崩。cpp_nodes.ps1 启动前会预建,但从 Visual Studio
+# 按 F5、或者手工 cd bin 跑 exe 时没人替你建。所以把空目录留在版本库里。
+!bin/logs/cpp_nodes/
+bin/logs/cpp_nodes/*
+!bin/logs/cpp_nodes/.gitkeep
+
+# Python
+*.pyc
+
+# Go module cache
+go/pkg/
+
+# Generated / tools output
+tools/generated/
+tools/proto_generator/protogen/bin/
+tools/proto_generator/protogen/.idea/
+tools/proto-generator/protogen/bin/
+tools/proto-generator/protogen/.idea/
+
+# Legacy / dead directories
+test/
+# Java 模块的测试源码目录不是上面那个早已停用的 test/。不加这条例外,java/<模块>/src/test 下新建的测试会被 `test/` 挡在版本库外:
+# gateway_node 的测试是早先加进来的所以一直在库里,authority_jdbc 的三份测试到 2026-11-12 才发现从没入过库。
+!java/**/src/test/
+scripts/
+cpp/libs/game/
+cpp/libs/base/common/
+cpp/libs/base/core/
+cpp/libs/base/infra/
+cpp/libs/base/modules/
+
+# Re-include the gateway test sources — the bare `test/` rule above was a
+# carry-over from a deleted top-level scratch dir and was never intended to
+# block real Maven test trees. The negation pattern makes the intent
+# explicit (and survives anyone re-adding similar rules later).
+!java/gateway_node/src/test/
+!java/gateway_node/src/test/**
+# satoken starter 的测试树同理(2026-10-18 起有 DevLoginProfileGateTest)。
+!java/springboot_satoken_auth_starter/src/test/
+!java/springboot_satoken_auth_starter/src/test/**
+
+# Same story for tools/scripts/ — the bare `scripts/` rule was meant for a
+# deleted scratch directory, but tools/scripts/ has 10+ tracked .ps1/.sh
+# files already (added one by one with `git add -f`). The negation makes
+# `git add tools/scripts/foo.sh` work without -f and prevents future
+# scripts from silently going un-tracked.
+!tools/scripts/
+!tools/scripts/**
+
+# Re-include Go module files. The wildcard `*.mod` rule near the top of
+# this file was meant for some legacy artefact, but it has the side effect
+# of swallowing every `go.mod` in the monorepo. Without these negations,
+# `actions/setup-go@v5` fails on CI with "go-version-file does not exist"
+# because go.mod was never tracked. go.sum is already tracked (the rule
+# only matched .mod), so we don't need to re-include it.
+!go.mod
+!**/go.mod
+
+# Runtime artifacts (not for version control)
+bin/zoneinfo/
+bin/go_services.pid.json
+bin/XMLGoogleTestResults.xml
+bin/*.testdurations
+bin/*.bak
+bin/cpp_nodes.pid.json
+bin/sa_token.pid
+bin/robot_logs/
+bin/start_server.*
+bin/stop_server.*
+
+# Proto-gen output duplicates (canonical location is go/)
+tools/contracts/
+tools/data_service/
+tools/scene_manager/
+
+# Java 编译产物
+*.class
+/java/**/target/
+
+# Dead Go stub directories (no service code, only generated pb.go)
+# 聊天服务已落地，源码纳入版本控制；仅忽略本地生成的重复协议编号。
+go/chat/generated/
+# 聚宝斋 trade 同口径:服务代码不引用本目录下生成的重复协议编号。
+go/trade/generated/
+go/common/
+go/contracts/
+go/etcd/
+go/github.com/
+
+# Build / debug output files
+go/build_output.txt
+tools/docs/protogen/fatal_lines.txt
+tools/docs/protogen/pbgen_out2.txt
+tools/docs/cpptree.txt
+tools/docs/tree.txt
+
+# AI chat transcripts in source tree
+cpp/libs/engine/core/time/system/chatgpt.txt
+
+# Stale robot proto duplicate (canonical: robot/proto/)
+tools/robot/
+
+# Unreferenced generated Go module
+generated/code/go/
+
+# Muduo tests and examples (not used in game build)
+cpp/libs/engine/muduo_windows/src/examples/
+cpp/libs/engine/muduo_windows/src/muduo/base/tests/
+cpp/libs/engine/muduo_windows/src/muduo/net/tests/
+third_party/muduo/muduo/base/tests/
+third_party/muduo/muduo/net/tests/
+
+# Lua reference manual (not needed for build)
+third_party/lua/manual/
+
+tools/github.com/
+tools/bin/
+
+# Obsolete paths (kept for safety)
+tools/server/protogen/.idea/
+tools/server/protogen/bin/
+common/src/pb/pb2sol2/
+third_party/lua/vs2022
+lib/LIST.TXT
+bin/zlib*
+
+# Copilot / AI session artifacts
+_copilot_session_transfer/
+.cache/
+
+# Debug symbols (too large for GitHub)
+debug-symbols-out/
+
+# Clang plugin build
+.no_raw_ptr_check_ok
+cpp/plugin/build/
+
+
+# Scratch screenshots / debug captures under image/.
+# The "effect" art (q_daoist_*.png design plates, ui_controls_v2/, the
+# *_notes.md design notes) is tracked and stays in version control —
+# these rules only catch the throwaway stuff: preview renders from
+# preview_qdao_screens.py, "_shot_latest" / "_error_latest" snapshots,
+# before/after diff PNGs, and any pasted-from-clipboard JPEGs (the
+# project's real plates are all PNG, so blocking *.jpg is safe).
+image/_*.png
+image/error*.png
+image/*.jpg
+image/*.jpeg
+
+# Atomic-layer intermediate plates from the AI redraw pipeline. These are
+# regeneratable from the *_redraw_*.py scripts and amount to hundreds of MB
+# per redraw run; the FINAL composed PNGs (top-level of each redraw_layers/
+# directory) are the only files worth committing. Keeps git history slim.
+q_daoist_login_buttons_redrawn_atomic/
+
+# Per-machine artefacts that should never be committed.
+#
+# - bin/.claude/ : Claude Code's per-checkout settings.local.json (the
+#   command-allowlist is personal, not team state — sharing it would
+#   silently grant every teammate the union of everyone's "Allow" clicks).
+# - bin/go_services/, bin/cpp_services/ : compiled service binaries,
+#   regenerated by the build pipeline.
+# - robot/.../ : leftover from a broken path expansion; not a real dir.
+# - *.exe.old, *.exe~ : rotated binaries kept locally for rollback.
+# - tools/proto/protogen/ : prebuilt protoc plugins and grpc codegen
+#   binaries — checked-out per platform, not source.
+bin/.claude/
+bin/go_services/
+bin/cpp_services/
+robot/.../
+*.exe.old
+*.exe~
+tools/proto/protogen/
+
+# Build / cache artefacts surfaced during 2026-05 stress series.
+# Bulk-blocked so future `git add -A` doesn't accidentally commit GB of
+# compiled / generated / log content.
+#
+# - robot/logs/                          : per-run stress stderr/stdout (GB / run)
+# - bin/nodes/                           : compiled C++ node binaries
+# - cpp/generated/config/, cpp/generated/lua/ : codegen output
+# - cpp/libs/base/, cpp/libs/services/slg/, cpp/nodes/slg_map/ :
+#                                          WIP / submodule-like checkouts
+# - cpp/libs/engine/muduo_windows/src/boost-download/ : boost fetch cache
+# - lib/pkgconfig/                       : pkg-config output from build
+# - generated/code/java/bit_index/, generated/robot/proto/go-zero/,
+#   java/config_node/src/main/java/com/game/table/bit_index/ :
+#                                          project-internal codegen mirrors
+# - **/__pycache__/                      : Python bytecode cache
+# - tools/docs/protogen/                 : codegen output
+# - .claude/worktrees/                   : ephemeral Claude Code worktrees
+robot/logs/
+bin/nodes/
+cpp/generated/config/
+cpp/generated/lua/
+cpp/libs/base/
+cpp/libs/services/slg/
+cpp/nodes/slg_map/
+cpp/libs/engine/muduo_windows/src/boost-download/
+lib/pkgconfig/
+generated/code/java/bit_index/
+generated/robot/proto/go-zero/
+java/config_node/src/main/java/com/game/table/bit_index/
+**/__pycache__/
+tools/docs/protogen/
+.claude/worktrees/
+
+# 发布制品不入库(docs/design/release-packaging-standard-20260914.md §2.1、§4 P2):
+# - deploy/offline-images/ : fetch_images.ps1 从制品目录拉到本机的镜像版本目录(单个 tar 可达 GB 级)
+# - /artifacts/            : 制品根默认在仓库**父**目录(MMORPG_ARTIFACT_ROOT 可改);
+#                            误把制品根指到仓库根下时兜底,防止 `git add -A` 把制品带进版本库
+# - *.tar                  : 手工 docker save 到仓库任意位置的镜像包同样不入库(与 .dockerignore 的 **/*.tar 口径一致);
+#                            只影响未跟踪文件,强制拦截靠 GitHub push ruleset,需仓库管理员另行配置
+deploy/offline-images/
+/artifacts/
+*.tar
+
+# Linux C++ 构建产物与运行时 staging 不入库(同上,§2.1;以及 §2.9 的干净树门禁):
+# publish_images.ps1 的 release 轨、build_linux.sh 的版本戳、release.yml 的"工作树必须干净"
+# 都用 git status(含未跟踪文件)判脏。下面这些是 tools/scripts/build_linux.sh 与
+# k8s_stage_runtime.ps1 每次构建都重新产出的东西 —— 不忽略的话,**凡是在 Linux 上编译过的机器,
+# C++ 发布轨必然被自己的构建产物判成脏树而拒绝发布**,而 Dockerfile.runtime 又要求这份 staging 在位,
+# 于是"能构建"与"能发布"互斥。三份审查独立报了这一条。
+# bin/ 下另有已跟踪的脚本与配置,所以只按名字忽略三个可执行文件(与 build_linux.sh 的 BINARIES 一致)。
+/bin/gate
+/bin/scene
+/bin/battle
+/bin/symbols/
+# cmake 构建目录:build_linux.sh 对每个工程用 <工程>/.build(third_party 与 cpp/** 下都有)
+**/.build/
+# k8s_stage_runtime.ps1 填的 Linux 运行时 staging(Dockerfile.runtime 的 COPY 源;
+# deploy/k8s/runtime/README.md 不在 linux/ 下,仍然跟踪)
+/deploy/k8s/runtime/linux/
+
+# 机器人每次运行重新生成的本地产物,以及 dlv 调试留下的二进制
+robot/__debug_bin*
+robot/login_test_results.csv
+robot/.last_stress_dir.txt
+
+# Claude Code 的本机权限白名单与任务锁:每台机器各一份,不是团队状态
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# 手绘导航的同源几何必须长期留存；仅放行本批两张地图。
+!/data/scene_nav_bin/authored_maps/26000/world-y-up.obj
+!/data/scene_nav_bin/authored_maps/26008/world-y-up.obj

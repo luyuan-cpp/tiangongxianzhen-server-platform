@@ -1,0 +1,15 @@
+#pragma once
+
+#include "{{ .ProtoInclude }}"
+
+class {{ .ClassName }}
+{
+public:
+{{- range .EventMessages }}
+    static void {{ .HandlerName }}(const {{ .QualifiedName }}& event);
+{{- if .IsLast }}
+{{- else }}
+
+{{- end }}
+{{- end }}
+};

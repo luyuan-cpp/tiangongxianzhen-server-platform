@@ -1,0 +1,90 @@
+
+syntax = "proto3";
+
+option go_package = "generated/pb/table";
+
+option java_package = "com.game.table";
+
+
+enum equip_error {
+  kEquip_errorOK = 0;
+
+  kEquipItemNotFound = 28000;
+
+  kEquipNotEquipment = 28001;
+
+  kEquipLevelNotEnough = 28002;
+
+  kEquipClassMismatch = 28003;
+
+  kEquipNoSlot = 28004;
+
+  kEquipNotEquipped = 28005;
+
+  kEquipBagFull = 28006;
+
+  kEquipInBattle = 28007;
+
+  kEquipFrozen = 28008;
+
+  kEquipGrantInvalid = 28009;
+
+  kEquipInternalError = 28010;
+
+  kEquipEnhanceUnavailable = 28011;
+
+  kEquipEnhanceMaxLevel = 28012;
+
+  kEquipEnhanceMaterialNotEnough = 28013;
+
+  kEquipEnhanceGoldNotEnough = 28014;
+
+  kEquipGemNotGem = 28015;
+
+  kEquipGemNotOwned = 28016;
+
+  kEquipGemSocketInvalid = 28017;
+
+  kEquipGemSocketOccupied = 28018;
+
+  kEquipGemSocketEmpty = 28019;
+
+  kEquipGemTypeMismatch = 28020;
+
+  kEquipGemBagFull = 28021;
+
+  kEquipEnhanceLevelChanged = 28022;
+
+  kEquipAffixAlreadyMaxQuality = 28023;
+
+  kEquipAffixPolishExempt = 28024;
+
+  kEquipAffixSlotEmpty = 28025;
+
+  kEquipAffixReforgeSame = 28026;
+
+  kEquipBindConfirmRequired = 28027;
+
+  kEquipPolishPityChanged = 28028;
+
+  kEquipCraftGoldNotEnough = 28029;
+
+  kEquipProxyMasterUnavailable = 28030;
+
+  kEquipLoadoutSchemeInvalid = 28031;
+
+  kEquipLoadoutMaxUnlocked = 28032;
+
+  kEquipLoadoutVersionChanged = 28033;
+
+  kEquipLoadoutDiamondNotEnough = 28034;
+
+  kEquipLoadoutNameInvalid = 28035;
+
+  kEquipLoadoutDuplicateItem = 28036;
+
+  kEquipLoadoutSlotUnavailable = 28037;
+
+  kEquipLoadoutUnlockCountChanged = 28038;
+
+};

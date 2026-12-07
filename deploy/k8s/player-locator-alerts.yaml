@@ -1,0 +1,258 @@
+# Prometheus alert rules for player_locator 的会话对账(全服单 leader + 按 gate 实例建的会话索引)。
+#
+# 来源:docs/design/player-locator-gate-session-index.md §9(指标与告警)、§4(控制面状态机)、§8(失败模式)。
+# 指标定义:go/player_locator/internal/logic/reconcile_metrics.go。
+#
+# Install as a PrometheusRule CR (kube-prometheus stack),与 owner-epoch-alerts.yaml / player-inbox-alerts.yaml 同法:
+#   kubectl apply -n observability -f deploy/k8s/player-locator-alerts.yaml
+#
+# Scrape prerequisites(前置,缺一条规则就全是哑的):
+#   - manifests/go-svc/player-locator.yaml 的 Pod 带 prometheus.io/scrape 注解、声明名为 metrics 的 9190 端口;
+#   - player-locator 的 ConfigMap 有 Prometheus 段(Host 0.0.0.0、Port 9190、Path /metrics)。go-zero 的 StartAgent 在 Host
+#     为空时直接 return,端点根本不存在。2026-10-18 前 K8s 上两者都没有(既有缺口),k8s_deploy.ps1 的 heredoc 接线见
+#     PROGRESS 同日条目;接线之前本文件一条都不会触发,leader 卡死也发现不了;
+#   - 上面两条**必须同批发布**(或先发 ConfigMap 的 Prometheus 段,再发 manifest 的注解与端口):只有注解、进程没在 9190
+#     监听时,按注解抓取的目标是 down(连接被拒),可能误触通用的 TargetDown 类告警;
+#   - 集群里要有 ServiceMonitor / PodMonitor(或按注解抓取的 job)指向它。
+#
+# 聚合口径:
+#   - leader 是**全服一个**(选主锁在控制域 Redis 上,所有 zone 的 locator 一起竞选),所以规则不按 namespace 分组;
+#   - 死 gate 清扫不选主(第 7 批,docs/design/redis-player-store-cluster.md §5.9):每个副本扫自己持有的 slot,dead_gate_members、gate_index_members、
+#     slot_shard_segments 是每个副本一份,规则用 sum();写者检查、补建、审计仍只有 leader 跑;
+#   - 计数器每个副本各报一份 → sum(...);
+#   - leader 专属的 gauge(legacy_writers、gate_index_ready):进程启动预置 0,任期开始与结束都清零,所以每个副本都导出这些序列。规则先乘
+#     (reconcile_is_leader == 1) 过滤、再 max(),不过滤的话,前任残留的旧值会掩盖或伪造现任的读数。按 pod 匹配用的是
+#     ServiceMonitor / PodMonitor 默认附加的 namespace、pod 标签;改用按注解抓取的 job 时 relabel 必须同样写出这两个标签;
+#   - **Stalled 不按 is_leader 过滤**,index 循环每个副本都跑,直接对全体副本取 max(last_success):前任卸任时已清零,卡死的僵尸 leader 的值
+#     只会变旧、不会变新,掩盖不了现任,所以 max 就是现任的值;按 is_leader 关联反而在「现任还没导出这条序列」或换主空档
+#     (没有任何 is_leader==1 的样本)时得到空集,pending 被重置。全员失败时所有序列都是 0,表达式持续为真。
+#     代价:没有 leader 时 Stalled 与 NoLeader 一起触发,可以接受;
+#   - **换主空档会重置 pending**:Prometheus 只要有一次求值没有返回某条 alert 的序列,就把处于 pending 的它删掉。
+#     leader Pod 被终止 / 让位 / 丢锁时,旧 leader 的序列变 stale 或变 0,新 leader 的 1 要等下一次抓取才可见,
+#     按 is_leader 过滤的表达式在这段时间为空。for 很长的规则(GateIndexNotReady 24h、LegacySessionWriters 30m)
+#     因此先用短子查询(*_over_time(...[10m:1m]) / [5m:1m])把空档抹平,for 照旧负责「持续多久」:
+#     首次上线时没有历史,补建本来就要约 9 小时,不能改成「长子查询 + for 0m」,否则正落在预期未就绪的窗口里误报;
+#   - DeadGatesPending 不做平滑:每个副本的去抖表从空开始,段换手后头一两拍的读数本来就是真 0(要连续两拍缺席才确认),
+#     子查询帮不上。段换手会让它的 15 分钟从头计,最多推迟一个换手间隔;
+#   - 计数器的全部 label 组合与 is_leader 在进程启动时预置为 0,increase() 能抓到第一次,「没有 leader」也分得清
+#     「没抓到」(后者走 absent 分支);
+#   - label 只有有限枚举,不用 player_id,也不用 gate uuid;定位具体 gate / 玩家看同一时刻 leader 的日志
+#     (SessionReconciler: ...)。
+#
+# 本文件里凡是以指标前缀开头的词(表达式、注释、描述都算)都必须是已注册的指标名:go/player_locator/internal/logic 的
+# TestAlertRulesReferenceRegisteredMetrics 读本文件逐个核对。注释里提到文件名、服务名时不要写成指标前缀加下划线的形式。
+#
+# 阈值与 for 已定(2026-11-12),压测出基线后可调:依据是定位写入的重试退避上限(5s)与滚动发布窗口,for 取 5~10 分钟以盖住一次滚动发布与 Redis 主从切换;代码未编译、未实测。
+#
+# Severity conventions(与 scene-manager-alerts.yaml 相同):
+#   critical = pager, someone wakes up
+#   warning  = next-business-hours channel
+#   info     = dashboard annotation / trend signal
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: player-locator-alerts
+  labels:
+    app: player-locator
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+    - name: player-locator.session-reconciler
+      interval: 30s
+      rules:
+        # 没有任何副本持有对账领导权:gate 整机崩溃留下的 ONLINE 会话没人处理(永久在线、LeaveScene 不执行)。
+        # absent 分支 = 一条 is_leader 序列都没有:没抓到 /metrics,或全部 Pod 还是不导出它的旧版本。
+        - alert: PlayerLocatorReconcilerNoLeader
+          expr: |
+            sum(player_locator_reconcile_is_leader) == 0
+            or absent(player_locator_reconcile_is_leader)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "player_locator 会话对账没有 leader 超过 5 分钟"
+            description: >-
+              选主锁 player_locator:session_reconciler:leader 在会话 Redis 上,所有 zone 的 locator 一起竞选。
+              没有 leader 多半是 Redis 不可写(此时会话写入同样失败),或全部副本都在让位后的等待里(etcd 整体不可达,
+              见各副本日志 "SessionReconciler: yielding leadership")。absent 分支先查抓取接线(文件头前置)。
+              处置:redis-cli GET player_locator:session_reconciler:leader;查 etcd 与 Redis 健康。
+
+        # 索引循环 5 分钟没有完成一拍。不按 is_leader 过滤,理由见文件头「Stalled 例外」。
+        # 新任期在第一拍成功之前读数为 0,time() - 0 恒大于 300:刚换主时表达式立即为真,吸收正常换主的是 for: 5m
+        # (新任一拍 60s 内就会成功)。leader 自己连续 3 拍失败会让位;一直 Stalled 说明换了几任都跑不通
+        # (「每一任都失败」时所有副本都是 0,表达式持续为真,不受换主空档影响)。没有 leader 时与 NoLeader 一起亮。
+        # (2026-10-18 评审更正:原写法按 is_leader 关联,现任从未成功过时为空集、卸任过的 Pod 都挂着 0、absent 也不触发,
+        # 全员失败恰好无声;原注释「读数为 0,所以刚换主不会误报」的推理是反的。)
+        # 存活集闸门压住期间 last_success 不推进(压住的拍没有完成清扫),由 GateLiveViewHeld 报,这里用 unless 排除,
+        # 免得同一件事两条 critical。absent 分支不受影响。
+        - alert: PlayerLocatorReconcilerStalled
+          expr: |
+            (
+              (time() - max(player_locator_reconcile_last_success_unix{loop="index"})) > 300
+              unless on () (max(player_locator_reconcile_live_view_holding) > 0)
+            )
+            or absent(player_locator_reconcile_last_success_unix{loop="index"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "player_locator 会话对账 leader 超过 5 分钟没有完成一拍"
+            description: >-
+              看 leader 日志 "SessionReconciler: index round failed stage=etcd|redis|panic" 定位失败阶段;
+              sum by (result) (increase(player_locator_reconcile_round_total{loop="index"}[10m])) 看失败分布。
+              gate 崩溃后的会话清理在此期间停摆(断线租约链照常,只是死 gate 上的 ONLINE 会话不会被补投 DISCONNECTING)。
+              absent 分支与 NoLeader 同源,先查抓取接线。
+
+        # 清扫循环失败的拍占比。第 7 批起每个副本都跑这个循环,绝对次数随副本数涨,所以按全部副本的失败比例判,不再写死拍数。
+        # 单个副本连续 3 拍失败会退出分片、让别的副本接手,成功一拍再回来;比例持续高说明多数副本都有问题,不是单点。
+        # view_held(存活集闸门压住)不是失败,不计入分子,由 GateLiveViewHeld 单独报。
+        - alert: PlayerLocatorReconcileRoundsFailing
+          expr: |
+            sum(increase(player_locator_reconcile_round_total{loop="index", result!~"ok|view_held"}[15m]))
+            /
+            sum(increase(player_locator_reconcile_round_total{loop="index"}[15m])) > 0.2
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "player_locator 死 gate 清扫 15 分钟内超过 20% 的拍失败"
+            description: >-
+              按 result 拆分:etcd_error(gate 存活集读不出,本拍不推进去抖)、redis_error(玩家域读不到,先看 deploy/k8s/redis-player-alerts.yaml)、
+              panic(同时看 safego_panic_total{point=~"player_locator.session_reconciler.*"})。按 pod 拆分看是不是集中在少数副本。
+
+        # 存活集合理性闸门(决策清单 B1-1,go/player_locator/internal/logic/gate_sweep.go checkLiveView):etcd 给的 gate 存活集为空,
+        # 或登记的 gate 超过一半同时缺席,清扫被压住。压住的拍不转换任何会话、不推进去抖,也不让副本退出分片。
+        # for: 5m:etcd 抖一下、gate 集中重新注册,下一拍就恢复(缺席不再过半就放行,剩下的交给两拍去抖);压住 5 分钟还在,
+        # 要人看。骤降在缺席数稳定 30 分钟后自动放行,所以这条亮着的时候就是人工介入的窗口;空集永远不会自动放行。
+        - alert: PlayerLocatorGateLiveViewHeld
+          expr: |
+            max(player_locator_reconcile_live_view_holding) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "player_locator 死 gate 清扫被存活集闸门压住超过 5 分钟"
+            description: >-
+              副本日志 "GateSweeper: index round held by the live view gate" 带登记 gate 数、缺席数与 etcd 存活集大小。
+              先拿 etcdctl get GateNodeService.rpc/ --prefix --keys-only 数一下 gate 注册,和 kubectl get pods 里在跑的 gate 比:
+              注册比在跑的少很多 = etcd 回档 / 重建 / 连错,修 etcd(gate 失租后会自己重新注册,恢复一个,缺席数就变一次,放行计时从头算);
+              注册和在跑的一致、确实死了一大半 gate = 真实的大面积故障,不用处置,缺席数稳定 30 分钟后自动放行、照常清扫,
+              期间死 gate 上没重连的玩家保持在线。etcd 是坏的、30 分钟内修不好:滚动重启 player_locator 会把放行计时清零
+              (每个新进程从头压住),再按 etcd 的恢复进度决定。
+
+        # 存活集闸门放行了一次骤降:从这一拍起,缺席的 gate(超过登记数的一半)按死亡处理,上面的会话陆续转 DISCONNECTING。
+        # 真实的大面积故障会走到这一步;如果 GateLiveViewHeld 期间判断的是 etcd 出错而没修好,这里就是误判开始兑现,要立刻处置。
+        - alert: PlayerLocatorGateLiveViewReleased
+          expr: |
+            sum(increase(player_locator_reconcile_live_view_released_total[15m])) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "player_locator 存活集闸门放行:一大批 gate 被判死,会话开始转 DISCONNECTING"
+            description: >-
+              副本日志 "GateSweeper: live view gate released" 带登记 gate 数与缺席数。核对 gate 是否真的都死了(同上一条的 etcdctl 与 kubectl 对照)。
+              是真的:看 player_locator_reconcile_dead_gate_members 下降即可。不是真的(etcd 视图错了):立刻修 etcd;修不好就把
+              player_locator 配置的 Lease.ReconcileIntervalSeconds 改成 -1 后滚动重启,只停对账、不停会话写入。已经转 DISCONNECTING 的会话
+              30 秒后被释放,那些玩家需要重登。
+
+        # 有不维护 gate 索引的旧版 player_locator 在注册(滚动升级窗口内是预期的)。持续 30 分钟说明升级卡住,
+        # 或有别的环境的旧版 locator 注册在同一个 etcd 上(只会带来持续补建的成本,见设计文档 §8)。
+        # min_over_time(...[5m:1m]) 只用来抹平换主空档(文件头),不改变「持续 30 分钟」的含义。
+        - alert: PlayerLocatorLegacySessionWriters
+          expr: |
+            min_over_time((
+              max(
+                player_locator_reconcile_legacy_writers
+                * on (namespace, pod) group_left ()
+                (player_locator_reconcile_is_leader == 1)
+              )
+            )[5m:1m]) > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "仍有 {{ $value | printf \"%.0f\" }} 个旧版 player_locator 在写会话(不维护 gate 索引)"
+            description: >-
+              旧写者在期间,就绪标记被删、补建扫描持续运行(限速的全键 SCAN,会抬高玩家域每个主节点的负载)。
+              etcd 里 PlayerLocatorNodeService.rpc/ 下有 NodeInfo、/mmorpg/capability/player_locator/gate_session_index/v2/
+              下没有同 uuid 能力键的就是它们;leader 日志 "legacy session writer(s)" 列出前 3 个 uuid。
+
+        # 索引一直没有就绪:补建一遍都没完成,或每遍都因旧写者 / 键类型错误作废。目标规模下一遍补建约 9 小时([I])。
+        # max_over_time(...[10m:1m]) == 0 = 「最近 10 分钟一次都没就绪过」,只用来抹平换主空档(文件头):
+        # 原写法下 24 小时里只要有一次 leader 所在 zone 的 locator 发版,pending 就被重置,永远等不满 24h,
+        # 与设计文档 §8 残余风险 3「补建总被打断时本告警会亮」矛盾(2026-10-18 评审更正)。
+        - alert: PlayerLocatorGateIndexNotReady
+          expr: |
+            max_over_time((
+              max(
+                player_locator_gate_index_ready
+                * on (namespace, pod) group_left ()
+                (player_locator_reconcile_is_leader == 1)
+              )
+            )[10m:1m]) == 0
+          for: 24h
+          labels:
+            severity: warning
+          annotations:
+            summary: "player_locator 会话索引 24 小时没有就绪"
+            description: >-
+              看 player_locator_reconcile_round_total{loop="repair"} 的 result:gen_changed = 补建期间出现过旧写者
+              (先处理 LegacySessionWriters);incomplete = 有 ONLINE 会话因键类型错误没能补进索引(看 leader 日志
+              "key has the wrong type" 与 player_locator_reconcile_sessions_total{action="member_error"},人工处理那个键);
+              redis_error = 扫描失败(含扫描期间拓扑变化:主节点换了进程、slot 迁移或切主,ScanEachMaster 按 fail-closed 作废这一遍,扩容期间亮是预期的);
+              一直没有 ok 也没有失败 = 补建还在跑(调大 Reconcile.ScanPagesPerSecond 前先评估玩家域延迟)。
+              换主后补建从头扫(设计文档 §8 残余风险 3),发版比补建耗时更频繁时会一直亮。
+              未就绪期间对账照常处理已在索引里的死 gate 成员。
+
+        # 审计(索引就绪时)补进了成员:有会话 ONLINE 却不在它 gate 的索引里,不变量 I1 被破坏过。
+        # 可能来源:非 player_locator 的会话写者、外部篡改、只活在 etcd 故障期间的旧写者(设计文档 §8 残余风险)。
+        - alert: PlayerLocatorGateIndexAuditRepaired
+          expr: |
+            sum(increase(player_locator_reconcile_sessions_total{action="audit_repaired"}[1d])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "player_locator 会话索引审计补进了 {{ $value | printf \"%.0f\" }} 个漏成员"
+            description: >-
+              leader 日志 "audit found ONLINE session(s) missing from the index while it was ready" 带统计
+              (backfilled = 已补进的数,could not index = 因键类型错误没能补进的数);
+              按设计文档 §8 排查写者来源。被补的成员在补进之前,所在 gate 若已死,对应会话不会被对账处理。
+
+        # 已确认死亡的 gate 迟迟处理不完。大面积 gate 故障时按 MaxTransitionsPerSecond 限速分多拍处理是预期的
+        # (持续速率约为配置值的一半,见设计文档 §7),看本指标是否在下降。第 7 批起清扫按段分给各副本,读数是每个副本一份的索引键数,
+        # 所以直接求和,不再按 is_leader 过滤(过滤了只看得到 leader 自己那一份)。
+        # 不做子查询平滑:段换手后头一两拍读数是真 0(文件头),这条的 15 分钟会从头计。
+        # 长期不降且不为 0,也可能是毒成员(会话键类型不对,摘不掉):看 action="member_error" 与副本日志。
+        - alert: PlayerLocatorDeadGatesPending
+          expr: |
+            sum(player_locator_reconcile_dead_gate_members) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "player_locator 死 gate 的索引键 15 分钟未处理完(剩 {{ $value | printf \"%.0f\" }} 把)"
+            description: >-
+              不降:看各副本日志 cas_conflict(玩家正在重连到别的 gate,下一拍重判)与 round 失败;
+              在降:只是量大,按 Reconcile.MaxTransitionsPerSecond 的限速在走,这个限速现在按副本计,全服上限随持段副本数涨
+              (调高前先评估 LeaseMonitor 的 LeaveScene 与踢人命令的下游压力)。
+
+        # 分片段没有人持有:这些 slot 上的断线租约到期没人认领(lease_monitor),或死 gate 没人清扫(gate_sweep)。
+        # 全部副本持有的段按 role 求和低于 256。副本启停、扩缩容时会短暂低于 256,持续 5 分钟才算。
+        # absent 分支:一条序列都没有,要么没抓到 /metrics,要么全部副本还没跑到第一次心跳。
+        - alert: PlayerLocatorSlotSegmentsUncovered
+          expr: |
+            sum by (role) (player_locator_slot_shard_segments) < 256
+            or absent(player_locator_slot_shard_segments)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "player_locator 的 {{ $labels.role }} 分片有段没有持有者"
+            description: >-
+              role=lease_monitor:落在这些 slot 的玩家断线后租约到期不会被认领(一直在线、LeaveScene 不执行)。
+              role=gate_sweep:死 gate 上的会话不会被处理。多半是玩家域读不到(段读失败的副本这一周期不算持有,见设计文档 §5.9),
+              先看 deploy/k8s/redis-player-alerts.yaml;gate_sweep 单独亮看 etcd。Lease.ScanRoundSeconds 与分片见 go/player_locator/internal/logic/slot_shard.go。

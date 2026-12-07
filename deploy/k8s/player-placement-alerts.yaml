@@ -1,0 +1,92 @@
+# Prometheus alert rules for 玩家存储落点(go/db 按需打开落点库)。
+#
+# 来源:docs/design/player-storage-placement.md §13 / §14(2026-09-28 落码时只写了告警建议、没进 deploy/k8s,本文件补上)。
+# 指标定义(名字与取值以代码为准,本文件只引用;改了要同改,tools/scripts/tests/k8s_deploy_contract.tests.ps1 从源码核对):
+#   - go/db(go/db/internal/metrics/metrics.go,subsystem "db"):
+#       db_placement_store_open_total{result=ok|error|rejected}
+#                                                          每一次真正发生的按需打开落点库(StoreOpen* 常量);打开失败后的冷却期
+#                                                          (缺省 10s)内复用上次的错误、不重复计数,所以速率是「每个冷却期最多一次」
+#
+# 选库本身的失败(读全局库 player_route 出错、行被冻结)与打不开库一样回 Unavailable,在 go/db 上不细分,
+# 都记 db_player_store_requests_total{result="unavailable"};原因看 go/db 日志 `[player_store] resolve storage of player`
+# (行被冻结不打这一行)。这个计数目前没有告警规则(没有压测基线),只进看板与 stress_summarize。
+#
+# Install as a PrometheusRule CR (kube-prometheus stack),与 owner-epoch-alerts.yaml 同法:
+#   kubectl apply -n observability -f deploy/k8s/player-placement-alerts.yaml
+#
+# Scrape prerequisites:
+#   - go/db 的 MetricsListenAddr(K8s 上 db ConfigMap 写 ":9160")有 ServiceMonitor / PodMonitor
+#     (或按注解抓取的 job);前提不满足时这些告警是哑的(同 scene-manager-alerts.yaml)。
+#   - go/db 的规则按 namespace 聚合(一个 zone 一个 namespace),用的是 ServiceMonitor / PodMonitor 默认附加的 namespace 标签。
+#
+# 口径:
+#   - db_placement_store_open_total 起服即以 0 建出全部 result(metrics.go 的 register()),increase() 抓得到第一次。
+#     「出现一次就报」的两条(StoreRejected / StoreOpenErrors)第二支 `unless … offset 10m` 是序列还没有预置时留下的,写法同
+#     player-inbox-alerts.yaml 的 PlayerInboxAckAnomaly;它带 `> 0`,新 Pod 的 0 值序列不会误报,所以保留不动。
+#   - 打不开库时存盘回 Unavailable,scene 用同样的内容、同一个序号退避重试(0.5s 起,封顶 5s),进度只在 scene 内存里;
+#     认领回 Unavailable 时最多重试 30 秒,之后进场失败。scene 停机时还没落定的玩家,最后一次提交之后的进度会丢(日志 metric=player_store_shutdown_unsettled)。
+#   - 阈值已定(2026-11-12),压测出基线后可调:依据是认领重试上限 30 秒与存盘重试封顶 5 秒,持续时间取其数十倍(5~10 分钟)才报,滤掉一次短暂重试风暴。
+#
+# Severity conventions(与 scene-manager-alerts.yaml 相同):
+#   critical = pager, someone wakes up
+#   warning  = next-business-hours channel
+#   info     = dashboard annotation / trend signal
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: player-placement-alerts
+  labels:
+    app: player-placement
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+    - name: db.placement
+      interval: 30s
+      rules:
+        # 落点库名不在 db 的库名白名单里,也没被 Placement.AllowStoreFamilies 放行:落到这个库的玩家存盘和认领都回 Unavailable。
+        # 错的多半是配置(白名单 / AllowStoreFamilies=false)或指错的库(login 的 Placement.Region / StorageShards 算出来的地域存档库
+        # 不在白名单里,player-data-tidb-scaling-plan.md §7.2;K8s 部署在写之前已核清单恰好是本地域的 K 个库,这里响多半是手改过配置)。
+        - alert: DbPlacementStoreRejected
+          expr: |
+            sum by (namespace) (increase(db_placement_store_open_total{result="rejected"}[10m])) > 0
+            or
+            sum by (namespace) (
+              db_placement_store_open_total{result="rejected"}
+              unless db_placement_store_open_total{result="rejected"} offset 10m
+            ) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.namespace }} 的 go/db 拒绝打开某个落点库(不在白名单、也不被 AllowStoreFamilies 放行)"
+            description: >-
+              过去 10 分钟约 {{ $value | printf "%.0f" }} 次按需打开落点库被拒(rejected,每个冷却期最多计一次)。落到这个库的玩家:
+              存盘由 scene 退避重试,进度只在 scene 内存里(库能打开之前不要重启这些 scene,停机时没落定的玩家会丢掉最后一次提交之后的进度);认领重试 30 秒后进场失败。
+              go/db 日志 `[placement] store rejected` 行给出 storage id 与当前白名单。核对:db 配置的库名白名单与 Placement.AllowStoreFamilies;
+              login 的 Placement.Region / StorageShards 算出的地域存档库是否在白名单里、库是否已建
+              (设计 §13 禁止项,总体方案 §7.2)。修好配置并滚动 db 之后,scene 的重试自动落库。
+            runbook_url: docs/design/player-storage-placement.md
+
+        # 落点库打开失败(Ping 不通、schema 闸不过、库不存在 —— go/db 按需打开只 Ping + 只读 schema 闸,从不建库)。
+        # 存盘和认领都回 Unavailable,同时看 db_player_store_requests_total{result="unavailable"}。
+        - alert: DbPlacementStoreOpenErrors
+          expr: |
+            sum by (namespace) (increase(db_placement_store_open_total{result="error"}[10m])) > 0
+            or
+            sum by (namespace) (
+              db_placement_store_open_total{result="error"}
+              unless db_placement_store_open_total{result="error"} offset 10m
+            ) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 的 go/db 持续打不开某个落点库"
+            description: >-
+              过去 10 分钟约 {{ $value | printf "%.0f" }} 次按需打开落点库失败(error,每个冷却期最多计一次),已持续 5 分钟。
+              落到这个库的玩家:存盘由 scene 退避重试,进度只在 scene 内存里;认领重试 30 秒后进场失败。go/db 日志 `[placement] store open failed`
+              行给出 storage id 与错误:库不存在 = 没有预建(go/db 从不建库);
+              schema 闸不过 = 该库没跑迁移或版本落后;Ping 不通 = MySQL 实例 / 网络问题(落点库必须与 Database.Hosts 在同一实例或集群,设计 §13)。
+            runbook_url: docs/design/player-storage-placement.md

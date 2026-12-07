@@ -1,0 +1,241 @@
+# Kafka topic 预建 Job(一次性、幂等;2026-09-08,node-id-overhaul-plan §2.0c)。
+# 建三类按分区契约寻址的 topic:
+#   1) data_service 的两个审计 topic(见下);
+#   2) 控制面命令 topic gate-cmd_g<N> / scene-cmd_g<N>
+#      (docs/design/control-plane-topic-partitioning-20260908.md)。gate/scene 不再一个
+#      节点一个 topic —— 那套写法在 10 万 scene 进程下压垮 controller 元数据,而且
+#      topic 名与 consumer group 名里都带被回收复用的 node_id,冻结的前任会把继任者的
+#      命令消费掉再丢弃。现在按 partition = node_id % P 寻址、消费端 assign 不进 group,
+#      所以分区数必须在任何节点起来之前按契约建好:少一个分区就有一批 node_id 永远收不到命令。
+#      旧的 per-node topic 已退役,不再预建;
+#   3) 观战帧 topic gate-spectate_g<N> / spectate-bcast_g<N>(docs/design/battle-spectate-tiered-fanout.md §15.3),
+#      代号与命令 topic 同源。gate-spectate 与 gate 命令 topic 同一分区契约(partition = gate node_id % P);
+#      spectate-bcast 固定 16 分区(partition = battle_id % 16),每台 gate assign 全部分区,
+#      分区数与 C++ 常量 kSpectateBroadcastTopicPartitions(node_command_topic.h)相等,改数走换代号。
+#   4) 世界频道广播 topic chat-world-bcast_g<N>(docs/design/chat-world-channel-fanout.md §4),代号与命令 topic 同源,
+#      固定 4 分区(chat 按发送者 player_id 哈希选分区),每台 gate assign 全部分区;分区数与 C++ 常量
+#      kChatWorldBroadcastTopicPartitions、Go 常量 kafkacmd.ChatWorldBroadcastTopicPartitions 相等,改数走换代号。
+#
+# 为什么要由部署侧建:kafka.yaml 的 broker 开着 auto.create.topics.enable 且 num.partitions=1,
+# 节点一发消息就会把 topic 自动建成 1 分区;按分区寻址的命令 / 观战 / 世界频道 topic 少一个分区
+# 就有一批节点永远收不到。所以 topic 必须在任何 zone 起来之前按契约建好:k8s_deploy.ps1 Apply-Infra
+# 在五个 infra manifest 之后、任何 zone 之前 apply 本 Job(Apply-KafkaTopicInitJob),-WaitReady 会等它 Complete。
+# 审计 topic 是例外:被抢先建成 1 分区也能由本 Job(或 data_service 启动时的 EnsureTopics)原地加上去,见下。
+#
+# 本文件里所有双下划线包裹的大写占位(env 里那六个)由 Apply-KafkaTopicInitJob 在 apply 前替换,
+# 值全部来自 go/data_service/etc/data_service.yaml(与 data-service ConfigMap 同源),这里不写任何数字
+# (占位名不在注释里重复:脚本是全文替换,写在注释里会被一起替换成值):
+#   INFRA_NAMESPACE           -InfraNamespace(broker 广播的就是这个 FQDN)
+#   KAFKA_AUDIT_TX_TOPIC      <Kafka.TransactionLogTopic>_g<Kafka.TopicGeneration>
+#   KAFKA_AUDIT_TX_PARTITIONS Kafka.TransactionLogPartitions
+#   KAFKA_AUDIT_SNAPSHOT_*    同上,取 Kafka.SnapshotTopic / Kafka.SnapshotPartitions
+#   KAFKA_AUDIT_RETENTION_MS  Kafka.RetentionMs
+# 审计 topic 只许加分区、可以原地加(docs/design/audit-pipeline-horizontal-scale-20261106.md §2.A):
+# 两张审计表都按主键 / 唯一键去重,落库不依赖消息顺序,重映射 key=player_id 的哈希没有害处。
+# 调大 Kafka.TransactionLogPartitions / SnapshotPartitions 后重跑本 Job(或滚动 data_service)即可;
+# broker 上多于配置照收(Kafka 不能减分区)。减分区仍走 Kafka.TopicGeneration +1(换一批新 topic,老的排空后删)。
+# 其余 topic 按分区寻址,分区数照旧是不可变契约。
+#
+# 保留期的规则(routing-identity-audit-20260908.md R11):**任何消费者可能落后的 topic,
+# 保留期必须 > 消费者可能落后的最长时间,并留足余量,而且必须显式声明、不许继承 broker 默认值。**
+# C++ 的 gate / scene 消费者把 max.poll.interval.ms 钉在 900000(15 分钟),所以命令 topic
+# 取 1 小时(4×)。本 Job 不只在建 topic 时带 --config,建完还会用 kafka-configs.sh --alter
+# 重新声明并读回核对 —— 否则一个被 auto-create 抢先建出来的 topic 会静默吃 broker 默认保留期。
+# 观战帧 topic 是这条规则的例外,同样显式声明:gate 都 assign + startAtEnd、不提交位点,帧过时即作废,没有回放,
+# 落后的 gate 丢的只是几帧画面,下一帧就追上(丢的不是 BindSession 这类命令)。所以广播档只留 10 分钟,中继档 1 小时同 gate-cmd。
+#
+# 幂等:--if-not-exists 建 topic,再 --describe 核对 PartitionCount,不符即失败(不假装成功;审计 topic 少了先加再核);
+# retention.ms 每次都重新声明 + 回读核对。脚本每次都先 delete 再 apply 本 Job:template 不可变,
+# 而且必须能重跑 —— Kafka 换成 StatefulSet+PVC 之后(R06)普通重启不再丢 topic,但第一次
+# 从旧 emptyDir Deployment 切过来、`infra-down` 删过 namespace(PVC 一起没)、或有人手工删过
+# topic 之后,topic 都是空的(命令 infra-kafka-topics)。细节见 deploy/k8s/README.md
+# 「Kafka:StatefulSet + PVC」与「Kafka 审计 topic 预建」。
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-topic-init
+  labels:
+    app: kafka-topic-init
+spec:
+  backoffLimit: 6
+  # 不设 ttlSecondsAfterFinished:完成记录留着,infra-status / `kubectl get job` 能看到
+  # 上一次预建是否成功;重跑由脚本 delete 再 apply。
+  template:
+    metadata:
+      labels:
+        app: kafka-topic-init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: topic-init
+          # 与 kafka.yaml 同一个镜像,自带 kafka-topics.sh / kafka-broker-api-versions.sh。
+          # 钉版引用的 tag 与 digest 都必须与 kafka.yaml、deploy/docker-compose.yml 两处相同(见 kafka.yaml 该行注释)。
+          image: apache/kafka:4.3.1@sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BOOTSTRAP
+              value: "kafka.__INFRA_NAMESPACE__.svc.cluster.local:9092"
+            - name: TX_TOPIC
+              value: "__KAFKA_AUDIT_TX_TOPIC__"
+            - name: TX_PARTITIONS
+              value: "__KAFKA_AUDIT_TX_PARTITIONS__"
+            - name: SNAPSHOT_TOPIC
+              value: "__KAFKA_AUDIT_SNAPSHOT_TOPIC__"
+            - name: SNAPSHOT_PARTITIONS
+              value: "__KAFKA_AUDIT_SNAPSHOT_PARTITIONS__"
+            - name: RETENTION_MS
+              value: "__KAFKA_AUDIT_RETENTION_MS__"
+            # 控制面命令 topic(docs/design/control-plane-topic-partitioning-20260908.md)。
+            # gate/scene 按 partition = node_id % COMMAND_PARTITIONS 各 assign 一个分区,
+            # 分区数少一个就有一批 node_id 永远收不到命令,而且 Kafka 不报错。
+            # 值由 Apply-KafkaTopicInitJob 从 bin/etc/base_deploy_config.yaml 的
+            # Kafka.CommandTopicPartitions / CommandTopicGeneration 注入。
+            - name: GATE_COMMAND_TOPIC
+              value: "__KAFKA_GATE_COMMAND_TOPIC__"
+            - name: SCENE_COMMAND_TOPIC
+              value: "__KAFKA_SCENE_COMMAND_TOPIC__"
+            - name: COMMAND_PARTITIONS
+              value: "__KAFKA_COMMAND_PARTITIONS__"
+            # 观战帧 topic(docs/design/battle-spectate-tiered-fanout.md §15.3)。名字由 Apply-KafkaTopicInitJob 按命令 topic 的代号拼;
+            # gate-spectate 的分区数就是上面的 COMMAND_PARTITIONS,广播 topic 的分区数单独注入。
+            - name: GATE_SPECTATE_TOPIC
+              value: "__KAFKA_GATE_SPECTATE_TOPIC__"
+            - name: SPECTATE_BROADCAST_TOPIC
+              value: "__KAFKA_SPECTATE_BROADCAST_TOPIC__"
+            - name: SPECTATE_BROADCAST_PARTITIONS
+              value: "__KAFKA_SPECTATE_BROADCAST_PARTITIONS__"
+            # 世界频道广播 topic(docs/design/chat-world-channel-fanout.md §4),名字同样按命令 topic 的代号拼,分区数单独注入。
+            - name: CHAT_WORLD_BROADCAST_TOPIC
+              value: "__KAFKA_CHAT_WORLD_BROADCAST_TOPIC__"
+            - name: CHAT_WORLD_BROADCAST_PARTITIONS
+              value: "__KAFKA_CHAT_WORLD_BROADCAST_PARTITIONS__"
+            # topic 副本数:单 broker 是 1,多 broker 是 3(由 Apply-KafkaTopicInitJob 按 -KafkaBrokers 注入,
+            # 与 kafka.yaml 的 broker 默认值、注入给 Go 服务的 KAFKA_TOPIC_REPLICATION_FACTOR 同源)。
+            - name: REPLICATION_FACTOR
+              value: "__KAFKA_REPLICATION_FACTOR__"
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              KT=/opt/kafka/bin/kafka-topics.sh
+              KC=/opt/kafka/bin/kafka-configs.sh
+              # broker 可能还在拉镜像 / 选举 controller:最多等 5 分钟,等不到就失败让 backoffLimit 重试。
+              ready=0
+              for i in $(seq 1 60); do
+                if /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server "$BOOTSTRAP" >/dev/null 2>&1; then
+                  ready=1; break
+                fi
+                echo "waiting for kafka broker $BOOTSTRAP ($i/60)..."
+                sleep 5
+              done
+              if [ "$ready" != 1 ]; then
+                echo "ERROR: kafka broker $BOOTSTRAP not reachable after 5 minutes" >&2
+                exit 1
+              fi
+              # ensure_topic <name> <partitions> [retention_ms] [grow]
+              # --if-not-exists 会原样保留已存在的 topic(包括被生产者抢先自动建成 1 分区的),
+              # 所以建完必须 --describe 核对 PartitionCount。
+              # 第四个参数写 grow 的(只有两个审计 topic)只要求「不少于」:少了就 --alter 原地加到配置值,多了照收。
+              #
+              # retention.ms 分两步,因为 --config 只在**新建那一刻**生效:
+              # 一个已经存在的 topic(被 auto-create 抢先建出来的、或上一代 Job 用别的值建的)
+              # 会静默继承 broker 默认保留期。broker 默认值在 kafka.yaml 里是给
+              # "没有自己契约的 topic" 用的短保留期,套到命令 topic 上就是
+              # routing-identity-audit-20260908.md R11:一个短暂落后的 gate 丢的是
+              # BindSession / RoutePlayer,不是"追上来"。
+              # 所以建完再用 kafka-configs.sh --alter 显式声明一次(幂等、可重跑),
+              # 再 --describe 读回来核对 —— 保留期是**声明**出来的,不是继承来的。
+              # (与分区数不同,retention.ms 是可变配置,重设它没有任何寻址风险。)
+              ensure_topic() {
+                _ret="${3:-$RETENTION_MS}"
+                # 多 broker 时,第一个 broker 可达不代表三个都已注册:副本数 3 的建 topic 请求在只有
+                # 一两个 broker 时会被拒(InvalidReplicationFactor)。这里重试而不是直接失败,最多等 5 分钟。
+                _created=0
+                for _i in $(seq 1 60); do
+                  if $KT --bootstrap-server "$BOOTSTRAP" --create --if-not-exists --topic "$1" \
+                    --partitions "$2" --replication-factor "$REPLICATION_FACTOR" --config "retention.ms=$_ret"; then
+                    _created=1; break
+                  fi
+                  echo "create topic $1 (replication-factor=$REPLICATION_FACTOR) failed, are all brokers registered? retry $_i/60..."
+                  sleep 5
+                done
+                if [ "$_created" != 1 ]; then
+                  echo "ERROR: cannot create topic $1 with replication-factor=$REPLICATION_FACTOR after 5 minutes" >&2
+                  exit 1
+                fi
+                _desc=$($KT --bootstrap-server "$BOOTSTRAP" --describe --topic "$1")
+                got=$(echo "$_desc" | sed -n 's/.*PartitionCount: *\([0-9]*\).*/\1/p' | head -n 1)
+                if [ "$4" = grow ] && [ -n "$got" ] && [ "$got" -lt "$2" ]; then
+                  # data_service 的 EnsureTopics 可能同时在加(它报「已有 N 个分区」),所以失败不退出,以下面的回读为准。
+                  if $KT --bootstrap-server "$BOOTSTRAP" --alter --topic "$1" --partitions "$2"; then
+                    echo "grown: $1 partitions $got -> $2"
+                  else
+                    echo "alter $1 --partitions $2 failed, re-reading the partition count"
+                  fi
+                  _desc=$($KT --bootstrap-server "$BOOTSTRAP" --describe --topic "$1")
+                  got=$(echo "$_desc" | sed -n 's/.*PartitionCount: *\([0-9]*\).*/\1/p' | head -n 1)
+                fi
+                if [ "$4" = grow ]; then
+                  if [ -z "$got" ] || [ "$got" -lt "$2" ]; then
+                    echo "ERROR: audit topic $1 has PartitionCount=${got:-?}, fewer than the configured $2" >&2
+                    echo "       (Kafka.TransactionLogPartitions / SnapshotPartitions in go/data_service/etc/data_service.yaml)." >&2
+                    exit 1
+                  fi
+                elif [ "$got" != "$2" ]; then
+                  echo "ERROR: topic $1 has PartitionCount=${got:-?} but the contract is $2." >&2
+                  echo "       Command-topic contracts are defined by Kafka.CommandTopicPartitions in bin/etc/base_deploy_config.yaml (also used by gate-spectate)." >&2
+                  echo "       spectate-bcast partitions are kSpectateBroadcastTopicPartitions in node_command_topic.h." >&2
+                  echo "       chat-world-bcast partitions are kChatWorldBroadcastTopicPartitions in node_command_topic.h." >&2
+                  echo "       Partition counts are immutable: bump the topic generation (new *_gN topic); never expand in place." >&2
+                  echo "       If a producer auto-created this topic before this Job ran, delete the topic and re-run: k8s_deploy.ps1 -Command infra-kafka-topics" >&2
+                  exit 1
+                fi
+                # 副本数同样要读回核对:--if-not-exists 会原样保留已存在的 topic,一个早先按副本数 1 建出来的
+                # topic 在多 broker 集群里仍然是单点。副本数**多于**契约不算错(运维手工加过)。
+                # 与分区数不同,副本数不参与寻址、可以原地补,所以这里给的修法不是换代号。
+                gotrf=$(echo "$_desc" | sed -n 's/.*ReplicationFactor: *\([0-9]*\).*/\1/p' | head -n 1)
+                if [ -z "$gotrf" ] || [ "$gotrf" -lt "$REPLICATION_FACTOR" ]; then
+                  echo "ERROR: topic $1 has ReplicationFactor=${gotrf:-?} but the deployment requires $REPLICATION_FACTOR." >&2
+                  echo "       This topic has fewer replicas than deployment requires: if its only broker fails, this channel is lost." >&2
+                  echo "       Fix: if the topic is empty, delete it and re-run this Job; otherwise add replicas with kafka-reassign-partitions.sh." >&2
+                  exit 1
+                fi
+                $KC --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$1" \
+                  --alter --add-config "retention.ms=$_ret" >/dev/null
+                # 必须锚在行首:--describe 那行长这样
+                #   "  retention.ms=3600000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=3600000, DEFAULT_CONFIG:log.retention.ms=...}"
+                # 贪婪的 .*retention\.ms= 会一路吃到 synonyms 里的 **log.**retention.ms,
+                # 读回来的是 broker 默认值,于是这条校验反过来把正确的配置判成失败。
+                gotret=$($KC --bootstrap-server "$BOOTSTRAP" --entity-type topics --entity-name "$1" \
+                  --describe | sed -n 's/^[[:space:]]*retention\.ms=\([0-9][0-9]*\).*/\1/p' | head -n 1)
+                if [ "$gotret" != "$_ret" ]; then
+                  echo "ERROR: topic $1 retention.ms=${gotret:-<inherited>} but it must be explicitly $_ret." >&2
+                  echo "       Retention must exceed the maximum possible consumer lag (C++ consumers max.poll.interval.ms=900000)." >&2
+                  echo "       Retention must be declared per topic, never inherited from the broker default." >&2
+                  exit 1
+                fi
+                echo "ok: $1 partitions=$got replication-factor=$gotrf retention.ms=$_ret"
+              }
+              # 审计 topic:只许加分区(文件头「审计 topic 只许加分区」一节),保留期取 RETENTION_MS。
+              ensure_topic "$TX_TOPIC" "$TX_PARTITIONS" "" grow
+              ensure_topic "$SNAPSHOT_TOPIC" "$SNAPSHOT_PARTITIONS" "" grow
+              # 控制面命令 topic 保留 1 小时就够:消费者每次启动都 assign 到分区末尾
+              # (KafkaPartitionAssignPolicy::startAtEnd),没有任何人会回放历史 ——
+              # 发给某个进程的命令不可能早于这个进程的启动时刻(target_instance_id 是
+              # 启动时新生成的 uuid)。保留期长只是白占磁盘。
+              ensure_topic "$GATE_COMMAND_TOPIC" "$COMMAND_PARTITIONS" 3600000
+              ensure_topic "$SCENE_COMMAND_TOPIC" "$COMMAND_PARTITIONS" 3600000
+              # 观战帧 topic:中继保留 1 小时同 gate-cmd,广播只留 10 分钟(理由见文件头保留期一节)。
+              ensure_topic "$GATE_SPECTATE_TOPIC" "$COMMAND_PARTITIONS" 600000
+              ensure_topic "$SPECTATE_BROADCAST_TOPIC" "$SPECTATE_BROADCAST_PARTITIONS" 600000
+              # 世界频道推送:gate 启动时从分区末尾读,不回放历史(漏掉的由客户端拉历史补),同样只留 10 分钟。
+              ensure_topic "$CHAT_WORLD_BROADCAST_TOPIC" "$CHAT_WORLD_BROADCAST_PARTITIONS" 600000
+              echo "kafka topic bootstrap done (audit + control-plane commands + spectate frames + world chat)"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

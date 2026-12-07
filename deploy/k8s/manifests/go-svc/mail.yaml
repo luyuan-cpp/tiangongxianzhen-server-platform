@@ -1,0 +1,166 @@
+# 现役配置以服务 YAML 为源；不恢复历史 M1 表、AdminToken 或 Redis 权威榜运行时。
+# 全区全服邮箱；生产DSN和调用方密钥只引用已有Secret，缺失时拒启。
+apiVersion: v1
+kind: Service
+metadata:
+  name: mail
+  labels: {app: mail, tier: go-svc}
+spec:
+  selector: {app: mail}
+  ports:
+    - {name: grpc, port: 50900, targetPort: 50900}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mail
+  labels: {app: mail, tier: go-svc}
+spec:
+  replicas: 2
+  # SQL 写者是 StatefulSet:Pod 序号就是写者名册的槽位,每次启动在同一槽位上换代,名册不随启动次数消耗
+  # (docs/design/writer-roster-exhaustion-20261106.md §5.5)。滚动一次换一个副本,不能 maxSurge。
+  serviceName: mail
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels: {app: mail}
+  template:
+    metadata:
+      labels: {app: mail, tier: go-svc, mmorpg.io/sql-writer: "true"}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9240"
+        prometheus.io/path: /metrics
+    spec:
+      terminationGracePeriodSeconds: 35
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels: {app: mail}
+                topologyKey: kubernetes.io/hostname
+      # 独立registrar只在init读取槽位名册与控制凭据,按 Pod 序号选槽位、现场生成这一代的身份;normal只见本Pod选中配置。
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      initContainers:
+        - name: sql-writer-registrar
+          image: PLACEHOLDER_SQL_WRITER_REGISTRAR_IMAGE
+          command: ["/bin/sh", "-ec"]
+          args: ["umask 077; mkdir -p /run/sql-writer/grant/private /run/sql-writer/runtime/private/env; exec /app/service \"$@\"","--","-command","register","-roster","/run/sql-writer/input/request/roster.json","-roster-sha256","PLACEHOLDER_SQL_WRITER_ROSTER_SHA256","-input-root","/run/sql-writer/input","-lock-qualification","/run/sql-writer/input/request/lock-qualification.original","-runtime-config-output","/run/sql-writer/runtime/private/mail.yaml","-runtime-env-output","/run/sql-writer/runtime/private/env","-boot-output","/run/sql-writer/grant/private/boot-grant.json","-deployment-id","$(MMORPG_SQL_DEPLOYMENT_ID)","-pod-name","$(POD_NAME)"]
+          env:
+            - name: MMORPG_SQL_DEPLOYMENT_ID
+              valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: MMORPG_SQL_OPERATOR_PRINCIPAL
+              valueFrom:
+                secretKeyRef: {name: PLACEHOLDER_SQL_WRITER_REGISTRAR_SECRET, key: principal, optional: false}
+            - name: MMORPG_SQL_REGISTRAR_DSN
+              valueFrom:
+                secretKeyRef: {name: PLACEHOLDER_SQL_WRITER_REGISTRAR_SECRET, key: dsn, optional: false}
+            - name: MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256
+              value: "PLACEHOLDER_SQL_WRITER_PHYSICAL_SHA256"
+          volumeMounts:
+            - {name: sql-writer-request, mountPath: /run/sql-writer/input/request, readOnly: true}
+            - {name: sql-writer-runtime-input, mountPath: /run/sql-writer/input/runtime, readOnly: true}
+            - {name: sql-writer-grant, mountPath: /run/sql-writer/grant}
+            - {name: svc-config, mountPath: /run/sql-writer/runtime}
+      containers:
+        - name: mail
+          image: PLACEHOLDER_IMAGE
+          imagePullPolicy: PLACEHOLDER_PULL_POLICY
+          command: ["/bin/sh", "-ec"]
+          args: ["(umask 077; mkdir -p /run/sql-writer/consume/private); if ls /run/sql-writer/consume/private/*.consumed >/dev/null 2>&1; then echo sql writer grant already consumed, the reaper replaces this pod >&2; exit 78; fi; MMORPG_SQL_WRITER_GRANT_SHA256=\"$(cat /run/sql-writer/grant/private/boot-grant.json.sha256)\"; export MMORPG_SQL_WRITER_GRANT_SHA256; MMORPG_MAIL_SQL_DSN=\"$(cat /app/etc/private/env/MMORPG_MAIL_SQL_DSN)\"; export MMORPG_MAIL_SQL_DSN; exec /app/service \"$@\"","--","-f","/app/etc/private/mail.yaml"]
+          env:
+          # grant只读，consume留在同PodemptyDir；同Podrestart不得重复消费boot。
+            - name: MMORPG_SQL_WRITER_GRANT_FILE
+              value: /run/sql-writer/grant/private/boot-grant.json
+            - name: MMORPG_SQL_WRITER_CONSUME_DIR
+              value: /run/sql-writer/consume/private
+            - name: MMORPG_SQL_DEPLOYMENT_ID
+              valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            - name: MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256
+              value: "PLACEHOLDER_SQL_WRITER_PHYSICAL_SHA256"
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
+            # 只给本机回落段用(PlayerRedis 没写地址时连 SharedRedisAddr)：dev 有核心口令时 redis-auth 在，没有时缺席；
+            # staging / prod 不部署核心、不建 redis-auth，PlayerRedis 写着集群地址，这条变量读不到也用不到。
+            - name: MMORPG_MAIL_REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: redis-auth, key: password, optional: true}
+            - name: MAIL_PRODUCER_SECRET_ADMIN
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: mail-producer-admin, optional: false}
+            - name: MAIL_PRODUCER_SECRET_RANK
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: mail-producer-rank, optional: false}
+            - name: MAIL_PRODUCER_SECRET_GUILD
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: mail-producer-guild, optional: false}
+            # scene 寄两包都放不下的战斗掉落(docs/design/battle-overflow-mail.md);与 scene Pod 的同名变量同值。
+            - name: MAIL_PRODUCER_SECRET_BATTLE
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: mail-producer-battle, optional: false}
+            # match 投递群仙问道赛赛季奖励的附件(docs/planning/season-team-tournament-v1.md 第七节);与 match Pod 的同名变量同值,
+            # 只在 infra 用,由运维预置(docs/ops/k8s-open-server-runbook.md §1),部署不生成。
+            - name: MAIL_PRODUCER_SECRET_MATCH
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: mail-producer-match, optional: false}
+            - name: MMORPG_ASSET_OP_SECRET_MAIL
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: asset-mail, optional: false}
+            # 角色护栏:MAIL 读 data_service 的权威状态,COORDINATOR 验协调者的调用。缺了拒绝启动。
+            - name: MMORPG_ROLE_FENCE_SECRET_MAIL
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: role-fence-mail, optional: false}
+            - name: MMORPG_ROLE_FENCE_SECRET_COORDINATOR
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: role-fence-coordinator, optional: false}
+          ports:
+            - {name: grpc, containerPort: 50900}
+            - {name: metrics, containerPort: 9240}
+          readinessProbe:
+            httpGet: {path: /healthz, port: metrics}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: metrics}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          lifecycle:
+            preStop:
+              exec: {command: [sh, -c, "sleep 5"]}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 1000m, memory: 512Mi}
+          volumeMounts:
+            - {name: sql-writer-grant, mountPath: /run/sql-writer/grant, readOnly: true}
+            - {name: sql-writer-consume, mountPath: /run/sql-writer/consume}
+            - {name: svc-config, mountPath: /app/etc, readOnly: true}
+      volumes:
+        - name: sql-writer-request
+          secret: {secretName: PLACEHOLDER_SQL_WRITER_REQUEST_SECRET, defaultMode: 288}
+        - name: sql-writer-runtime-input
+          secret: {secretName: PLACEHOLDER_SQL_WRITER_RUNTIME_SECRET, defaultMode: 288}
+        - name: sql-writer-grant
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: sql-writer-consume
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: svc-config
+          emptyDir: {medium: Memory, sizeLimit: 20Mi}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mail-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: mail}

@@ -1,0 +1,88 @@
+
+syntax = "proto3";
+
+option go_package = "generated/pb/table";
+
+option java_package = "com.game.table";
+
+
+enum skill_error {
+  kSkill_errorOK = 0;
+
+  kSkillUnInterruptible = 7000;
+
+  kSkillInvalidTargetId = 7001;
+
+  kSkillInvalidTarget = 7002;
+
+  kSkillCooldownNotReady = 7003;
+
+  kSkillCannotBeCastInCurrentState = 7004;
+
+  kSkillCannotBeCastSilenceRestriction = 7005;
+
+  kSkillCannotBeCastStunRestriction = 7006;
+
+  kSkillNotInClass = 7007;
+
+  kSkillRankChanged = 7008;
+
+  kSkillUpgradeCountInvalid = 7009;
+
+  kSkillLevelNotEnough = 7010;
+
+  kSkillMaxRankReached = 7011;
+
+  kSkillGoldNotEnough = 7012;
+
+  kSkillUpgradeBusy = 7013;
+
+  kSkillScrollInvalid = 7014;
+
+  kSkillBookNotFound = 7015;
+
+  kSkillBookNotDismantlable = 7016;
+
+  kSkillCraftMaterialNotEnough = 7017;
+
+  kSkillCraftRevisionChanged = 7018;
+
+  kSkillCraftBookRequired = 7019;
+
+  kSkillAlreadyBookUnlocked = 7020;
+
+  kSkillProxyStallRequiresMaster = 7021;
+
+  kSkillProxyFeeInvalid = 7022;
+
+  kSkillLoadoutSlotLimitReached = 7023;
+
+  kSkillLoadoutConflict = 7024;
+
+  kSkillLoadoutNotLearned = 7025;
+
+  kSkillLoadoutSchemeInvalid = 7026;
+
+  kSkillLoadoutVersionChanged = 7027;
+
+  kSkillBannedInBattle = 7028;
+
+  kSkillLoadoutNameInvalid = 7029;
+
+  kSkillLoadoutRentPriceChanged = 7030;
+
+  kSkillLoadoutRentDiamondNotEnough = 7031;
+
+  kSkillLoadoutRentStackLimit = 7032;
+
+  kSkillLoadoutRentSlotsInvalid = 7033;
+
+  kSkillLoadoutAttributeInvalid = 7034;
+
+  kSkillLoadoutAttributeResetRequired = 7035;
+
+  kSkillBookshelfFull = 7036;
+
+  kSkillWantedPosterBookshelfFull = 7037;
+
+};

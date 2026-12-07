@@ -1,0 +1,1557 @@
+{
+  "schema_version": 2,
+  "note": "段是发号器的输入。base/width 由 Tip.xlsx 组头行声明，此处记录发号当时生效的值，供检查器发现「改了 base 但老号没迁」。ids 只增不减：删掉 xlsx 行不回收号。",
+  "groups": {
+    "common_error": {
+      "base": 1000,
+      "width": 1000,
+      "ids": {
+        "Success": 1000,
+        "InvalidTableId": 1001,
+        "InvalidTableData": 1002,
+        "ServiceUnavailable": 1003,
+        "EntityIsNull": 1004,
+        "InvalidParameter": 1005,
+        "FeatureUnavailable": 1006,
+        "IndexOutOfRange": 1007,
+        "RateLimitExceeded": 1008,
+        "ThisEntityIsInvalid": 1009,
+        "MessageSizeExceeded": 1010,
+        "SessionNotFound": 1011,
+        "PlayerNotFoundInSession": 1012,
+        "MessageIdNotFound": 1013,
+        "RequestMessageParseError": 1014,
+        "ArraySizeTooLargeInMessage": 1015,
+        "ResponseMessageParseError": 1016,
+        "NegativeValueInMessage": 1017,
+        "FailedToRegisterTheNode": 1018
+      }
+    },
+    "login_error": {
+      "base": 2000,
+      "width": 1000,
+      "ids": {
+        "LoginAccountNotFound": 2000,
+        "LoginAccountPlayerFull": 2001,
+        "LoginCreatePlayerUnLoadAccount": 2002,
+        "LoginCreatePlayerConnectionHasNotAccount": 2003,
+        "LoginUnLogin": 2004,
+        "LoginInProgress": 2005,
+        "LoginPlayerGuidError": 2006,
+        "LoginEnteringGame": 2007,
+        "LoginPlaying": 2008,
+        "LoginCreatingPlayer": 2009,
+        "LoginWaitingEnterGame": 2010,
+        "LoginEnterGameGuid": 2011,
+        "LoginAccountNameEmpty": 2012,
+        "LoginCreateConnectionAccountEmpty": 2013,
+        "LoginEnterGameConnectionAccountEmpty": 2014,
+        "LoginUnknownError": 2015,
+        "LoginSessionDisconnect": 2016,
+        "LoginBeKickByAnOtherAccount": 2017,
+        "LoginSessionIdNotFound": 2018,
+        "LoginFsmFailed": 2019,
+        "LoginDataSerializeFailed": 2020,
+        "LoginRedisError": 2021,
+        "LoginDataParseFailed": 2022,
+        "LoginRedisSetFailed": 2023,
+        "TooManyDevices": 2024,
+        "LoginFSMLoadFailed": 2025,
+        "LoginFSMEventFailed": 2026,
+        "LoginAccountDataLoadFaile": 2027,
+        "LoginSessionNotFound": 2028,
+        "LoginAccountDataLoadFailed": 2029,
+        "LoginFsmInvalidEvent": 2030,
+        "LoginTimeout": 2031,
+        "RoleNameInvalid": 2032,
+        "RoleNameTaken": 2033,
+        "RoleNameSensitive": 2034,
+        "LoginAuthProviderUnavailable": 2035,
+        "LoginTokenIssueFailed": 2036,
+        "LoginZoneCreateRoleClosed": 2037,
+        "LoginAccountDeletionPending": 2038,
+        "LoginAccountDeletionBlocked": 2039,
+        "LoginAccountDeletionInProgress": 2040,
+        "LoginAccountDeletionReauthRequired": 2041,
+        "LoginRealNameRequired": 2042,
+        "LoginRealNameInvalid": 2043,
+        "LoginRealNamePending": 2044,
+        "LoginRealNameTooManyAttempts": 2045,
+        "LoginRealNameAlreadyBound": 2046,
+        "LoginRealNameServiceUnavailable": 2047,
+        "LoginMinorNotInPlayTime": 2048,
+        "LoginMinorPlayTimeOver": 2049,
+        "RoleNameCheckUnavailable": 2050,
+        "RoleRenameCooldown": 2051,
+        "RoleRenameNoCard": 2052,
+        "RoleRenameInProgress": 2053,
+        "RoleRenameFrozen": 2054,
+        "RoleRenameSameName": 2055,
+        "RoleRenameExpired": 2056,
+        "LoginRoleTradeFrozen": 2057,
+        "LoginEnterGameBusy": 2058,
+        "LoginPassportCredentialChanged": 2059
+      }
+    },
+    "scene_error": {
+      "base": 3000,
+      "width": 1000,
+      "ids": {
+        "EnterSceneNotFound": 3000,
+        "EnterSceneNotFull": 3001,
+        "EnterSceneMainFull": 3002,
+        "EnterNodeUnavailable": 3003,
+        "EnterSceneServerType": 3004,
+        "EnterSceneParamError": 3005,
+        "EnterSceneSceneFull": 3006,
+        "EnterSceneSceneNotFound": 3007,
+        "EnterSceneYouInCurrentScene": 3008,
+        "EnterSceneEnterCrossRoomScene": 3009,
+        "EnterSceneGsInfoNull": 3010,
+        "EnterSceneGsFull": 3011,
+        "EnterSceneYourSceneIsNull": 3012,
+        "EnterSceneChangeSceneOffLine": 3013,
+        "EnterSceneChangingScene": 3014,
+        "EnterSceneChangingGs": 3015,
+        "ChangeScenePlayerQueueNotFound": 3016,
+        "ChangeScenePlayerQueueFull": 3017,
+        "ChangeScenePlayerQueueComponentGsNull": 3018,
+        "ChangeScenePlayerQueueComponentEmpty": 3019,
+        "ChangeSceneEnQueueNotSameGs": 3020,
+        "InvalidEnterSceneParameters": 3021,
+        "CheckEnterSceneCreator": 3022,
+        "EnterSceneFailed": 3023,
+        "ZoneTravelTargetZoneNotFound": 3024,
+        "ZoneTravelInBattle": 3025,
+        "ZoneTravelInTeam": 3026,
+        "ZoneTravelTargetBusy": 3027,
+        "EnterSceneServerBusy": 3028
+      }
+    },
+    "team_error": {
+      "base": 4000,
+      "width": 1000,
+      "ids": {
+        "TeamNotInApplicants": 4000,
+        "TeamPlayerId": 4001,
+        "TeamMembersFull": 4002,
+        "TeamMemberInTeam": 4003,
+        "TeamMemberNotInTeam": 4004,
+        "TeamKickSelf": 4005,
+        "TeamKickNotLeader": 4006,
+        "TeamAppointSelf": 4007,
+        "TeamAppointLeaderNotLeader": 4008,
+        "TeamFull": 4009,
+        "TeamInApplicantList": 4010,
+        "TeamNotInApplicantList": 4011,
+        "TeamListMaxSize": 4012,
+        "TeamHasNotTeamId": 4013,
+        "TeamDismissNotLeader": 4014,
+        "TeamMemberListFull": 4015,
+        "TeamCreateTeamMaxMemberSize": 4016,
+        "TeamPlayerNotFound": 4017,
+        "TeamNotLeader": 4018,
+        "TeamHomeZoneUnknown": 4019,
+        "TeamCrossZoneDenied": 4020,
+        "TeamInviteNotFound": 4021,
+        "TeamInviteLimit": 4022,
+        "TeamInMatch": 4023,
+        "TeamMemberOffline": 4024,
+        "TeamMemberInBattle": 4025,
+        "TeamMemberNotReady": 4026,
+        "TeamDungeonNotOpen": 4027,
+        "TeamSizeExceeded": 4028,
+        "TeamStateChanged": 4029,
+        "TeamInternal": 4030,
+        "TeamPvpPartySizeNotAllowed": 4031,
+        "TeamRatingGapTooLarge": 4032,
+        "TeamRankedPresetUnconfirmed": 4033,
+        "TeamRankedPresetInvalid": 4034
+      }
+    },
+    "mission_error": {
+      "base": 5000,
+      "width": 1000,
+      "ids": {
+        "MissionTypeAlreadyExists": 5000,
+        "MissionAlreadyCompleted": 5001,
+        "MissionIdNotInRewardList": 5002,
+        "PlayerMissionComponentNotFound": 5003,
+        "MissionIdRepeated": 5004,
+        "ConditionIdOutOfRange": 5005,
+        "MissionNotInProgress": 5006
+      }
+    },
+    "bag_error": {
+      "base": 6000,
+      "width": 1000,
+      "ids": {
+        "BagDeleteItemFindGuid": 6000,
+        "BagDeleteItemAlreadyHasGuid": 6001,
+        "BagAddItemHasNotBaseComponent": 6002,
+        "BagAddItemInvalidGuid": 6003,
+        "BagAddItemInvalidParam": 6004,
+        "BagAddItemBagFull": 6005,
+        "BagItemNotStacked": 6006,
+        "BagInsufficientItems": 6007,
+        "BagDelItemPos": 6008,
+        "BagDelItemConfig": 6009,
+        "BagDelItemGuid": 6010,
+        "BagDelItemFindItem": 6011,
+        "BagDelItemSize": 6012,
+        "BagItemDeletionSizeMismatch": 6013,
+        "BagInsufficientBagSpace": 6014,
+        "BagTemporaryItemNotFound": 6015,
+        "BagTemporaryRetrieveBagFull": 6016,
+        "BagTemporaryRetrieveBusy": 6017,
+        "BagExpandMaxReached": 6018,
+        "BagExpandPriceChanged": 6019
+      }
+    },
+    "skill_error": {
+      "base": 7000,
+      "width": 1000,
+      "ids": {
+        "SkillUnInterruptible": 7000,
+        "SkillInvalidTargetId": 7001,
+        "SkillInvalidTarget": 7002,
+        "SkillCooldownNotReady": 7003,
+        "SkillCannotBeCastInCurrentState": 7004,
+        "SkillCannotBeCastSilenceRestriction": 7005,
+        "SkillCannotBeCastStunRestriction": 7006,
+        "SkillNotInClass": 7007,
+        "SkillRankChanged": 7008,
+        "SkillUpgradeCountInvalid": 7009,
+        "SkillLevelNotEnough": 7010,
+        "SkillMaxRankReached": 7011,
+        "SkillGoldNotEnough": 7012,
+        "SkillUpgradeBusy": 7013,
+        "SkillScrollInvalid": 7014,
+        "SkillBookNotFound": 7015,
+        "SkillBookNotDismantlable": 7016,
+        "SkillCraftMaterialNotEnough": 7017,
+        "SkillCraftRevisionChanged": 7018,
+        "SkillCraftBookRequired": 7019,
+        "SkillAlreadyBookUnlocked": 7020,
+        "SkillProxyStallRequiresMaster": 7021,
+        "SkillProxyFeeInvalid": 7022,
+        "SkillLoadoutSlotLimitReached": 7023,
+        "SkillLoadoutConflict": 7024,
+        "SkillLoadoutNotLearned": 7025,
+        "SkillLoadoutSchemeInvalid": 7026,
+        "SkillLoadoutVersionChanged": 7027,
+        "SkillBannedInBattle": 7028,
+        "SkillLoadoutNameInvalid": 7029,
+        "SkillLoadoutRentPriceChanged": 7030,
+        "SkillLoadoutRentDiamondNotEnough": 7031,
+        "SkillLoadoutRentStackLimit": 7032,
+        "SkillLoadoutRentSlotsInvalid": 7033,
+        "SkillLoadoutAttributeInvalid": 7034,
+        "SkillLoadoutAttributeResetRequired": 7035,
+        "SkillBookshelfFull": 7036,
+        "SkillWantedPosterBookshelfFull": 7037
+      }
+    },
+    "buff_error": {
+      "base": 8000,
+      "width": 1000,
+      "ids": {
+        "BuffMaxBuffStack": 8000,
+        "BuffTargetImmuneToBuff": 8001
+      }
+    },
+    "entity_error": {
+      "base": 9000,
+      "width": 1000,
+      "ids": {
+        "EntityTransformNotFound": 9000
+      }
+    },
+    "actor_action_error": {
+      "base": 10000,
+      "width": 1000,
+      "ids": {
+        "ActorActionStateActionCannotBePerformedWhileInTeamFollowMode": 10000
+      }
+    },
+    "mount_error": {
+      "base": 11000,
+      "width": 1000,
+      "ids": {
+        "MountNotMounted": 11000
+      }
+    },
+    "reward_error": {
+      "base": 12000,
+      "width": 1000,
+      "ids": {
+        "RewardAlreadyClaimed": 12000,
+        "RewardPeriodEnded": 12001
+      }
+    },
+    "cross_server_error": {
+      "base": 13000,
+      "width": 1000,
+      "ids": {
+        "SceneTransferInProgress": 13000
+      }
+    },
+    "guild_error": {
+      "base": 14000,
+      "width": 1000,
+      "ids": {
+        "GuildAlreadyInGuild": 14000,
+        "GuildNotFound": 14001,
+        "GuildNotInGuild": 14002,
+        "GuildFull": 14003,
+        "GuildLeaderCantLeave": 14004,
+        "GuildNotLeader": 14005,
+        "GuildNoPermission": 14006,
+        "GuildNotRanked": 14007,
+        "GuildIdGenUnavailable": 14008,
+        "GuildNameInvalid": 14009,
+        "GuildNameTaken": 14010,
+        "GuildAnnouncementTooLong": 14011,
+        "GuildHomeZoneUnknown": 14012,
+        "GuildZoneMerging": 14013,
+        "GuildTargetNotMember": 14014,
+        "GuildCannotTargetSelf": 14015,
+        "GuildRankTooLow": 14016,
+        "GuildOfficerLimit": 14017,
+        "GuildApplicationNotFound": 14018,
+        "GuildApplicationLimit": 14019,
+        "GuildApplicationQueueFull": 14020,
+        "GuildBusyRetry": 14021,
+        "GuildFundsInsufficient": 14022,
+        "GuildMaxLevel": 14023,
+        "GuildDonateLimit": 14024,
+        "GuildCurrencyInsufficient": 14025,
+        "GuildAssetPending": 14026,
+        "GuildAssetRejected": 14027,
+        "GuildShopGoodsNotFound": 14028,
+        "GuildShopLevelTooLow": 14029,
+        "GuildShopLimit": 14030,
+        "GuildContributionInsufficient": 14031,
+        "GuildActivityNotOpen": 14032,
+        "GuildActivityAlreadyClaimed": 14033,
+        "GuildActivityThresholdNotReached": 14034,
+        "GuildTrialTeamInvalid": 14035,
+        "GuildActivityLevelTooLow": 14036,
+        "GuildActivityJoinTooRecent": 14037,
+        "GuildTrialInviteExpired": 14038,
+        "GuildTrialInviteDeclined": 14039,
+        "GuildTrialInviteCooldown": 14040,
+        "GuildTrialServiceBusy": 14041,
+        "GuildTrialBattleAborted": 14042,
+        "GuildNameSensitive": 14043,
+        "GuildAnnouncementSensitive": 14044,
+        "GuildTextCheckUnavailable": 14045,
+        "GuildRenameCooldown": 14046,
+        "GuildRenameSameName": 14047,
+        "GuildWarNotOpen": 14048,
+        "GuildWarLevelTooLow": 14049,
+        "GuildWarSameGuild": 14050,
+        "GuildWarTargetPeaceMode": 14051,
+        "GuildWarSelfPeaceMode": 14052,
+        "GuildWarPeaceCooldown": 14053,
+        "GuildWarTargetProtected": 14054,
+        "GuildWarTargetInBattle": 14055,
+        "GuildWarTargetOffline": 14056,
+        "GuildWarSafeZone": 14057,
+        "GuildWarTeamInvalid": 14058,
+        "GuildWarTeamSizeExceedsRoadLimit": 14059,
+        "GuildWarLeylineNotFound": 14060,
+        "GuildWarGarrisonFull": 14061,
+        "GuildWarGarrisonCooldown": 14062,
+        "GuildWarMilestoneLocked": 14063,
+        "GuildWarMilestoneClaimed": 14064,
+        "GuildWarDividendEmpty": 14065,
+        "GuildWarBountyInvalidTarget": 14066,
+        "GuildWarBountyAlreadyActive": 14067,
+        "GuildWarBountyLimit": 14068,
+        "GuildWarBountyNotFound": 14069,
+        "GuildWarTrackCooldown": 14070,
+        "GuildWarServiceBusy": 14071,
+        "GuildWarFeudCooldown": 14072,
+        "GuildWarFeudAlreadyActive": 14073,
+        "GuildWarFeudNotFound": 14074,
+        "GuildWarFeudInvalidTarget": 14075,
+        "GuildEmblemInvalid": 14076,
+        "GuildEmblemAlreadyUnlocked": 14077,
+        "GuildEmblemNotUnlocked": 14078,
+        "GuildEmblemPriceChanged": 14079
+      }
+    },
+    "friend_error": {
+      "base": 15000,
+      "width": 1000,
+      "ids": {
+        "FriendCannotAddSelf": 15000,
+        "FriendAlreadyFriends": 15001,
+        "FriendListFull": 15002,
+        "FriendRequestAlreadySent": 15003,
+        "FriendTargetListFull": 15004,
+        "FriendNoPendingRequest": 15005,
+        "FriendTooManyPending": 15006,
+        "FriendBlocked": 15007,
+        "FriendBlockListFull": 15008,
+        "FriendTargetInboxFull": 15009
+      }
+    },
+    "match_error": {
+      "base": 16000,
+      "width": 1000,
+      "ids": {
+        "MatchInBattle": 16000,
+        "MatchAlreadyQueued": 16001,
+        "MatchModeNotOpen": 16002,
+        "MatchTeamSizeNotConfigured": 16003,
+        "MatchInternal": 16004,
+        "MatchTicketMismatch": 16005,
+        "MatchCancelTooLate": 16006,
+        "MatchChallengeSelf": 16007,
+        "MatchChallengeTargetOffline": 16008,
+        "MatchChallengeTargetBusy": 16009,
+        "MatchChallengeSelfBusy": 16010,
+        "MatchChallengePending": 16011,
+        "MatchChallengeExpired": 16012,
+        "MatchChallengeNotTarget": 16013,
+        "MatchSpectateWhileQueued": 16014,
+        "MatchSpectateWhileInBattle": 16015,
+        "MatchAlreadyWatching": 16016,
+        "MatchNoWatchableBattle": 16017,
+        "MatchBattleNotWatchable": 16018,
+        "MatchSpectateOffline": 16019,
+        "MatchNotInScene": 16020,
+        "MatchSpectateFull": 16021,
+        "MatchProbeRequired": 16022,
+        "MatchNoRegionWithinLatency": 16023,
+        "MatchSpectateTicketInvalid": 16024,
+        "MatchBattleReportNotFound": 16025,
+        "MatchBattleScriptInvalid": 16026,
+        "MatchBattleScriptNotFound": 16027,
+        "MatchBattleScriptLimitReached": 16028,
+        "MatchBattleScriptRevisionConflict": 16029,
+        "MatchBattleScriptNotApproved": 16030,
+        "MatchBattleScriptTooLarge": 16031,
+        "MatchBattleScriptLoadoutInvalid": 16032,
+        "MatchBattleScriptLoadoutFull": 16033,
+        "MatchRankedSeasonSettling": 16034,
+        "MatchRankedPresetInvalid": 16035,
+        "MatchRankedRuleVersionMismatch": 16036,
+        "MatchTournamentNotOpen": 16037,
+        "MatchTournamentStageClosed": 16038,
+        "MatchTournamentSquadNameInvalid": 16039,
+        "MatchTournamentAlreadyInSquad": 16040,
+        "MatchTournamentSquadNotFound": 16041,
+        "MatchTournamentNotCaptain": 16042,
+        "MatchTournamentSquadFull": 16043,
+        "MatchTournamentSquadLocked": 16044,
+        "MatchTournamentInviteNotFound": 16045,
+        "MatchTournamentMemberNotEnough": 16046,
+        "MatchTournamentLineupInvalid": 16047,
+        "MatchTournamentQualifierLimit": 16048,
+        "MatchTournamentMatchNotReady": 16049,
+        "MatchTournamentAlreadyCheered": 16050,
+        "MatchTournamentRewardUnavailable": 16051,
+        "MatchBattleSurrenderNotAllowed": 16052,
+        "MatchBattleSurrenderTooEarly": 16053,
+        "MatchBattleSurrenderCooldown": 16054,
+        "MatchBattleSurrenderAlreadyVoted": 16055,
+        "MatchTournamentAlreadySalutedToday": 16056,
+        "MatchTournamentNoChampionToSalute": 16057,
+        "MatchTournamentSpectateCheerCooldown": 16058,
+        "MatchTournamentSpectateCheerInvalid": 16059,
+        "MatchTournamentEmblemInvalid": 16060,
+        "MatchTournamentPredictionClosed": 16061,
+        "MatchTournamentPredictionTargetInvalid": 16062,
+        "MatchTournamentWarmupUnavailable": 16063,
+        "MatchPuzzleNotFound": 16064,
+        "MatchPuzzleNotOwner": 16065,
+        "MatchPuzzleLimitReached": 16066,
+        "MatchPuzzleSpecInvalid": 16067,
+        "MatchPuzzleTextRejected": 16068,
+        "MatchPuzzleNotPublished": 16069,
+        "MatchPuzzleCannotLikeOwn": 16070,
+        "MatchPuzzleClearRequiredToLike": 16071,
+        "MatchPuzzleSolutionReplayNotFound": 16072,
+        "MatchSpectateChatDisabled": 16073,
+        "MatchSpectateChatEnded": 16074,
+        "MatchSpectateChatCooldown": 16075,
+        "MatchSpectateChatRoomBusy": 16076,
+        "MatchSpectateChatContentRejected": 16077,
+        "MatchSpectateChatCheckUnavailable": 16078
+      }
+    },
+    "attribute_error": {
+      "base": 25000,
+      "width": 1000,
+      "ids": {
+        "AttributePoolNotFound": 25000,
+        "AttributePoolLocked": 25001,
+        "AttributeDimensionNotFound": 25002,
+        "AttributePointsNotEnough": 25003,
+        "AttributePointsCannotDecrease": 25004,
+        "AttributeDimensionCapExceeded": 25005,
+        "AttributeSchemeNotFound": 25006,
+        "AttributeSchemeLimitReached": 25007,
+        "AttributeSchemeSwitchCooldown": 25008,
+        "AttributeSchemeNameInvalid": 25009,
+        "AttributeSchemeAlreadyActive": 25010,
+        "AttributeInBattle": 25011,
+        "AttributeGoldNotEnough": 25012,
+        "AttributeNoAutoPlan": 25013,
+        "AttributeNothingToChange": 25014
+      }
+    },
+    "pet_error": {
+      "base": 26000,
+      "width": 1000,
+      "ids": {
+        "PetNotFound": 26000,
+        "PetTableRowMissing": 26001,
+        "PetSlotFull": 26002,
+        "PetOwnerLevelNotEnough": 26003,
+        "PetAlreadyActive": 26004,
+        "PetNotActive": 26005,
+        "PetSummonCooldown": 26006,
+        "PetNameInvalid": 26007,
+        "PetInBattle": 26008,
+        "PetPointsNotEnough": 26009,
+        "PetPointsCannotDecrease": 26010,
+        "PetDimensionCapExceeded": 26011,
+        "PetDimensionNotFound": 26012,
+        "PetGoldNotEnough": 26013,
+        "PetNoAutoPlan": 26014,
+        "PetNothingToChange": 26015,
+        "PetIdGenerateFailed": 26016,
+        "PetNameSensitive": 26017,
+        "PetNotTransferable": 26018,
+        "PetTierMaxReached": 26019,
+        "PetTierChanged": 26020,
+        "PetTierLevelNotEnough": 26021,
+        "PetTierMaterialNotEnough": 26022,
+        "PetEntryPresetInvalid": 26023,
+        "PetSquadSlotLocked": 26024,
+        "PetSquadMaxSlotsReached": 26025,
+        "PetSquadPriceChanged": 26026
+      }
+    },
+    "trade_error": {
+      "base": 20000,
+      "width": 1000,
+      "ids": {
+        "TradeListingNotFound": 20000,
+        "TradeHomeZoneUnknown": 20001,
+        "TradeFavoriteLimitReached": 20002,
+        "TradeFeatureDisabled": 20003,
+        "TradeOrderNotFound": 20004,
+        "TradeOrderStateConflict": 20005,
+        "TradeRequestConflict": 20006,
+        "TradeOrderLimit": 20007,
+        "TradeCannotTradeSelf": 20008,
+        "TradeCounterpartyUnknown": 20009,
+        "TradeInsufficientAsset": 20010,
+        "TradeBidTooLow": 20011,
+        "TradeAuctionEnded": 20012,
+        "TradeAssetDeliveryPending": 20013,
+        "TradeManualReview": 20014,
+        "TradeAssetNotTradable": 20015,
+        "TradeTitleSensitive": 20016,
+        "TradeTextCheckUnavailable": 20017,
+        "TradeWantedOrderLimitReached": 20018,
+        "TradeWantedBookMismatch": 20019
+      }
+    },
+    "asset_error": {
+      "base": 27000,
+      "width": 1000,
+      "ids": {
+        "AssetCurrencyInsufficient": 27000,
+        "AssetBagFull": 27001,
+        "AssetInBattle": 27002,
+        "AssetFrozen": 27003,
+        "AssetInvalidBundle": 27004,
+        "AssetBlocked": 27005,
+        "AssetPlayerNotHere": 27006,
+        "AssetPartialApplied": 27007,
+        "AssetAuthFailed": 27008
+      }
+    },
+    "equip_error": {
+      "base": 28000,
+      "width": 1000,
+      "ids": {
+        "EquipItemNotFound": 28000,
+        "EquipNotEquipment": 28001,
+        "EquipLevelNotEnough": 28002,
+        "EquipClassMismatch": 28003,
+        "EquipNoSlot": 28004,
+        "EquipNotEquipped": 28005,
+        "EquipBagFull": 28006,
+        "EquipInBattle": 28007,
+        "EquipFrozen": 28008,
+        "EquipGrantInvalid": 28009,
+        "EquipInternalError": 28010,
+        "EquipEnhanceUnavailable": 28011,
+        "EquipEnhanceMaxLevel": 28012,
+        "EquipEnhanceMaterialNotEnough": 28013,
+        "EquipEnhanceGoldNotEnough": 28014,
+        "EquipGemNotGem": 28015,
+        "EquipGemNotOwned": 28016,
+        "EquipGemSocketInvalid": 28017,
+        "EquipGemSocketOccupied": 28018,
+        "EquipGemSocketEmpty": 28019,
+        "EquipGemTypeMismatch": 28020,
+        "EquipGemBagFull": 28021,
+        "EquipEnhanceLevelChanged": 28022,
+        "EquipAffixAlreadyMaxQuality": 28023,
+        "EquipAffixPolishExempt": 28024,
+        "EquipAffixSlotEmpty": 28025,
+        "EquipAffixReforgeSame": 28026,
+        "EquipBindConfirmRequired": 28027,
+        "EquipPolishPityChanged": 28028,
+        "EquipCraftGoldNotEnough": 28029,
+        "EquipProxyMasterUnavailable": 28030,
+        "EquipLoadoutSchemeInvalid": 28031,
+        "EquipLoadoutMaxUnlocked": 28032,
+        "EquipLoadoutVersionChanged": 28033,
+        "EquipLoadoutDiamondNotEnough": 28034,
+        "EquipLoadoutNameInvalid": 28035,
+        "EquipLoadoutDuplicateItem": 28036,
+        "EquipLoadoutSlotUnavailable": 28037,
+        "EquipLoadoutUnlockCountChanged": 28038
+      }
+    },
+    "player_inbox_error": {
+      "base": 29000,
+      "width": 1000,
+      "ids": {
+        "PlayerInboxDisabled": 29000,
+        "PlayerInboxUnknownType": 29001,
+        "PlayerInboxPlayerNotFound": 29002,
+        "PlayerInboxPayloadInvalid": 29003,
+        "PlayerInboxPayloadTooLarge": 29004,
+        "PlayerInboxTextTooLong": 29005,
+        "PlayerInboxIssuedOutOfWindow": 29006,
+        "PlayerInboxFull": 29007,
+        "PlayerInboxIdempotencyConflict": 29008,
+        "PlayerInboxStaleOwner": 29009,
+        "PlayerInboxEpochRequired": 29010,
+        "PlayerInboxEpochAhead": 29011,
+        "PlayerInboxItemNotFound": 29012,
+        "PlayerInboxItemStateConflict": 29013,
+        "PlayerInboxStoreUnavailable": 29014,
+        "PlayerInboxRoleRemoved": 29015
+      }
+    },
+    "mail_error": {
+      "base": 17000,
+      "width": 1000,
+      "ids": {
+        "MailNotFound": 17000,
+        "MailExpired": 17001,
+        "MailRecipientBoxFull": 17002,
+        "MailAttachmentInvalid": 17003,
+        "MailRequestConflict": 17004,
+        "MailSystemMailLimit": 17005,
+        "MailClaimPending": 17006,
+        "MailClaimManual": 17007,
+        "MailAttachmentProtected": 17008,
+        "MailClaimNotOpen": 17009,
+        "MailAttachmentNotOpen": 17010,
+        "MailRecipientDeleted": 17011
+      }
+    },
+    "rank_error": {
+      "base": 21000,
+      "width": 1000,
+      "ids": {
+        "RankBoardNotFound": 21000,
+        "RankGenerationClosed": 21001,
+        "RankRequestConflict": 21002,
+        "RankSettlementPending": 21003
+      }
+    },
+    "mystery_merchant_error": {
+      "base": 30000,
+      "width": 1000,
+      "ids": {
+        "MysteryMerchantNotPresent": 30000,
+        "MysteryMerchantNotHere": 30001,
+        "MysteryMerchantTooFar": 30002,
+        "MysteryMerchantShelfChanged": 30003,
+        "MysteryMerchantLimitReached": 30004,
+        "MysteryMerchantCurrencyNotEnough": 30005,
+        "MysteryMerchantBagFull": 30006,
+        "MysteryMerchantInBattle": 30007,
+        "MysteryMerchantFrozen": 30008,
+        "MysteryMerchantInvalidCount": 30009,
+        "MysteryMerchantItemBlocked": 30010,
+        "MysteryMerchantInternalError": 30011
+      }
+    },
+    "payment_error": {
+      "base": 31000,
+      "width": 1000,
+      "ids": {
+        "PaymentChannelUnavailable": 31000,
+        "PaymentOrderNotFound": 31001,
+        "PaymentOrderNotPayable": 31002,
+        "PaymentOrderExpired": 31003,
+        "PaymentChannelMismatch": 31004,
+        "PaymentCurrencyUnsupported": 31005,
+        "PaymentBusy": 31006,
+        "PaymentLoginRequired": 31007,
+        "PaymentRealNameRequired": 31008,
+        "PaymentMinorNotAllowed": 31009,
+        "PaymentMinorSingleLimit": 31010,
+        "PaymentMinorDailyLimit": 31011,
+        "PaymentMinorMonthlyLimit": 31012
+      }
+    },
+    "afk_pass_error": {
+      "base": 32000,
+      "width": 1000,
+      "ids": {
+        "AfkPassPriceChanged": 32000,
+        "AfkPassCurrencyNotEnough": 32001,
+        "AfkPassStackLimit": 32002,
+        "AfkPassFrozen": 32003,
+        "AfkPassUnavailable": 32004,
+        "AfkPassBagFull": 32005,
+        "AfkPassPlanInvalid": 32006
+      }
+    },
+    "chat_error": {
+      "base": 18000,
+      "width": 1000,
+      "ids": {
+        "ChatContentRejected": 18000,
+        "ChatContentCheckUnavailable": 18001,
+        "ChatLevelTooLow": 18002,
+        "ChatDuplicateSpam": 18003,
+        "ChatPrivateTargetLimit": 18004,
+        "ChatContactRejected": 18005,
+        "ChatMessageNotFound": 18006
+      }
+    },
+    "appearance_error": {
+      "base": 33000,
+      "width": 1000,
+      "ids": {
+        "AppearanceInvalid": 33000,
+        "AppearanceAlreadyCurrent": 33001,
+        "AppearanceNoCard": 33002,
+        "AppearanceTrialAlreadyUsed": 33003,
+        "AppearanceNoActiveTrial": 33004,
+        "AppearanceFrozen": 33005,
+        "AppearanceUnavailable": 33006,
+        "AppearanceNotCardUnlockable": 33007,
+        "AppearanceAlreadyOwned": 33008,
+        "AppearanceNotOwned": 33009,
+        "AppearanceSeriesBundleUnavailable": 33010,
+        "AppearanceSeriesAlreadyCompleted": 33011,
+        "AppearanceSeriesBundlePriceChanged": 33012,
+        "AppearanceSeriesBundleCurrencyNotEnough": 33013,
+        "CityCelebrationNotSafeCity": 33014,
+        "CityCelebrationChannelFull": 33015,
+        "CityCelebrationNoItem": 33016,
+        "CityCelebrationNotFound": 33017,
+        "CityCelebrationAlreadyClaimed": 33018,
+        "CityCelebrationLevelTooLow": 33019,
+        "CityCelebrationWeeklyCapReached": 33020,
+        "CosmeticGiftNotFriend7Days": 33021,
+        "CosmeticGiftTargetAlreadyOwned": 33022,
+        "CosmeticGiftWeeklyLimitReached": 33023,
+        "CosmeticGiftInvalidTarget": 33024,
+        "CosmeticGiftCurrencyNotEnough": 33025,
+        "CosmeticGiftPriceChanged": 33026,
+        "CosmeticGiftServiceUnavailable": 33027
+      }
+    },
+    "season_error": {
+      "base": 34000,
+      "width": 1000,
+      "ids": {
+        "SeasonNotOpen": 34000,
+        "SeasonMismatch": 34001,
+        "SeasonSealInvalid": 34002,
+        "SeasonSealAlreadyEquipped": 34003,
+        "SeasonSealAlreadyMax": 34004,
+        "SeasonCatchupDisabled": 34005,
+        "SeasonCatchupPriceChanged": 34006,
+        "SeasonCatchupCurrencyNotEnough": 34007,
+        "SeasonFrozen": 34008,
+        "SeasonInBattle": 34009,
+        "SeasonSkillNoUpgrade": 34010,
+        "SeasonUnavailable": 34011,
+        "SeasonHonorAlreadyUnlocked": 34012,
+        "SeasonHonorTargetInvalid": 34013,
+        "SeasonBuildBookmarkMaxExpanded": 34014,
+        "SeasonBuildBookmarkPriceChanged": 34015
+      }
+    },
+    "trial_journal_error": {
+      "base": 35000,
+      "width": 1000,
+      "ids": {
+        "TrialJournalUnavailable": 35000,
+        "TrialJournalFrozen": 35001,
+        "TrialJournalInBattle": 35002,
+        "TrialJournalMilestoneNotFound": 35003,
+        "TrialJournalMilestoneNotReached": 35004,
+        "TrialJournalMilestoneAlreadyClaimed": 35005,
+        "TrialJournalBagFull": 35006,
+        "TrialJournalVoucherNotEnough": 35007,
+        "TrialJournalArtifactInvalid": 35008
+      }
+    },
+    "festival_beast_error": {
+      "base": 36000,
+      "width": 1000,
+      "ids": {
+        "FestivalBeastNotOpen": 36000,
+        "FestivalBeastConfigInvalid": 36001,
+        "FestivalBeastConfigRevisionMismatch": 36002,
+        "FestivalBeastPetRequired": 36003,
+        "FestivalBeastPetDead": 36004,
+        "FestivalBeastPetChanged": 36005,
+        "FestivalBeastLaunchInFlight": 36006,
+        "FestivalBeastInBattle": 36007,
+        "FestivalBeastFrozen": 36008,
+        "FestivalBeastNotEligible": 36009,
+        "FestivalBeastAlreadyClaimed": 36010,
+        "FestivalBeastExclusiveSlotOccupied": 36011,
+        "FestivalBeastRequestConflict": 36012,
+        "FestivalBeastServiceUnavailable": 36013
+      }
+    },
+    "spirit_shop_error": {
+      "base": 37000,
+      "width": 1000,
+      "ids": {
+        "SpiritShopUnavailable": 37000,
+        "SpiritShopGoodsOffShelf": 37001,
+        "SpiritShopPriceChanged": 37002,
+        "SpiritShopInvalidCount": 37003,
+        "SpiritShopLimitReached": 37004,
+        "SpiritShopGroupLimitReached": 37005,
+        "SpiritShopCurrencyNotEnough": 37006,
+        "SpiritShopBagFull": 37007,
+        "SpiritShopFrozen": 37008,
+        "SpiritShopInBattle": 37009,
+        "SpiritShopItemBlocked": 37010,
+        "SpiritShopNotInSaleWindow": 37011,
+        "SpiritShopLevelNotMet": 37012,
+        "SpiritShopInvalidChoice": 37013
+      }
+    },
+    "travel_pass_error": {
+      "base": 38000,
+      "width": 1000,
+      "ids": {
+        "TravelPassUnavailable": 38000,
+        "TravelPassNotOpen": 38001,
+        "TravelPassAlreadyUnlocked": 38002,
+        "TravelPassPriceChanged": 38003,
+        "TravelPassCurrencyNotEnough": 38004,
+        "TravelPassNotReached": 38005,
+        "TravelPassPremiumRequired": 38006,
+        "TravelPassNothingToClaim": 38007,
+        "TravelPassBagFull": 38008,
+        "TravelPassItemBlocked": 38009,
+        "TravelPassFrozen": 38010,
+        "TravelPassInBattle": 38011,
+        "TravelPassCosmeticNotOwned": 38012
+      }
+    },
+    "rewarded_ad_error": {
+      "base": 39000,
+      "width": 1000,
+      "ids": {
+        "RewardedAdUnavailable": 39000,
+        "RewardedAdDisabled": 39001,
+        "RewardedAdPlatformUnsupported": 39002,
+        "RewardedAdLevelNotEnough": 39003,
+        "RewardedAdDailyLimitReached": 39004,
+        "RewardedAdCooldown": 39005,
+        "RewardedAdSessionInvalid": 39006,
+        "RewardedAdSessionExpired": 39007,
+        "RewardedAdWatchTooShort": 39008,
+        "RewardedAdCurrencyBlocked": 39009,
+        "RewardedAdInBattle": 39010,
+        "RewardedAdFrozen": 39011,
+        "RewardedAdSsvRequired": 39012
+      }
+    },
+    "jianghu_error": {
+      "base": 40000,
+      "width": 1000,
+      "ids": {
+        "JianghuDuelDisabled": 40000,
+        "JianghuBlockedByPeer": 40001,
+        "JianghuTargetRefusesStrangers": 40002,
+        "JianghuSelfRefusesStrangers": 40003,
+        "JianghuSameTargetCooldown": 40004,
+        "JianghuDailyInviteLimitReached": 40005,
+        "JianghuTeamSizeMismatch": 40006,
+        "JianghuTeamChangedAborted": 40007,
+        "JianghuInsufficientWritOrSilver": 40008,
+        "JianghuInvitePendingOrExpired": 40009,
+        "JianghuNotInviteParticipant": 40010,
+        "JianghuNoActiveDefeatMark": 40011,
+        "JianghuGrudgeNotFound": 40012,
+        "JianghuServiceBusy": 40013,
+        "JianghuDuelSilverFeePending": 40014
+      }
+    }
+  },
+  "legacy_ids": {
+    "1": {
+      "group": "common_error",
+      "name": "Success",
+      "new": 1000
+    },
+    "2": {
+      "group": "common_error",
+      "name": "InvalidTableId",
+      "new": 1001
+    },
+    "3": {
+      "group": "common_error",
+      "name": "InvalidTableData",
+      "new": 1002
+    },
+    "4": {
+      "group": "common_error",
+      "name": "ServiceUnavailable",
+      "new": 1003
+    },
+    "5": {
+      "group": "common_error",
+      "name": "EntityIsNull",
+      "new": 1004
+    },
+    "6": {
+      "group": "common_error",
+      "name": "InvalidParameter",
+      "new": 1005
+    },
+    "7": {
+      "group": "common_error",
+      "name": "FeatureUnavailable",
+      "new": 1006
+    },
+    "8": {
+      "group": "common_error",
+      "name": "IndexOutOfRange",
+      "new": 1007
+    },
+    "9": {
+      "group": "common_error",
+      "name": "RateLimitExceeded",
+      "new": 1008
+    },
+    "10": {
+      "group": "common_error",
+      "name": "ThisEntityIsInvalid",
+      "new": 1009
+    },
+    "11": {
+      "group": "common_error",
+      "name": "MessageSizeExceeded",
+      "new": 1010
+    },
+    "12": {
+      "group": "common_error",
+      "name": "SessionNotFound",
+      "new": 1011
+    },
+    "13": {
+      "group": "common_error",
+      "name": "PlayerNotFoundInSession",
+      "new": 1012
+    },
+    "14": {
+      "group": "common_error",
+      "name": "MessageIdNotFound",
+      "new": 1013
+    },
+    "15": {
+      "group": "common_error",
+      "name": "RequestMessageParseError",
+      "new": 1014
+    },
+    "16": {
+      "group": "common_error",
+      "name": "ArraySizeTooLargeInMessage",
+      "new": 1015
+    },
+    "17": {
+      "group": "common_error",
+      "name": "ResponseMessageParseError",
+      "new": 1016
+    },
+    "18": {
+      "group": "common_error",
+      "name": "NegativeValueInMessage",
+      "new": 1017
+    },
+    "19": {
+      "group": "common_error",
+      "name": "FailedToRegisterTheNode",
+      "new": 1018
+    },
+    "20": {
+      "group": "login_error",
+      "name": "LoginAccountNotFound",
+      "new": 2000
+    },
+    "21": {
+      "group": "login_error",
+      "name": "LoginAccountPlayerFull",
+      "new": 2001
+    },
+    "22": {
+      "group": "login_error",
+      "name": "LoginCreatePlayerUnLoadAccount",
+      "new": 2002
+    },
+    "23": {
+      "group": "login_error",
+      "name": "LoginCreatePlayerConnectionHasNotAccount",
+      "new": 2003
+    },
+    "24": {
+      "group": "login_error",
+      "name": "LoginUnLogin",
+      "new": 2004
+    },
+    "25": {
+      "group": "login_error",
+      "name": "LoginInProgress",
+      "new": 2005
+    },
+    "26": {
+      "group": "login_error",
+      "name": "LoginPlayerGuidError",
+      "new": 2006
+    },
+    "27": {
+      "group": "login_error",
+      "name": "LoginEnteringGame",
+      "new": 2007
+    },
+    "28": {
+      "group": "login_error",
+      "name": "LoginPlaying",
+      "new": 2008
+    },
+    "29": {
+      "group": "login_error",
+      "name": "LoginCreatingPlayer",
+      "new": 2009
+    },
+    "30": {
+      "group": "login_error",
+      "name": "LoginWaitingEnterGame",
+      "new": 2010
+    },
+    "31": {
+      "group": "login_error",
+      "name": "LoginEnterGameGuid",
+      "new": 2011
+    },
+    "32": {
+      "group": "login_error",
+      "name": "LoginAccountNameEmpty",
+      "new": 2012
+    },
+    "33": {
+      "group": "login_error",
+      "name": "LoginCreateConnectionAccountEmpty",
+      "new": 2013
+    },
+    "34": {
+      "group": "login_error",
+      "name": "LoginEnterGameConnectionAccountEmpty",
+      "new": 2014
+    },
+    "35": {
+      "group": "login_error",
+      "name": "LoginUnknownError",
+      "new": 2015
+    },
+    "36": {
+      "group": "login_error",
+      "name": "LoginSessionDisconnect",
+      "new": 2016
+    },
+    "37": {
+      "group": "login_error",
+      "name": "LoginBeKickByAnOtherAccount",
+      "new": 2017
+    },
+    "38": {
+      "group": "login_error",
+      "name": "LoginSessionIdNotFound",
+      "new": 2018
+    },
+    "39": {
+      "group": "login_error",
+      "name": "LoginFsmFailed",
+      "new": 2019
+    },
+    "40": {
+      "group": "login_error",
+      "name": "LoginDataSerializeFailed",
+      "new": 2020
+    },
+    "41": {
+      "group": "login_error",
+      "name": "LoginRedisError",
+      "new": 2021
+    },
+    "42": {
+      "group": "login_error",
+      "name": "LoginDataParseFailed",
+      "new": 2022
+    },
+    "43": {
+      "group": "login_error",
+      "name": "LoginRedisSetFailed",
+      "new": 2023
+    },
+    "44": {
+      "group": "login_error",
+      "name": "TooManyDevices",
+      "new": 2024
+    },
+    "45": {
+      "group": "login_error",
+      "name": "LoginFSMLoadFailed",
+      "new": 2025
+    },
+    "46": {
+      "group": "login_error",
+      "name": "LoginFSMEventFailed",
+      "new": 2026
+    },
+    "47": {
+      "group": "login_error",
+      "name": "LoginAccountDataLoadFaile",
+      "new": 2027
+    },
+    "48": {
+      "group": "login_error",
+      "name": "LoginSessionNotFound",
+      "new": 2028
+    },
+    "49": {
+      "group": "login_error",
+      "name": "LoginAccountDataLoadFailed",
+      "new": 2029
+    },
+    "50": {
+      "group": "login_error",
+      "name": "LoginFsmInvalidEvent",
+      "new": 2030
+    },
+    "51": {
+      "group": "login_error",
+      "name": "LoginTimeout",
+      "new": 2031
+    },
+    "52": {
+      "group": "scene_error",
+      "name": "EnterSceneNotFound",
+      "new": 3000
+    },
+    "53": {
+      "group": "scene_error",
+      "name": "EnterSceneNotFull",
+      "new": 3001
+    },
+    "54": {
+      "group": "scene_error",
+      "name": "EnterSceneMainFull",
+      "new": 3002
+    },
+    "55": {
+      "group": "scene_error",
+      "name": "EnterNodeUnavailable",
+      "new": 3003
+    },
+    "56": {
+      "group": "scene_error",
+      "name": "EnterSceneServerType",
+      "new": 3004
+    },
+    "57": {
+      "group": "scene_error",
+      "name": "EnterSceneParamError",
+      "new": 3005
+    },
+    "58": {
+      "group": "scene_error",
+      "name": "EnterSceneSceneFull",
+      "new": 3006
+    },
+    "59": {
+      "group": "scene_error",
+      "name": "EnterSceneSceneNotFound",
+      "new": 3007
+    },
+    "60": {
+      "group": "scene_error",
+      "name": "EnterSceneYouInCurrentScene",
+      "new": 3008
+    },
+    "61": {
+      "group": "scene_error",
+      "name": "EnterSceneEnterCrossRoomScene",
+      "new": 3009
+    },
+    "62": {
+      "group": "scene_error",
+      "name": "EnterSceneGsInfoNull",
+      "new": 3010
+    },
+    "63": {
+      "group": "scene_error",
+      "name": "EnterSceneGsFull",
+      "new": 3011
+    },
+    "64": {
+      "group": "scene_error",
+      "name": "EnterSceneYourSceneIsNull",
+      "new": 3012
+    },
+    "65": {
+      "group": "scene_error",
+      "name": "EnterSceneChangeSceneOffLine",
+      "new": 3013
+    },
+    "66": {
+      "group": "scene_error",
+      "name": "EnterSceneChangingScene",
+      "new": 3014
+    },
+    "67": {
+      "group": "scene_error",
+      "name": "EnterSceneChangingGs",
+      "new": 3015
+    },
+    "68": {
+      "group": "scene_error",
+      "name": "ChangeScenePlayerQueueNotFound",
+      "new": 3016
+    },
+    "69": {
+      "group": "scene_error",
+      "name": "ChangeScenePlayerQueueFull",
+      "new": 3017
+    },
+    "70": {
+      "group": "scene_error",
+      "name": "ChangeScenePlayerQueueComponentGsNull",
+      "new": 3018
+    },
+    "71": {
+      "group": "scene_error",
+      "name": "ChangeScenePlayerQueueComponentEmpty",
+      "new": 3019
+    },
+    "72": {
+      "group": "scene_error",
+      "name": "ChangeSceneEnQueueNotSameGs",
+      "new": 3020
+    },
+    "73": {
+      "group": "scene_error",
+      "name": "InvalidEnterSceneParameters",
+      "new": 3021
+    },
+    "74": {
+      "group": "scene_error",
+      "name": "CheckEnterSceneCreator",
+      "new": 3022
+    },
+    "75": {
+      "group": "scene_error",
+      "name": "EnterSceneFailed",
+      "new": 3023
+    },
+    "76": {
+      "group": "team_error",
+      "name": "TeamNotInApplicants",
+      "new": 4000
+    },
+    "77": {
+      "group": "team_error",
+      "name": "TeamPlayerId",
+      "new": 4001
+    },
+    "78": {
+      "group": "team_error",
+      "name": "TeamMembersFull",
+      "new": 4002
+    },
+    "79": {
+      "group": "team_error",
+      "name": "TeamMemberInTeam",
+      "new": 4003
+    },
+    "80": {
+      "group": "team_error",
+      "name": "TeamMemberNotInTeam",
+      "new": 4004
+    },
+    "81": {
+      "group": "team_error",
+      "name": "TeamKickSelf",
+      "new": 4005
+    },
+    "82": {
+      "group": "team_error",
+      "name": "TeamKickNotLeader",
+      "new": 4006
+    },
+    "83": {
+      "group": "team_error",
+      "name": "TeamAppointSelf",
+      "new": 4007
+    },
+    "84": {
+      "group": "team_error",
+      "name": "TeamAppointLeaderNotLeader",
+      "new": 4008
+    },
+    "85": {
+      "group": "team_error",
+      "name": "TeamFull",
+      "new": 4009
+    },
+    "86": {
+      "group": "team_error",
+      "name": "TeamInApplicantList",
+      "new": 4010
+    },
+    "87": {
+      "group": "team_error",
+      "name": "TeamNotInApplicantList",
+      "new": 4011
+    },
+    "88": {
+      "group": "team_error",
+      "name": "TeamListMaxSize",
+      "new": 4012
+    },
+    "89": {
+      "group": "team_error",
+      "name": "TeamHasNotTeamId",
+      "new": 4013
+    },
+    "90": {
+      "group": "team_error",
+      "name": "TeamDismissNotLeader",
+      "new": 4014
+    },
+    "91": {
+      "group": "team_error",
+      "name": "TeamMemberListFull",
+      "new": 4015
+    },
+    "92": {
+      "group": "team_error",
+      "name": "TeamCreateTeamMaxMemberSize",
+      "new": 4016
+    },
+    "93": {
+      "group": "team_error",
+      "name": "TeamPlayerNotFound",
+      "new": 4017
+    },
+    "94": {
+      "group": "mission_error",
+      "name": "MissionTypeAlreadyExists",
+      "new": 5000
+    },
+    "95": {
+      "group": "mission_error",
+      "name": "MissionAlreadyCompleted",
+      "new": 5001
+    },
+    "96": {
+      "group": "mission_error",
+      "name": "MissionIdNotInRewardList",
+      "new": 5002
+    },
+    "97": {
+      "group": "mission_error",
+      "name": "PlayerMissionComponentNotFound",
+      "new": 5003
+    },
+    "98": {
+      "group": "mission_error",
+      "name": "MissionIdRepeated",
+      "new": 5004
+    },
+    "99": {
+      "group": "mission_error",
+      "name": "ConditionIdOutOfRange",
+      "new": 5005
+    },
+    "100": {
+      "group": "mission_error",
+      "name": "MissionNotInProgress",
+      "new": 5006
+    },
+    "101": {
+      "group": "bag_error",
+      "name": "BagDeleteItemFindGuid",
+      "new": 6000
+    },
+    "102": {
+      "group": "bag_error",
+      "name": "BagDeleteItemAlreadyHasGuid",
+      "new": 6001
+    },
+    "103": {
+      "group": "bag_error",
+      "name": "BagAddItemHasNotBaseComponent",
+      "new": 6002
+    },
+    "104": {
+      "group": "bag_error",
+      "name": "BagAddItemInvalidGuid",
+      "new": 6003
+    },
+    "105": {
+      "group": "bag_error",
+      "name": "BagAddItemInvalidParam",
+      "new": 6004
+    },
+    "106": {
+      "group": "bag_error",
+      "name": "BagAddItemBagFull",
+      "new": 6005
+    },
+    "107": {
+      "group": "bag_error",
+      "name": "BagItemNotStacked",
+      "new": 6006
+    },
+    "108": {
+      "group": "bag_error",
+      "name": "BagInsufficientItems",
+      "new": 6007
+    },
+    "109": {
+      "group": "bag_error",
+      "name": "BagDelItemPos",
+      "new": 6008
+    },
+    "110": {
+      "group": "bag_error",
+      "name": "BagDelItemConfig",
+      "new": 6009
+    },
+    "111": {
+      "group": "bag_error",
+      "name": "BagDelItemGuid",
+      "new": 6010
+    },
+    "112": {
+      "group": "bag_error",
+      "name": "BagDelItemFindItem",
+      "new": 6011
+    },
+    "113": {
+      "group": "bag_error",
+      "name": "BagDelItemSize",
+      "new": 6012
+    },
+    "114": {
+      "group": "bag_error",
+      "name": "BagItemDeletionSizeMismatch",
+      "new": 6013
+    },
+    "115": {
+      "group": "bag_error",
+      "name": "BagInsufficientBagSpace",
+      "new": 6014
+    },
+    "116": {
+      "group": "skill_error",
+      "name": "SkillUnInterruptible",
+      "new": 7000
+    },
+    "117": {
+      "group": "skill_error",
+      "name": "SkillInvalidTargetId",
+      "new": 7001
+    },
+    "118": {
+      "group": "skill_error",
+      "name": "SkillInvalidTarget",
+      "new": 7002
+    },
+    "119": {
+      "group": "skill_error",
+      "name": "SkillCooldownNotReady",
+      "new": 7003
+    },
+    "120": {
+      "group": "skill_error",
+      "name": "SkillCannotBeCastInCurrentState",
+      "new": 7004
+    },
+    "121": {
+      "group": "skill_error",
+      "name": "SkillCannotBeCastSilenceRestriction",
+      "new": 7005
+    },
+    "122": {
+      "group": "skill_error",
+      "name": "SkillCannotBeCastStunRestriction",
+      "new": 7006
+    },
+    "123": {
+      "group": "buff_error",
+      "name": "BuffMaxBuffStack",
+      "new": 8000
+    },
+    "124": {
+      "group": "buff_error",
+      "name": "BuffTargetImmuneToBuff",
+      "new": 8001
+    },
+    "125": {
+      "group": "entity_error",
+      "name": "EntityTransformNotFound",
+      "new": 9000
+    },
+    "126": {
+      "group": "actor_action_error",
+      "name": "ActorActionStateActionCannotBePerformedWhileInTeamFollowMode",
+      "new": 10000
+    },
+    "127": {
+      "group": "mount_error",
+      "name": "MountNotMounted",
+      "new": 11000
+    },
+    "128": {
+      "group": "reward_error",
+      "name": "RewardAlreadyClaimed",
+      "new": 12000
+    },
+    "129": {
+      "group": "cross_server_error",
+      "name": "SceneTransferInProgress",
+      "new": 13000
+    }
+  }
+}

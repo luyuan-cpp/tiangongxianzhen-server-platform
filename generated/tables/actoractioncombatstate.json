@@ -1,0 +1,52 @@
+{
+ "data": [
+  {
+   "id": 0,
+   "state_id": 0,
+   "state_mode": 1,
+   "state_tip": 1000
+  },
+  {
+   "id": 0,
+   "state_id": 1,
+   "state_mode": 1,
+   "state_tip": 1000
+  },
+  {
+   "id": 1,
+   "state_id": 0,
+   "state_mode": 1,
+   "state_tip": 1000
+  },
+  {
+   "id": 1,
+   "state_id": 1,
+   "state_mode": 1,
+   "state_tip": 1000
+  },
+  {
+   "id": 2,
+   "state_id": 0,
+   "state_mode": 1,
+   "state_tip": 1000
+  },
+  {
+   "id": 2,
+   "state_id": 1,
+   "state_mode": 1,
+   "state_tip": 1000
+  },
+  {
+   "id": 3,
+   "state_id": 0,
+   "state_mode": 1,
+   "state_tip": 1000
+  },
+  {
+   "id": 3,
+   "state_id": 1,
+   "state_mode": 1,
+   "state_tip": 1000
+  }
+ ]
+}

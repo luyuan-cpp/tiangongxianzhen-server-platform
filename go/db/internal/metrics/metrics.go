@@ -1,0 +1,176 @@
+// Package metrics exposes Prometheus instrumentation for the db service.
+//
+// go/db 现在只做一件事:PlayerStore 存盘 gRPC。指标分三类:RPC 结局与耗时、提交行大小、
+// 落点库的打开与连接池。label 都是封闭集合,不含 player_id(AGENTS.md §9)。
+package metrics
+
+import (
+	"net/http"
+	"shared/sqlpoolstats"
+	"sync"
+	"time"
+
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/zeromicro/go-zero/core/logx"
+)
+
+const subsystem = "db"
+
+var latencyBuckets = []float64{0.0005, 0.001, 0.002, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5}
+
+var (
+	// result 的取值是 proto 枚举名加下面三个 PlayerStoreXxx。
+	playerStoreRequestsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Subsystem: subsystem,
+		Name:      "player_store_requests_total",
+		Help:      "PlayerStore RPC outcomes. op: save | claim.",
+	}, []string{"op", "result"})
+
+	playerStoreSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
+		Subsystem: subsystem,
+		Name:      "player_store_seconds",
+		Help:      "PlayerStore RPC latency, including the writer gate statements. op: save | claim.",
+		Buckets:   latencyBuckets,
+	}, []string{"op"})
+
+	playerStoreRowBytes = prometheus.NewHistogramVec(prometheus.HistogramOpts{
+		Subsystem: subsystem,
+		Name:      "player_store_row_bytes",
+		Help:      "Payload size of committed player_store rows by kind.",
+		Buckets:   prometheus.ExponentialBuckets(256, 4, 8),
+	}, []string{"kind"})
+
+	// placementStoreOpenTotal 记每一次**真正发生**的按需打开落点库;打开失败后的冷却期内
+	// 直接复用上次错误的请求不重复计数,所以 error 的速率就是「每个冷却期一次」,不会被请求量放大。
+	placementStoreOpenTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Subsystem: subsystem,
+		Name:      "placement_store_open_total",
+		Help:      "On-demand placement store opens (player-storage-placement.md 6.1). result: ok | error (ping / schema gate / unknown database) | rejected (neither in the allow list nor admitted by AllowStoreFamilies).",
+	}, []string{"result"})
+
+	// placementOpenStores 是本进程当前常驻的存档库个数。
+	placementOpenStores = prometheus.NewGauge(prometheus.GaugeOpts{
+		Subsystem: subsystem,
+		Name:      "placement_open_stores",
+		Help:      "Placement stores (MySQL databases) currently open in this db process, including the zone's own database.",
+	})
+
+	registerOnce sync.Once
+)
+
+func register() {
+	registerOnce.Do(func() {
+		prometheus.MustRegister(playerStoreRequestsTotal, playerStoreSeconds, playerStoreRowBytes,
+			placementStoreOpenTotal, placementOpenStores)
+		for _, result := range []string{StoreOpenOK, StoreOpenError, StoreOpenRejected} {
+			placementStoreOpenTotal.WithLabelValues(result).Add(0)
+		}
+	})
+}
+
+// PrimePlayerStore 把一个 op 的全部 result 以 0 预置,告警的 increase 才抓得到第一次。
+func PrimePlayerStore(op string, results []string) {
+	register()
+	for _, result := range results {
+		playerStoreRequestsTotal.WithLabelValues(op, result).Add(0)
+	}
+}
+
+// ObservePlayerStore 记一次 PlayerStore RPC 的结局和耗时。
+func ObservePlayerStore(op, result string, d time.Duration) {
+	register()
+	playerStoreRequestsTotal.WithLabelValues(op, result).Inc()
+	playerStoreSeconds.WithLabelValues(op).Observe(d.Seconds())
+}
+
+// ObservePlayerStoreRowBytes 记一行已提交 payload 的大小。
+func ObservePlayerStoreRowBytes(kind string, bytes int) {
+	register()
+	playerStoreRowBytes.WithLabelValues(kind).Observe(float64(bytes))
+}
+
+// PlayerStore RPC 在拿到判定结果之前就结束时的 result 取值。
+const (
+	PlayerStoreDenied      = "denied"
+	PlayerStoreUnavailable = "unavailable"
+	PlayerStoreUnknown     = "unknown_outcome"
+)
+
+// 按需打开落点库的 result label 取值。
+const (
+	StoreOpenOK       = "ok"
+	StoreOpenError    = "error"
+	StoreOpenRejected = "rejected"
+)
+
+// 连接池类别(mmorpg_sql_pool_*{sql_client="db",pool=...});封闭集合,不含库名(存档库数按地域的 K 定,不设上限)。
+// go/db 没有「本区主库」,也不再有 zone 家族库(docs/design/player-data-tidb-scaling-plan.md §7.2 A17c),只剩地域存档库一类。
+// deploy/k8s/mysql-connection-alerts.yaml 的 DbStorePoolsBeyondPlan 按 store 这个取值写死,改常量必须同改告警。
+const (
+	PoolStore = "store" // 地域存档库 player_store_{>=1000000}_db,每个库一个池
+)
+
+// poolClasses 是连接池收集器要逐项输出的全部类别(没有池时输出 0,不存在序列从无到有的漏报)。
+var poolClasses = []string{PoolStore}
+
+// NewSQLPoolCollector 只构造不注册(单测用自己的注册表)。sql_client 取本包的 subsystem("db")。
+func NewSQLPoolCollector(source sqlpoolstats.Source) prometheus.Collector {
+	return sqlpoolstats.NewCollector(subsystem, poolClasses, source)
+}
+
+// RegisterSQLPools 把连接池快照接到默认注册表(Start 暴露的那个)。进程内调一次;注册失败只记日志:
+// 指标是观测面,不能挡住落库。MetricsListenAddr 留空时调用也无害(没人抓)。
+func RegisterSQLPools(source sqlpoolstats.Source) {
+	register()
+	if err := prometheus.Register(NewSQLPoolCollector(source)); err != nil {
+		logx.Errorf("[metrics] register sql pool collector failed (pool metrics unavailable): %v", err)
+	}
+}
+
+// CountPlacementStoreOpen 记一次按需打开落点库的结果,result 用 StoreOpen* 常量。
+func CountPlacementStoreOpen(result string) {
+	register()
+	placementStoreOpenTotal.WithLabelValues(result).Inc()
+}
+
+// SetPlacementOpenStores 更新常驻落点库个数。
+func SetPlacementOpenStores(n int) {
+	register()
+	placementOpenStores.Set(float64(n))
+}
+
+// Start exposes /metrics over HTTP. Failures log but do not block service
+// startup — metrics are observability, not critical path. Empty addr
+// disables the endpoint (production default; opt-in via config).
+//
+// /readyz 是 K8s 的就绪探针(docs/design/data-service-startup-isolation.md §7.3):ready 回错误时回 503,正文是原因。
+func Start(addr string, ready func() error) {
+	if addr == "" {
+		logx.Info("metrics endpoint disabled (MetricsListenAddr empty); /readyz is disabled too")
+		return
+	}
+	register()
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", promhttp.Handler())
+	mux.HandleFunc("/readyz", func(w http.ResponseWriter, _ *http.Request) {
+		if ready != nil {
+			if err := ready(); err != nil {
+				http.Error(w, err.Error(), http.StatusServiceUnavailable)
+				return
+			}
+		}
+		w.WriteHeader(http.StatusOK)
+	})
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	go func() {
+		logx.Infof("db /metrics listening on %s", addr)
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			logx.Errorf("db /metrics ListenAndServe failed: %v", err)
+		}
+	}()
+}

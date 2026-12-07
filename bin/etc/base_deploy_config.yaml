@@ -1,0 +1,224 @@
+# Etcd 配置，存储服务发现相关信息（分布式键值存储，用于服务注册/发现、配置共享）
+Etcd:
+  Hosts:
+    - "127.0.0.1:2379" # 只填一个地址：C++ 节点只连这一个，集群部署填负载均衡地址（K8s 上是 etcd 的 Service），填多个拒绝启动
+  KeepaliveInterval: 1 # 服务心跳间隔(单位:秒):当前服务向 Etcd 发送"存活信号"的频率
+  NodeTTLSeconds: 180 # 服务存活超时(单位:秒):超过该时间无心跳,Etcd 标记服务"下线"
+  # 2026-05-24 stress: 60s TTL 在 45k 开服浪涌时容易因为 keepalive
+  # goroutine 被 grpc/IO 抢占导致一帧 keepalive 应答超过 60s,触发
+  # NodeIdConflictReason::kLeaseExpiredByEtcd FATAL(见 z1_scene_1 22:52
+  # 自杀,postmortem §A)。改 180s 给热点路径留 3 倍 buffer,等业务
+  # 进入稳态再追根因。
+  # NodeRemovalGraceSeconds: 300 # 节点下线宽限期(单位:秒):etcd DELETE 后延迟移除,断点调试时节点不会立即被摘除。生产环境设为 0
+# 表格数据目录配置（存储静态配置表、业务数据表等文件的根路径）
+TableDataDirectory: "../generated/tables/" # 路径可自定义（相对路径/绝对路径均可）
+# 示例说明：若配置为 "./data/table"，则角色配置表可能存于 "./data/table/role_config.xlsx"，道具表存于 "./data/table/item_config.json"
+
+# 表格数据加载格式: "json" (默认) 或 "binary" (加载 .pb 文件，启动更快)
+TableDataFormat: "binary"
+
+# 数据文件根目录（导航网格等），nav bin 路径 = DataRootDirectory + 表中 nav_bin_file 字段
+# 本地开发: "../"   K8s 容器: "/app/"
+DataRootDirectory: "../"
+
+# 日志配置（控制日志输出级别）
+# 数值直接按 muduo Logger::LogLevel 枚举解释（没有映射表，判定见 cpp/libs/engine/config/node_log_level.h）：
+#   0=TRACE，1=DEBUG，2=INFO，3=WARN，4=ERROR，5=FATAL；LOG_WARN / LOG_ERROR / LOG_FATAL 不受级别过滤，任何取值都会打。
+# 必填：缺键、空值、非 0..5 的整数（如 INFO、-1、6）时 scene / gate / battle 拒绝启动（config.cpp::readBaseDeployConfig，
+# stderr 有一行 "FATAL LogLevel config"）。2026-10-22 前缺键会静默落到 0 = TRACE。
+# K8s 的 node-config / battle-node-config ConfigMap 由 k8s_deploy.ps1 从这里镜像（2026-10-22 前写死 1 = DEBUG）；
+# 发布预检 release_preflight.ps1 的 debug.cpp.loglevel 要求 >= 2。本地临时看 DEBUG 日志改成 1，测完还原，不要提交。
+LogLevel: 2 # INFO
+
+# 健康检查相关配置（定期检测服务存活状态）
+HealthCheckInterval: 1 # 健康检查间隔（单位：秒）：定期请求下方services列表中的健康检查接口
+
+# 服务列表（需进行健康检查的目标服务，通常是当前系统依赖的其他微服务）
+services:
+  - name: "service1" # 服务名称（自定义标识，用于日志和监控区分）
+    url: "http://localhost:8081/v1/health/service/service1" # service1的健康检查接口地址
+  - name: "service2"
+    url: "http://localhost:8082/v1/catalog/service/service2" # service2的健康检查/服务目录接口地址
+
+# 服务发现前缀（Etcd中存储特定类型服务的“目录前缀”，用于快速筛选服务）
+# 示例：所有网关服务（GateNodeService.rpc）的注册信息会存在 Etcd 的 "/GateNodeService.rpc/" 路径下
+service_discovery_prefixes:
+  - "SceneNodeService.rpc" # 场景节点服务（RPC类型）的Etcd存储前缀
+  - "GateNodeService.rpc" # 网关节点服务（RPC类型）的Etcd存储前缀
+  - "LoginNodeService.rpc" # 登录节点服务（RPC类型）的Etcd存储前缀
+  - "FriendNodeService.rpc" # 好友服务（Go-Zero gRPC）的Etcd存储前缀
+  - "GuildNodeService.rpc" # 公会服务（Go-Zero gRPC）的Etcd存储前缀
+  - "SceneManagerNodeService.rpc" # 场景管理服务（Go-Zero gRPC）的Etcd存储前缀
+  - "BattleNodeService.rpc" # 回合制战斗节点（C++ gRPC，全局池不分 zone）。gate 不再连 battle（两种路由模式下 gate 都不中继战斗，turn-based §22 D66）。C++ 节点只看自己发现集合里的类型，没有一类把 Battle 放进去；battle 只 watch 自己那一条发现键做劫持检测与注册自检，不按这一条前缀看同类（docs/design/connection-fanout-subsetting-20261106.md §3.4）。这一条只表示部署里有 battle；match 的 Go 侧自行 watch
+  - "ClientRpcRouterNodeService.rpc" # 客户端 RPC 路由服(Go-Zero,全局池):GATE_CLIENT_RPC_ROUTER=1 时 gate 唯一的 gRPC 目标,客户端消息按 message_id 经它不透明转发到 login/match/… (docs/design/client-rpc-router.md)
+  - "MatchNodeService.rpc" # 匹配服务（Go-Zero gRPC，全局池不分 zone：不在 IsZoneScopedNodeType，gate 连全 zone 的 match 实例随机路由；排队池全服共享，见 docs/design/cross-zone-matchmaking.md）：gate 按 NODE_MATCH 路由 JoinQueue/WatchBattle 等客户端消息，缺此前缀会报 "Node not found ... message id: 157"（2026-09-01 冒烟补）
+  - "DataServiceNodeService.rpc" # 全局数据服务（Go-Zero gRPC，全局池不分 zone）：scene 经它的 AllocateIdSegment 领 item / txlog / snapshot 三种永久 guid 的号段（IdSegments 里启用的种类领到首段是启动硬依赖）。前提：data_service 须按 C++ 约定把 NodeInfo 注册到本前缀下（同 scene_manager 的 noderegistry），只注册 go-zero 的 dataservice.rpc 是发现不到的
+  - "PlayerInboxNodeService.rpc" # 玩家持久收件箱（Go-Zero gRPC，全服一份、多副本，不分 zone）：scene 经它的 FetchItems / AckItems 拉取并确认 GM 处置等待办（docs/design/player-inbox-service.md §1.4）。弱依赖：不进 DependencyGate，发现不到只退避、不阻断进场（IB-7）。前提：player_inbox 按 C++ 约定经 shared/noderegistry 注册到本前缀下
+  - "PlayerStoreNodeService.rpc" # 玩家存盘(go/db 提供,按 zone 发现):scene 经它 LoadAndClaim / SavePlayer
+  - "TeamNodeService.rpc" # 全服队伍服务由 Match 同端口提供，Scene 经它读取签名成员关系，属于启动弱依赖。
+  - "MailNodeService.rpc" # 邮件（Go-Zero gRPC，全服一份、多副本，不分 zone）：scene 以 battle 身份调 MailAdmin.SendPersonalMail，把两包都放不下的战斗掉落寄进邮箱（docs/design/battle-overflow-mail.md）。弱依赖：不进 DependencyGate，发现不到只让待寄条目按退避留着。mail 经 shared/noderegistry 注册到本前缀下
+  - "ContentGuardNodeService.rpc" # 内容安全（Go-Zero gRPC，全服一份、多副本，不分 zone）：scene 把玩家填写的名字（角色改名、宠物名）送它判定（docs/design/rename-and-content-safety.md §6.6）。弱依赖：不进 DependencyGate，发现不到时这些入口回可重试的错误。content_guard 经 shared/noderegistry 注册到本前缀下
+
+
+# Kafka 配置（分布式消息队列，用于异步通信、日志收集、事件分发等）
+Kafka:
+  Brokers:
+    - "localhost:9092" # Kafka 集群 Broker 地址（单机填1个，集群需填所有Broker IP:端口）
+  # Kafka consumer group ID 的回落值:只有 KafkaManager::Subscribe 在调用方没给组名时才用它,现役调用方都给组名,所以保持空串。
+  # 控制面命令走 gate-cmd_g<N> / scene-cmd_g<N> 的 assign,不进 group(见下)。
+  # K8s 的 node-config / battle-node-config 由 tools/scripts/k8s_deploy.ps1 的 New-NodeConfigMapYaml
+  # 从这里镜像(P0-B 批 2),改这里就是同时改 K8s。
+  GroupID: ""
+  EnableAutoCommit: true
+  AutoOffsetReset: "earliest"
+
+  # ---- 控制面命令 topic 的分区契约 ----
+  # docs/design/control-plane-topic-partitioning-20260908.md
+  #
+  # 命令走 `gate-cmd_g<N>` / `scene-cmd_g<N>`,partition = node_id % CommandTopicPartitions,
+  # 每个进程 assign 自己那一个分区。
+  #
+  # 三个数是**部署级常量**,必须与下列各处同时改(改分区数一律走换代号,绝不原地扩):
+  #   go/shared/kafkacmd/command_topic.go 的默认值 / 环境变量
+  #   deploy/docker-compose.yml 的 kafka-topic-init
+  #   deploy/k8s/manifests/infra/kafka-topic-init.yaml(值由 k8s_deploy.ps1 从本文件读)
+  CommandTopicPartitions: 256
+  CommandTopicGeneration: 2
+  # 观战帧 topic 也跟这两个数走(docs/design/battle-spectate-tiered-fanout.md §15.3):gate-spectate_g<N> 分区数与代号都相同;
+  # spectate-bcast_g<N> 只共用代号,分区数是 C++ 常量 kSpectateBroadcastTopicPartitions(node_command_topic.h)。
+
+# Gate 连接令牌 HMAC 共享密钥（Login 签发，Gate 验证）
+# 必须与 Go Login 的 GateTokenSecret 保持一致。
+# 空值时 Gate 跳过令牌验证（开发/测试模式）。
+# 2026-08-18 与 go/login/etc/login.yaml Secrets.GateToken 同步(login 侧已切新密钥)
+GateTokenSecret: "local-dev-gate-token-secret-0123456789abcdef"
+
+# Gate 并发客户端连接上限。生产必须在 1..131071 内取值;
+# 0 仅允许显式 GATE_RUN_MODE=dev|test 的本地调试,表示关闭运维阈值,
+# 但 session-id 的 131071 硬上限仍然生效;prod 会拒绝启动。
+#
+# gate 是唯一对公网开放的端口,而 muduo 的 TcpServer 无条件 accept ——
+# 没有这条上限时,不需要任何凭证,只要一直建连就能把 gate 的 fd、SessionMap
+# 和每连接读写缓冲吃光(token 校验发生在建连之后,拦不住)。
+# 超限的新连接在分配 session 之前就被拒掉。
+#
+# 取值:按本 gate 期望承载的在线数留出余量(握手中、将断未断的连接都占额度),
+# 并确保不超过进程的 fd 上限(ulimit -n 要大于本值 + 节点间连接 + 日志等)。
+# (2026-10-18 补注)Linux 上节点启动时会把 RLIMIT_NOFILE 软限自抬到 min(硬限, 1048576),抬完仍小于
+# 本值 + 4096 就拒绝启动(cpp/libs/engine/core/node/system/node/open_file_limit.h);硬限由节点上的容器
+# 运行时 / systemd 决定,K8s 清单里声明不了。应急豁免:环境变量 NODE_OPEN_FILE_LIMIT_MODE=warn
+# (见 docs/ops/gate-kernel-tuning-runbook.md §三)。
+# (2026-10-18 更正)硬限不够时首选把本值调到 ≤ 实际软限 - 4096(检查直接通过,不需要豁免);只开 warn 不调本值,
+# 客户端连接会先占满 fd 表,之后重连与日志滚动也会 EMFILE,节点可能被摘除或崩溃(runbook §3.1)。
+# 20000 是单 gate 的保守默认;真实容量要靠压测定,别照抄。
+# 上界 131071 为所有 node_id 保留 UINT32_MAX 拒连哨兵,也避免 session-id
+# 空间占满后碰撞重试永久自旋。
+GateMaxConnections: 20000
+
+# battle 节点客户端直连票据 HMAC 共享密钥(battle 节点签发并校验,见
+# docs/design/turn-based-battle-server.md §18 D24)。全部 battle 实例必须一致;
+# 刻意与 GateTokenSecret 不同(分域:任一泄露不影响另一侧)。
+# 空值处置看 BATTLE_RUN_MODE:dev/test 放行并打 SECURITY WARNING,prod 拒绝启动。
+BattleTokenSecret: "local-dev-battle-token-secret-fedcba9876543210"
+
+# battle 节点客户端面并发直连上限(语义同 GateMaxConnections;0 仅 dev/test 允许)。
+# 回合制房间人数有界:参战 ≤10 + 观众 ≤20 每房,按单节点期望房间数留余量。
+# (2026-10-18 补注)fd 门槛同 GateMaxConnections:Linux 上软限抬到硬限后仍小于本值 + 4096 就拒绝启动。
+BattleMaxConnections: 4096
+
+# 观战订阅凭证的 HMAC 共享密钥(docs/design/battle-spectate-tiered-fanout.md §15.2 / §15.7):match 签发、gate 本地验签。
+# 必须与 go/match/etc/match_service.yaml 的 Spectate.TicketSecret 同值:不一致不会报启动错误,只是 L1 / L2 观众的订阅全部被拒
+# (回 MatchSpectateTicketInvalid)。至少 32 字节,且与 GateTokenSecret、BattleTokenSecret 都不同(分域:任一泄露不影响另一侧);
+# 不许含空白:Go 签名、C++ 验签,两边去空白的口径不同,含空白的密钥会让验签静默分家。
+# 空值处置看 GATE_RUN_MODE:dev/test 放行并 WARN(gate 拒绝一切 SubscribeSpectate,观众只能走直连),prod 拒绝启动。
+# K8s 的 node-config 由 k8s_deploy.ps1 从环境变量 MMORPG_SPECTATE_TOKEN_SECRET 注入,不抄这份。
+SpectateTokenSecret: "local-dev-spectate-token-secret-a1b2c3d4e5f60718"
+
+# 审计 topic(流水 / 快照)的世代号不在这里了(2026-11-12):C++ 不直接发审计 topic,流水与快照随玩家存盘进 go/db 的
+# 审计发件箱,由 go/db 投 Kafka(docs/design/player-audit-outbox.md)。世代号看 go/db/etc/db.yaml 的 AuditOutbox.TopicGeneration
+# (生产者)与 go/data_service/etc/data_service.yaml 的 Kafka.TopicGeneration(消费者),两处必须相等。
+
+# 集群号(0..31):部署级常量,运维一次性设定,策划不碰。只有 Go 的 snowflake 槽位协议
+# 消费它(现在只剩 scene-manager 的 scene_id;login、guild、match 改由发号器发号,不再申领槽位),作为 17 位 worker 字段的高 5 位;
+# C++ 侧 2026-09-08 起没有消费者(scene 的永久 guid 走号段,不编码集群),这里只是同一份口径。
+# 本地/单集群保持 0;第二套集群才需要改。见 docs/design/node-id-overhaul-plan-20260908.md §5 / §7.5。
+ClusterId: 0
+
+# 永久 guid 号段(Leaf-segment,docs/design/node-id-overhaul-plan-20260908.md §6 / §7.5)。
+# item guid / tx_id / snapshot_id 三种**全部**走号段:scene 经 DataService.AllocateIdSegment 领 [lo, hi)
+# 双 buffer 发号。scene 不再参与任何 snowflake 槽位协议。
+# 一种 GUID 一个客户端实例(各自的段 / 预取 / 退避 / 指标),共用一条到 data_service 的 gRPC 路径。
+# 只有 scene 读;gate / battle 不铸永久 guid。
+#
+# 启动:每个启用的种类领到首段是硬依赖(DependencyGate "id segments ready":没领到不放玩家进来);
+# 运行期是弱依赖(手里两段能顶 data_service 不可用一段时间)。没有 snowflake 回退:没段就 fail-closed
+# (背包整批拒绝、零写入;流水不发;快照跳过),都记 ERROR。
+# 前提:service_discovery_prefixes 里有 DataServiceNodeService.rpc,且 data_service 按 C++ 约定注册 NodeInfo;
+# 每个 Kind 都登记在 data_service 的 IdSegment.Tags 里。
+#
+# 动态 step(Leaf 口径):一段不到 15 分钟用完 → 下次 step ×2(≤ MaxStep);超过 30 分钟才用完 → ÷2(≥ MinStep)。
+# 每天重启一次浪费 ≤ 2×step;值域足够大,这里只为把浪费压到最小。
+# 加一种 guid(pet / guild …)= C++ GuidKind 加一项 + 这里加一块 + data_service 的 IdSegment.Tags 加一项。
+IdSegments:
+  # item guid:拾取 / 发放 / 邮件附件每新建一个物品实例铸一个号。用户拍板的默认值:初值 20,000,区间 [1,000, 1,000,000]。
+  - Kind: item
+    Enabled: true
+    InitialStep: 20000
+    MinStep: 1000
+    MaxStep: 1000000
+  # tx_id:交易流水,每条一个号。调用点 9 处 —— 每新建 / 销毁 / 转移一个物品实例各一条(bag_service),
+  # 每次货币增减 / 延迟追缴各一条(currency_system);货币操作比物品铸号更频繁,估算 tx 峰值 ≈ 2~3 倍 item 铸号率,
+  # 所以初值与上限都取 item 的 2~2.5 倍:初值 50,000,区间 [2,000, 2,000,000]。
+  - Kind: txlog
+    Enabled: true
+    InitialStep: 50000
+    MinStep: 2000
+    MaxStep: 2000000
+  # snapshot_id:玩家快照,调用点 2 处(SNAPSHOT_LOGIN / SNAPSHOT_LOGOUT)≈ 每个会话 2 个号。
+  # 峰值在开服 / 维护后回流的登录洪峰:按单节点几千玩家在几分钟内进来、10 分钟峰值 ≈ 1 万估,
+  # 初值 2,000(浪费 ≤ 4,000/次重启,可忽略),区间 [200, 100,000];空闲节点一段撑过 30 分钟会自动缩到 200。
+  - Kind: snapshot
+    Enabled: true
+    InitialStep: 2000
+    MinStep: 200
+    MaxStep: 100000
+
+# C++ 节点发出的每次 unary gRPC 调用的 deadline(毫秒),按**目标**节点类型配,键 = ENodeType 枚举名。
+# 设计与预算表:docs/design/grpc-muduo-transport.md §16.3。两条不等式(上游比下游宽,
+# docs/design/microservice-zone-contract-20260914.md §3):
+#   1. deadline > 目标服务的服务端超时(+2000 余量):下游先超时,C++ 才收得到带真实错误码的应答;
+#   2. 依赖调用结果的 C++ 看门狗 > deadline:号段 fetchTimeout、换图在途 TTL 都从这里派生,不另写常数。
+# 没列出的类型用内置默认 10000(core/network/grpc_client_call.h kDefaultGrpcCallDeadlineMs);
+# 不认识的键、0(= 不限时)被忽略并记 ERROR。改服务端超时时同步改这里。流式调用(etcd Watch / KeepAlive)不设。
+# 第 1 条对下面有 Go 服务端的九个目标(SceneManager / DataService / ClientRpcRouter / Match / Login / PlayerInbox / PlayerStore / Mail / ContentGuard)是部署门禁:
+# k8s_deploy.ps1 的 Assert-GrpcClientDeadlineBudget 在 zone-up / infra-up / all-up 写集群之前核对
+# deadline ≥ 对应服务 yaml 的 zrpc Timeout + 2000(没写 Timeout 按 go-zero 默认 2000),这九项必须显式列出,
+# 不满足就拒绝部署并点名是哪一项。本块由 k8s_deploy.ps1 原样搬进 node ConfigMap(Get-AuthoritativeYamlBlock)。
+GrpcClient:
+  CallDeadlineMs:
+    SceneManagerNodeService: 13500     # scene_manager_service.yaml Timeout 11500(角色目录强读 1500 + 归属查询 1500 + 铸造 WAITAOF 2000 + Kafka 写 5000 + 1500)+2000;换图在途 TTL 由此派生为 14.5s,疏散 / 排空改派的 settle 窗口 18.5s(取下限 19s)
+    DataServiceNodeService: 4000       # data_service.yaml 没写 Timeout = go-zero 默认 2000(RpcServerConf default=2000),+2000 余量;号段 fetchTimeout 由此派生为 5s
+    ClientRpcRouterNodeService: 8000   # client_rpc_router.yaml Timeout 6000(> ForwardTimeoutMs 5000)
+    MatchNodeService: 7000             # match_service.yaml Timeout 4000(10-14 由 5000 降,client-request-ordering.md O10;gate 直连模式,仍 ≥ +2000)
+    LoginNodeService: 12000            # login.yaml Timeout 4000(10-14 由 10000 降,同上;gate 直连模式,仍 ≥ +2000。09-29 由笔误 100000 改正,原 deadline 102000)
+    BattleNodeService: 5000            # C++ battle gRPC 同步处理,无服务端超时(gate 直连模式)
+    EtcdNodeService: 5000              # etcd 无服务端超时;须 < etcd_service 的 Txn 看门狗 / LeaseGrant 重试 10s
+    PlayerInboxNodeService: 6000       # go/player_inbox/etc/player_inbox.yaml 显式写的 zrpc Timeout(≤ 4000)+2000;scene 的 Fetch / Ack 失败只退避,不阻断进场(player-inbox-service.md IB-7)
+    PlayerStoreNodeService: 14000      # go/db/etc/db.yaml 的 MethodTimeouts 12s(大于 SQL 锁等待 10s)+2000
+    MailNodeService: 6000              # go/mail/etc/mail.yaml 的 zrpc Timeout 3500 + 2000 + 500;scene 寄待寄邮件失败只退避(battle-overflow-mail.md)
+    ContentGuardNodeService: 5500      # go/content_guard/etc/content_guard.yaml 的 zrpc Timeout 3000(接外部平台时要等微信 / 抖音答复)+ 2000 + 500;scene 送检名字,超时按不可用回可重试的提示(rename-and-content-safety.md §6.6)
+
+# 内容安全(go/content_guard)对 scene 是否可有可无(docs/design/rename-and-content-safety.md §6.6)。
+# 缺省(不写这一段)= 必须可达:发现不到实例或调用失败时,玩家填写的名字(角色改名、宠物名)一律不放行。
+# 本机写 true:内容安全没起时不送检、原样放行并打 ERROR,免得本机不起它就改不了名。
+# K8s 的 node-config 不写这一段(k8s_deploy.ps1 的模板里没有它),集群上永远是严格的。
+ContentGuard:
+  Optional: true
+
+# span 导出(docs/design/distributed-tracing.md §10.3,阶段三):C++ 节点把接缝处产生的 span 经 OTLP/HTTP(protobuf)
+# 送本机 Alloy(deploy/docker-compose.observability.yml,dev.bat obs 起),Alloy 尾部采样后存进 Tempo。
+# 地址原样使用;删掉这一键或写空串 = 不导出,不起导出线程。Alloy 没起时导出线程按 1~60 秒退避、丢批并计数,不影响业务。
+# OTel 规范的环境变量优先于这里:OTEL_EXPORTER_OTLP_TRACES_ENDPOINT 换地址,OTEL_SDK_DISABLED=true 或 OTEL_TRACES_EXPORTER=none 关掉。
+# K8s 上这一键由 k8s_deploy.ps1 按是否部署了节点采集器重写(New-NodeConfigMapYaml),不搬本机这个值。
+Tracing:
+  OtlpTracesEndpoint: "http://127.0.0.1:4318/v1/traces"

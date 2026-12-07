@@ -1,0 +1,69 @@
+{
+ "data": [
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "留灯同袍",
+   "desc": "归元城面铺与月汐湾渡口间，总有一盏留到深夜的灯。",
+   "enabled": 1,
+   "epilogue_body": "雨停后的留灯院，檐水顺着竹槽滴在青石板上。阿禾把三只热腾腾的粗瓷碗端上木桌，特意给停云多加了半勺辣油，又把葱花碟子挪到听雨够不着的那一侧。\n\n停云把擦干净的红缨枪靠在柱旁，笑道：“今儿摆渡收工早，再不用拿面汤抵工钱了。”听雨从竹筒里抽出一张折得方正的新船票，轻轻压在碗边：“这回没让给别人，等风小了，一起去八景岛看鸟。”\n\n阿禾替两人把院灯拨亮了些，难得没急着收拾碗筷，也坐下来端起自己的那一只：“好。出门前记得叫我锁院门。”",
+   "epilogue_title": "灯下三碗面",
+   "id": 1,
+   "name": "留灯院旧友",
+   "series_key": "lantern_courtyard",
+   "sort_order": 1,
+   "unit_price_diamond": 100
+  },
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "三灵同契",
+   "desc": "霜刃、赤符、沧澜三系灵法同出玄冥，各守一脉气象。",
+   "enabled": 1,
+   "epilogue_body": "八仙岛演武台清晨起雾，冰剑先落三尺寒霜，赤符紧随其后化作一圈暖焰，将台面冻气逼成细碎水汽。\n\n水龙书生收起折扇，抬手引散半空残雾，温声评点：“霜势太直，火势太急；若是同行对阵，倒恰好替彼此补了破绽。”\n\n火符少年嘿嘿一笑，收起朱砂笔；冰剑少女还剑入鞘，只留下一句：“明日卯时，再来一局。”",
+   "epilogue_title": "霜火沧澜试",
+   "id": 2,
+   "name": "水火冰锋",
+   "series_key": "elemental_blades",
+   "sort_order": 2,
+   "unit_price_diamond": 100
+  },
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "清音杏林",
+   "desc": "青莲抚伤，瑶琴涤尘，乱世中守住一方安宁。",
+   "enabled": 1,
+   "epilogue_body": "归元城药庐后院刚晒好新采的莲心，天音少女便抱着瑶琴坐在廊下试弦。清越的泛音散开，连檐下打盹的雀儿都歪头听了一会儿。\n\n莲花医者分装完最后一包安神散，递过一杯温茶：“方才送来的几位伤员心神不宁，你这一曲比我半副汤药还管用。”\n\n天音少女浅笑颔首：“那以后你煎药时，我便在廊下多弹两段，权当抵你的茶钱。”",
+   "epilogue_title": "青莲闻琴",
+   "id": 3,
+   "name": "清音济世",
+   "series_key": "lotus_melody",
+   "sort_order": 3,
+   "unit_price_diamond": 100
+  },
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "名著群英",
+   "desc": "四大名著与东方神话纯 Q 版豪杰齐聚归元城，纯外观收藏系列，零属性加成。",
+   "enabled": 1,
+   "epilogue_body": "暮春的归元城演武场挂起红灯，孙悟空拎着金箍棒跃上石狮，朝台下正拭龙胆枪的赵云笑道：“常山将军，借你一招长虹贯日如何？”\n\n赵云拱手微笑，身旁的武松、哪吒早已跃跃欲试；廊下貂蝉轻摇团扇，铁扇公主、扈三娘与苏妲己正分着新沏的桂花茶，笑看场上枪影棍风。\n\n一壶清茶未凉，诸路名著豪杰已相约次日同游天墉——不问前尘胜负，只求自在同欢。",
+   "epilogue_title": "归元论英雄",
+   "id": 4,
+   "name": "名著豪杰·纯Q集",
+   "series_key": "classics_pure_q_heroes",
+   "sort_order": 4,
+   "unit_price_diamond": 100
+  },
+  {
+   "bundle_discount_bps": 8200,
+   "completion_badge_name": "新春贺岁",
+   "desc": "四大名著 16 位纯 Q 版豪杰换上红金招财新春锦服齐贺佳节，30fps 2D 骨骼纯外观收藏系列，零属性加成。",
+   "enabled": 1,
+   "epilogue_body": "岁末除夕，归元城朱檐之下遍悬福字灯笼，十六位名著豪杰尽数换上滚白绒边的赤金锦袍，腰佩金元宝与平安结，齐聚广场共迎新春。\n\n孙悟空踩着金云给孩童发糖果，关羽笑抚长须提笔写下“招财进宝”，诸葛亮轻摇朱金羽扇算着来年风调雨顺；貂蝉与苏妲己、铁扇公主、扈三娘在灯影里互道新岁安康。\n\n鞭炮声起，满城欢笑不绝——不比战力高低，只愿同游之人岁岁皆有好彩头。",
+   "epilogue_title": "红灯满城迎财春",
+   "id": 5,
+   "name": "名著新春·招财纯Q集",
+   "series_key": "classics_pure_q_spring_fortune",
+   "sort_order": 5,
+   "unit_price_diamond": 110
+  }
+ ]
+}

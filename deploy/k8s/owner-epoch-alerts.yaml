@@ -1,0 +1,117 @@
+# Prometheus alert rules for owner_epoch 铸造(玩家存盘的属主代次,由 scene_manager 铸造)。
+#
+# 来源:docs/design/zone-redis-regression-guard-20261022.md §7(铸造的落盘确认与墙钟地板);
+#       代次怎么用见 docs/design/player-save-direct-commit.md §3 / §4:写权判定在 go/db 的提交事务里,
+#       认领时把库里的代次抬上去,老持有者的下一笔立刻被拒,不依赖 Redis 里的任何判定。
+#
+# Install as a PrometheusRule CR (kube-prometheus stack),与 scene-manager-alerts.yaml 同法:
+#   kubectl apply -n observability -f deploy/k8s/owner-epoch-alerts.yaml
+#
+# Scrape prerequisites:
+#   - scene_manager 的指标端口(本地惯例 ":9150",AGENTS.md §6.1)。
+#   - A ServiceMonitor or PodMonitor pointed at that port.
+#
+# go/db 侧的写权结局记在 db_player_store_requests_total{op,result},result 取 proto 枚举名
+# (SAVE_PLAYER_STALE_OWNER / SAVE_PLAYER_NOT_HOLDER / SAVE_PLAYER_UNCLAIMED / SAVE_PLAYER_OLDER_SEQ /
+# LOAD_AND_CLAIM_STALE_OWNER / LOAD_AND_CLAIM_NOT_HOLDER 等)。告警在 player-store-alerts.yaml。
+#
+# scene 侧也有 Prometheus 出口(环境变量 MMORPG_METRICS_PORT,k8s_deploy.ps1 -CppMetricsPort 缺省 9400),
+# 已导出 scene_owner_epoch_events_total{event}(含旧持有者被拒 stale_owner_write_rejected)、
+# scene_travel_handoff_*、scene_player_store_save_refused_total{result}
+# (cpp/libs/services/scene/player/system/player_ownership_metrics.{h,cpp}),本文件暂未给它们写规则。
+# 原来只在 scene 日志里的两个信号 2026-11-27 起也导出了(Loki ruler 没挂规则目录、也没有 alertmanager_url,
+# docs/ops/cross-zone-failure-test-runbook.md 里那几条 LogQL 值班查询不会自己响):
+#   - 资产操作因 owner_epoch = 0 被挡 → scene_asset_op_owner_epoch_unknown_total(asset_op_system.cpp),规则见下面
+#     owner-epoch.scene 组的 SceneAssetOpOwnerEpochUnknown;
+#   - "save outran reconnect lease" → scene_exit_persist_events_total{event="exit_save_outran_lease"}(player_lifecycle.cpp)。
+#     owner_epoch 非 0 时它不再意味着覆盖(旧存盘被守卫拒掉),只作辅助信号,不写规则,看板查询见 runbook §9。
+# 「有 owner_epoch = 0 的存盘」那条查询读的 owner_epoch_unknown 计数已随 Redis 存档路径删除,runbook 里删掉了,go/db 侧对应的是
+# DbOwnerEpochLegacyZero。
+#
+# Severity conventions(与 scene-manager-alerts.yaml 相同):
+#   critical = pager, someone wakes up
+#   warning  = next-business-hours channel
+#   info     = dashboard annotation / trend signal
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: owner-epoch-alerts
+  labels:
+    app: scene-manager
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+    # 序列都在启动时预建,increase 能抓到第一次。
+    - name: owner-epoch.mint
+      interval: 30s
+      rules:
+        - alert: SceneManagerOwnerEpochMintNotDurable
+          expr: |
+            sum by (namespace, result) (increase(scene_manager_owner_epoch_mint_durable_total{result!="confirmed"}[10m])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 的 owner_epoch 铸造未能确认落盘({{ $labels.result }})"
+            description: >-
+              铸造后 WAITAOF 没有确认到要求的落盘份数,本次进场已回滚并让客户端重试。偶发属正常;持续出现说明
+              Redis 刷盘或复制落后,进场会持续失败。核对 Redis 的 AOF 与从库状态;阈值已定(2026-11-12),压测出基线后可调:铸造未确认在健康的 Redis(AOF everysec + 同步从库)上应为 0,故按「10 分钟内出现即报」,不用比例阈值;持续出现说明刷盘或复制落后。
+
+        - alert: SceneManagerOwnerEpochMintClockBehind
+          expr: |
+            sum by (namespace) (increase(scene_manager_owner_epoch_mint_clock_behind_total[10m])) > 0
+          for: 0m
+          labels:
+            severity: info
+          annotations:
+            summary: "{{ $labels.namespace }} 的 scene_manager 墙钟不大于已铸的 owner_epoch"
+            description: >-
+              铸造的墙钟地板没有起作用(退化为当前值 + 1)。通常是 scene_manager 主机之间时钟偏差,
+              或主机时钟回拨。Redis 回退后重铸同值的防护依赖墙钟单调,核对主机 NTP 与时钟偏差监控。
+              偶发一次也可能是推路由失败回滚(铸出值 + 1)后同一毫秒内的重试,这种不用处理;持续增长才查时钟。
+
+        - alert: SceneManagerOwnerEpochRollbackReceiptPending
+          expr: |
+            sum by (namespace, site, result) (increase(scene_manager_owner_epoch_rollback_receipt_total{result!="confirmed"}[10m])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 有回滚回执没能确认落盘({{ $labels.site }}/{{ $labels.result }})"
+            description: >-
+              两段回执(docs/design/zone-redis-regression-guard-20261022.md §4.3.4):凭标记的回滚(推路由失败或铸造没确认落盘)
+              之后、或进场前对待确认回执的确认,没能确认落盘。site=rollback 时源 scene 不采纳回滚值,按"标记已发出"踢线,玩家重登
+              (C++ 汇总行 rollback_unconfirmed);site=enter 时这次进场回可重试错误,不下发 epoch。与 SceneManagerOwnerEpochMintNotDurable
+              同时出现属同一原因:Redis 刷盘或副本落后,核对 Redis 的 AOF 与从库状态。site=rollback 的 not_sent 与 pending 在 Kafka
+              写满超时时也会响:推路由用掉了大半请求预算,留给确认的时间不够(不足 1ms 记 not_sent,等不到份数记 pending),
+              这时对照 scene_manager 的 Kafka 投递失败,Redis 本身未必有问题。
+              site=handout(同一文档 §4.3.5)没有回执:不铸造就要下发的 epoch 没有已确认位点,当场确认又没成,这次进场回可重试错误、
+              不下发 epoch。它说明此前有铸造没走完(scene_manager 中途退出、回滚没做成)或位点写丢了,而此刻 Redis 又确认不了落盘。
+
+    # scene 侧的归属信号(2026-11-27 起导出;原来是 docs/ops/cross-zone-failure-test-runbook.md 里的 LogQL 值班查询)。
+    - name: owner-epoch.scene
+      interval: 30s
+      rules:
+        # 资产通道在归属未铸造(owner_epoch == 0 或组件缺失)的实体上一律回 RETRY + kAssetFrozen、不记账:这种实体的存盘一律被拒
+        # (scene 的 SubmitPlayerSave 不发,go/db 回 INVALID),记下的结局永远落不了盘。角色登记拒掉 epoch 0 的路由,按构造不可达。
+        - alert: SceneAssetOpOwnerEpochUnknown
+          expr: |
+            sum by (namespace) (increase(scene_asset_op_owner_epoch_unknown_total[10m])) > 0
+            or
+            sum by (namespace) (
+              scene_asset_op_owner_epoch_unknown_total
+              unless scene_asset_op_owner_epoch_unknown_total offset 10m
+            ) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 的 scene 有资产操作因 owner_epoch 未铸造被挡"
+            description: >-
+              过去 10 分钟约 {{ $value | printf "%.0f" }} 次。这些请求回 RETRY,对侧稍后重投,不丢;但只要实体一直没有归属围栏就一直被挡。
+              玩家进场时 scene_manager 必铸 owner_epoch,正常恒为 0:非 0 说明有实体绕过了角色登记(角色登记拒掉 owner_epoch 为 0 的路由),例如
+              GM 或工具直接建的实体。scene 日志 "[AssetOp] blocked: owner_epoch unknown" 给出 player_id、stream、seq 与 epoch_comp
+              (missing / zero),对照 scene_manager 的 owner_epoch 铸造日志与本文件 owner-epoch.mint 组。
+            runbook_url: docs/ops/cross-zone-failure-test-runbook.md

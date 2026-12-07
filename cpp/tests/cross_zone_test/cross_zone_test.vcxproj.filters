@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\muduo_grpc_test\muduo_test_loop.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="cross_zone_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_team_follow_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="role_admission_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="save_seq_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_handoff_gate_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_ownership_metrics_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="redis_cluster_metrics_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="discovery_zone_scope_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="discovery_set_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Include">
+      <UniqueIdentifier>{43a4fce5-b484-4063-addf-8d468066a973}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source">
+      <UniqueIdentifier>{5f3fffc6-c25e-4376-b911-251d3222cb4c}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="loop_task_scope_test.cpp" />
+    <ClCompile Include="etcd_registration_wait_test.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="id_segment_transport_test.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="scene_ownership_reconcile_test.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="scene_placement_fence_test.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="planned_drain_test.cpp" />
+  </ItemGroup>
+</Project>

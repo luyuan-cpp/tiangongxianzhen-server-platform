@@ -1,0 +1,242 @@
+# ────────────────────────────────────────────────────────────────
+# Container-side override of go/login/etc/login.yaml for the
+# docker-compose.login-stack.yml setup.
+#
+# Why an override (not env vars only): go-zero reads its config via
+# conf.MustLoad, which has limited env-substitution support compared
+# to Spring Boot. Keeping a full yaml here is simpler than chasing
+# every nested key through env-var indirection.
+#
+# How this differs from the in-tree go/login/etc/login.yaml:
+#   - Etcd / Kafka / Redis hosts point at host.docker.internal (so the
+#     docker-compose.yml infra stack on the host is reachable).
+#   - ListenOn changed back to :51000 (Hyper-V port reservation is
+#     a Windows-host problem; Linux containers don't hit it).
+#   - AuthProviders.WeChat / QQ / WeChatMiniGame / DouyinMiniGame / Apple / Google have Endpoint
+#     pointed at the sibling sandbox-mock container so the OAuth chain runs offline.
+#   - Prometheus block enabled on 0.0.0.0:9101 (container-internal)
+#     so the host-published :9101 scrape works.
+#   - DataServiceRpc discovers data_service through the host etcd; this
+#     compose has no data_service container, see the block below.
+#
+# To switch from sandbox-mock to real WeChat/QQ:
+#   - delete AuthProviders.WeChat.Endpoint
+#   - delete AuthProviders.QQ.Endpoint
+#   - put the real AppId in the block; replace AppSecret with
+#     AppSecretEnv: "LOGIN_WECHAT_APP_SECRET" and pass that variable to
+#     the container (inline AppSecret is accepted only because Mode=dev;
+#     any other Mode refuses to start, and "${VAR}" is never expanded)
+#   - restart only the `login` container
+# ────────────────────────────────────────────────────────────────
+
+Name: login.rpc
+Mode: dev
+ListenOn: 0.0.0.0:51000
+# CreatePlayer 持锁后的四跳按 handler 截止分摊(2026-11-10,go/login/internal/logic/pkg/createbudget):第 i 跳截止 =
+# min(开始 + 本跳上限, handler 截止 − Σ后面每一跳(下限 + 50ms 间隙)),剩下的不够本跳下限就不发。推导与
+# go/login/etc/login.yaml 顶部相同:本地余量 250 + 发号 300 + 名字登记 1700(2 × 800 + 100)+ player_route 登记 800
+# + SQL 账号目录提交 800 + 3 × 50 = 4000 ≤ Timeout;login 启动时核对,不满足拒绝启动。本文件不写 HomeZone 块,
+# player_route 登记取缺省 800ms(homezone.DefaultRegisterTimeout)。
+Timeout: 4000 # 与 go/login/etc/login.yaml 同值(2026-10-14 由 10000 改为 4000:预算链要求 ≤ 路由服 ForwardTimeoutMs - 1000,见 docs/design/client-request-ordering.md §5)
+
+Etcd:
+  Hosts:
+    - host.docker.internal:2379
+  Key: login.rpc
+
+Node:
+  ZoneId: 1
+  SessionExpireMin: 30
+  MaxLoginDevices: 3
+  LeaseTTL: 500
+  MaxLoginDuration: 5m
+  LogoutGraceTime: 5s
+  RedisClient:
+    Host: host.docker.internal:6379
+    Password: ""
+    DB: 0
+    DefaultTTL: 24h
+    DialTimeout: 3s
+    ReadTimeout: 3s
+    WriteTimeout: 3s
+
+Locker:
+  AccountLockTTL: 30
+  PlayerLockTTL: 30
+
+Account:
+  MaxDevicesPerAccount: 3
+  MaxPlayersPerAccount: 5
+  CacheExpire: 10m
+
+Registry:
+  Etcd:
+    Hosts:
+      - host.docker.internal:2379
+    Key: login.rpc
+    DialTimeout: 5s
+
+Timeouts:
+  EtcdDialTimeout: 5s
+  ServiceDiscoveryTimeout: 10s
+  RoleCacheExpire: 10m
+
+PlayerLocatorRpc:
+  Etcd:
+    Hosts:
+      - host.docker.internal:2379
+    Key: playerlocator.rpc
+
+SceneManagerRpc:
+  Etcd:
+    Hosts:
+      - host.docker.internal:2379
+    Key: scenemanagerservice.rpc
+
+# DataService gRPC client (discovered via etcd)。PlayerId 号段(DataService.AllocateIdSegment)、角色名登记,
+# 以及每次登录角色列表上的归属查询(BatchGetPlayerHomeZone)共用这一条连接(2026-10-18 更正:原注释「只用它领号段」已过时)。
+# NonBlock: true —— 号段是弱依赖(设计稿 §6.5):data_service 没起时 login 照常起服,
+# 领段失败即拒绝建角。
+# Breaker: false —— 与 go/login/etc/login.yaml、K8s ConfigMap 一致(docs/design/data-service-breaker-per-logical-db.md):
+# 不开 zrpc 客户端按方法熔断,避免单个逻辑库异常连坐其他逻辑库;按逻辑库的快速失败由 data_service 服务端建连闸口承担,
+# 代码入口亦通过 shared/dsclient.Conf 强制关闭。
+# ⚠️ 本 compose 栈没有 data_service 容器:要走建角,得在宿主上起 go/data_service
+# (它注册到同一个 host.docker.internal:2379 的 etcd,这里就能发现它),
+# 且宿主 MySQL 里要有它的库(deploy/mysql-init/00_init_zone_dbs.sql 建的 testdb)。
+DataServiceRpc:
+  Etcd:
+    Hosts:
+      - host.docker.internal:2379
+    Key: dataservice.rpc
+  Timeout: 3000
+  NonBlock: true
+  Middlewares:
+    Breaker: false
+
+# PlayerId 号段发号(docs/design/node-id-overhaul-plan-20260908.md §6),与 go/login/etc/login.yaml 同值。
+# Enabled:**只有显式写 true 才开**;整块不写 = 关 = 发不出 id,建角一律失败。
+# Step:每次领段长度,按「10 分钟峰值建角量」配;双 buffer 意味着库倒下后还能发完两段。
+# 号段失败即建角失败(tip kLoginDataSerializeFailed),靠 data_service 的可用性兜底,没有回退。
+IdSegment:
+  Enabled: true
+  Step: 100
+
+# ─────────────────────────────────────────────────────────────────────────
+# 建角钉存储落点(docs/design/player-data-tidb-scaling-plan.md §7.2;player-storage-placement.md §8.3)
+#
+# CreatePlayer 在同一次 RegisterPlayerZone 里把归属和落点写进 player_route 的同一行。
+# 存档库和区脱钩:每个地域固定 StorageShards 个存档库 player_store_{1000000 + Region×1000 + 片号}_db,
+# 新号按 player_id % StorageShards 选库,和 login 所在的区无关。
+#   Region:地域码,与 data_service 发号器的 Issuer.Region 同值;0 只给 dev、test。
+#   StorageShards:本地域的存档库数 K(1..1000),上线后不能改。
+#   启动日志 "[placement] new players go to region ..." 是核对依据。
+Placement:
+  Region: 0
+  StorageShards: 1
+
+GateTokenSecret: "change-me-in-production-use-a-strong-random-key"
+TableDir: "/app/data"
+
+# Default to true preserves backward compatibility; flip to false
+# once T+1 telemetry shows the legacy_login_count is below threshold.
+# See ARCH §12 + docs/notes/todo.md #224.
+# 只关 gate 上的口令 / 第三方凭据登录;gate 上 auth_type=access_token 的
+# 会话绑定(新流程必经一步)不受影响;被关的请求在认证之前就回 kLoginUnknownError,
+# 见 go/login/etc/login.yaml 同名项。
+LegacyGateLoginEnabled: true
+
+TokenConfig:
+  AccessTokenTTL: 2h
+  RefreshTokenTTL: 720h
+  RefreshReuseGrace: 30s
+  RefreshReuseRevoke: true
+
+# 只供这个本地 compose 栈的 robot_ 冒烟/压测账号使用。共享密钥本身由
+# compose 从宿主环境传入，绝不能写进此文件；Mode=dev 是第二道启动门禁。
+DevPasswordAuth:
+  Enabled: true
+  SharedSecretEnv: "LOGIN_DEV_PASSWORD_SHARED_SECRET"
+  AllowedAccountPrefixes:
+    - "robot_"
+
+# Prometheus scrape — exposed to the host via port 9101 in compose.
+Prometheus:
+  Host: 0.0.0.0
+  Port: 9101
+  Path: /metrics
+
+AuthProviders:
+  # WeChat — points at sandbox-mock for offline e2e. Replace with
+  # real AppId + AppSecretEnv and delete the Endpoint line for production.
+  # RequireUnionId 缺省 true:mock 只对以 U 开头的 code 返回 unionid,其余 code 会被拒绝(故障码 LoginAuthProviderUnavailable)。
+  WeChat:
+    AppId: "wx_sandbox_appid"
+    AppSecret: "sandbox_secret_keep_it_local"
+    Endpoint: "http://sandbox-mock:18090"
+
+  # QQ — same pattern as WeChat. AppId 必须等于 sandbox-mock 固定返回的 client_id(100000001,
+  # go/login/cmd/sandbox_mock),否则每次都按 client_id mismatch 拒绝。QQ 不需要 AppKey。
+  QQ:
+    AppId: "100000001"
+    Endpoint: "http://sandbox-mock:18090"
+
+  # 微信小游戏(auth_type: wechat_minigame)。mock 的 /sns/jscode2session 同样只对以 U 开头的 code 返回 unionid。
+  # AppId 必须与上面 App 形态的 WeChat 不同,写成一样 login 拒绝启动。
+  WeChatMiniGame:
+    AppId: "wx_sandbox_minigame"
+    AppSecret: "sandbox_secret_keep_it_local"
+    Endpoint: "http://sandbox-mock:18090"
+
+  # 抖音小游戏(auth_type: douyin_minigame)。mock 的 /mgplatform/api/apps/jscode2session 对任何 code 都返回 unionid。
+  DouyinMiniGame:
+    AppId: "tt_sandbox_minigame"
+    AppSecret: "sandbox_secret_keep_it_local"
+    Endpoint: "http://sandbox-mock:18090"
+
+  # Sign in with Apple / Google 登录(auth_type: apple / google)。没有密钥,login 去 Endpoint 取公钥验签。
+  # 令牌由 mock 代替客户端 SDK 签发:GET http://sandbox-mock:18090/mock/apple/id_token?user=<种子>&aud=<下面的 ClientId>
+  # (Google 换成 /mock/google/id_token)。aud 写错的令牌按 aud 不符拒绝。
+  Apple:
+    ClientId: "com.example.sandbox"
+    Endpoint: "http://sandbox-mock:18090"
+  Google:
+    ClientId: "sandbox-client.apps.googleusercontent.com"
+    Endpoint: "http://sandbox-mock:18090"
+  # 官方通行证(Casdoor OIDC,auth_type: passport)。离线栈指向 sandbox-mock;连真实 Casdoor 时改为
+  # Issuer/Endpoint 指向 deploy/passport 的 http://host.docker.internal:8000(或生产 https://passport.<domain>)。
+  # AdminClientId / AdminClientSecret 是注销时删通行证用户用的机密应用凭据,取 sandbox-mock 认的那一组
+  # (go/login/cmd/sandbox_mock/passport.go;内联明文只因为 Mode=dev,生产只认 AdminClientSecretEnv)。
+  # 注销执行后 GET http://sandbox-mock:18090/mock/passport/deleted_users 能看到被删的 sub。
+  Passport:
+    Issuer: "http://sandbox-mock:18090"
+    ClientId: "xuanming-game-client"
+    Endpoint: "http://sandbox-mock:18090"
+    AdminClientId: "xuanming-game-server"
+    AdminClientSecret: "sandbox_secret_keep_it_local"
+
+# 实名认证与未成年人防沉迷(docs/design/real-name-anti-addiction.md §5.8)。三个地址指向 sandbox-mock 里的国家系统 mock
+# (go/login/cmd/sandbox_mock/nppa.go),路径与真系统相同;cmd/sandbox_mock/nppa_test.go 钉住这一段。
+# 缺省关着:robot 与口令冒烟不带实名,开着会在 gate 的 Login 被要求先实名。
+# 要走实名链路时把 Enabled 改成 true,并给 login 容器注入 MMORPG_LOGIN_NPPA_SECRET_KEY(填 mock 的开发密钥;
+# docker-compose.login-stack.yml 照传这个变量),步骤见 docs/ops/wechat-qq-sandbox-runbook.md §J。
+AntiAddiction:
+  Enabled: false
+  PlatformManagedAuthTypes: ["wechat_minigame", "douyin_minigame"]
+  Nppa:
+    AppId: "sandbox-app"
+    BizId: "sandbox-biz"
+    SecretKeyEnv: "MMORPG_LOGIN_NPPA_SECRET_KEY"
+    CheckUrl: "http://sandbox-mock:18090/idcard/authentication/check"
+    QueryUrl: "http://sandbox-mock:18090/idcard/authentication/query"
+    LoginoutUrl: "http://sandbox-mock:18090/behavior/collection/loginout"
+
+Kafka:
+  Brokers:
+    - host.docker.internal:9092
+  DialTimeout: 10s
+  ReadTimeout: 30s
+  WriteTimeout: 30s
+
+PreloadPool:
+  Size: 256
+  StatsInterval: 30s

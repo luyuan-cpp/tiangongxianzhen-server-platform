@@ -1,0 +1,46 @@
+#include <array>
+#include "rpc_event_registry.h"
+#include "proto/common/base/node.pb.h"
+
+{{range .Includes -}}
+{{ . }}
+{{- end }}
+{{range .ServiceInfoIncludes -}}
+{{ . }}
+{{- end }}
+{{ .EventIncludesBlock }}
+
+{{range .SenderDeclarations}}
+{{ . }}
+{{- end }}
+
+// 容量以 rpc_event_registry.h 的 kMaxRpcMethodCount 为准;static_assert 把
+// "半途 regen 导致头文件容量落后于本轮 message id 数"的事故(2026-09-01,
+// InitMessageInfo 越界写导致节点启动断言)变成编译错误而不是运行期崩溃。
+static_assert(kMaxRpcMethodCount == {{ .MessageIdArraySize }},
+    "kMaxRpcMethodCount out of sync with this generation run - rerun the full proto generator");
+std::array<RpcMethodMeta, kMaxRpcMethodCount> gRpcMethodRegistry;
+
+void InitMessageInfo()
+{
+{{- range .InitLines }}
+    {{ . }}
+{{- end }}
+}
+
+bool IsClientMessageId(uint32_t messageId)
+{
+	switch (messageId) {
+{{- range .ClientMessageIdCases }}
+	{{ . }}
+{{- end }}
+		return true;
+	default:
+		return false;
+	}
+}
+
+bool IsValidEventId(uint32_t eventId)
+{
+	return eventId < kMaxEventCount;
+}

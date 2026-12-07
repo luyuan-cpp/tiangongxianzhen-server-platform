@@ -1,0 +1,257 @@
+# 聚宝斋 trade 服务配置(docs/design/jubaozhai-market.md;契约 microservice-zone-contract-20260914 §2/§3/§4/§7;D-14)
+# 全局服务:全服一份、多副本;客户端只经 gate → 路由服到达(路由模式)。
+# 本文件的键名与 internal/config/config.go 的 json tag 逐字一致;k8s_deploy.ps1 的 trade ConfigMap 里写出来的键也逐字一致,
+# ConfigMap 已镜像完整 AssetOp / Commerce / Mall 参数；生产要求显式 TiDB 地址、global 和资产通道。
+# 本地 dev 的旧只读目录配置不代表全球交易已启用；细节见 internal/config/config.go 包头注释。
+Name: trade.rpc
+ListenOn: 127.0.0.1:50800
+
+# zrpc 服务端整体超时(毫秒)。必须 ≤ 路由服 ForwardTimeoutMs(5000)− 1000(契约 §3),
+# config.Validate 拒绝 <1000 与 >4000。
+# 逻辑层整请求 I/O 预算 = Timeout − 500ms(config.InBandReplyReserve):依赖变慢时先在预算内
+# in-band 回 kServiceUnavailable,不让 go-zero 超时拦截器抢先回 DeadlineExceeded(P1-9)。
+Timeout: 4000
+
+# go-zero 的 Mode 默认是 pro。TradeAdmin.SeedListing 只在 dev / test 下可用,本地必须显式写 dev,
+# 否则 robot trade-smoke 播种会得到 PermissionDenied。K8s 非 dev 档由 ConfigMap 固定为 pro。
+Mode: dev
+
+# etcd:只给 shared/noderegistry 注册 TradeNodeService.rpc/... 与 shared/killswitch 用。
+# Key 必须显式写空串(契约 D-13):不能整行省略(go-zero EtcdConf.Key 非 optional),
+# 填了 Key 会让 go-zero 额外注册 trade.rpc。config.Validate 拒绝非空 Key。
+Etcd:
+  Hosts:
+    - 127.0.0.1:2379
+  Key: ""
+
+# etcd 注册路径 <Prefix>/zone/<z>/... 用的 zone id;必填非 0。trade 是全局服务,
+# zone 只影响注册路径,业务代码禁止读它做分支(契约 §0)。
+# ⚠ 顶层唯一一处 ZoneId,且必须写在任何嵌套段之前:go_services.ps1 -Zone 只改写文件里第一处 ZoneId。
+ZoneId: 1
+
+# etcd 节点注册租约 TTL(秒)= 崩溃场景的切换窗口(路由服 PickRandom 不看连接状态)。
+LeaseTTL: 60
+
+# Prometheus /metrics。端口分工:9210 chat / 9220 guild / 9230 trade。置空关闭。
+# 必须是顶层单行:-Zone 的端口位移正则只认这个形状。
+# 指标:trade_home_zone_lookup_total{result} / trade_seed_listing_total{result},
+# 以及 shared/serverbase 的 rpc_inband_*、shared/killswitch 的 killswitch_blocked_total。
+MetricsListenAddr: ":9230"
+
+# RPC 级热关停(shared/killswitch)规则在 etcd 里的前缀。
+# 留空 = 用默认前缀 /mmorpg/killswitch/,且前缀下没有 key 时全部放行。
+# 关停浏览:etcdctl put /mmorpg/killswitch/trade.ClientPlayerJubaozhai/BrowseListings '{"deny":true,"reason":"..."}'
+# 关停整个客户端服务:etcdctl put /mmorpg/killswitch/trade.ClientPlayerJubaozhai/'*' true
+# 恢复:etcdctl del 对应的 key。
+KillSwitchPrefix: ""
+
+# ---- 独占库 mmorpg_trade(D-14 第 1、5 条)----
+# 库由 deploy/mysql-init/00_init_zone_dbs.sql 预建(存量卷需手工执行那两行);表由 schemamigrate 按
+# proto/trade/trade_table.proto 建。DBName 必须等于代码常量 mmorpg_trade(config.Validate 断言)。
+# 本地凭据与 go/data_service/etc/data_service.yaml 的 SnapshotMySQL 同账号;K8s 由 ConfigMap 注入。
+# 会话锁等待上限钉在代码里、不在这里配置(svc/session_lock_wait.go):行锁 1 s、mysql 档元数据锁 1 s,启动时读回核对,不符拒启。
+MySQL:
+  Host: 127.0.0.1:3306
+  User: appuser
+  Password: apppass123
+  DBName: mmorpg_trade
+  MaxOpenConn: 20
+  MaxIdleConn: 5
+
+# 建表策略(D-14 第 4 条):
+#   AutoMigrate 不写或 false:常驻启动只核对；表由独立 -migrate 预建。
+#     出错或出现需人工项(类型漂移 / 缺主键)即拒绝启动。
+#   false:启动时只跑一次只读 plan,有待执行语句或需人工项就拒绝启动,并打印补救命令
+#     trade -f etc/trade.yaml -migrate
+# K8s 非 dev 档由 ConfigMap 固定 false,表由 trade-migrate Job 建。
+Schema:
+  AutoMigrate: false
+
+# data_service 客户端:查玩家 home_zone(BatchGetPlayerHomeZone)、读合服映射(GetMergedZones)与领 listing_id 号段(AllocateIdSegment)。
+# NonBlock: true 只是建客户端不等它;启动时读合服映射最多等 60 秒,读不到拒绝启动。
+# 无条件拨号,是 P1 的硬依赖。这里写 Key: dataservice.rpc 不违反 D-13:D-13 禁止的是指向**全局服务**的
+# RpcClient Key,data_service 按 zone 部署(port-decisions D-13 原文)。
+# -Zone N 时本行会被改写为 dataservice.rpc.zN,连本 zone 的 data_service;映射存储是全局 Redis,行为等价。
+DataServiceRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: dataservice.rpc
+  Timeout: 3000
+  NonBlock: true
+  Middlewares:
+    Breaker: false
+
+# listing_id 号段(shared/idsegment.Conf,biz_tag = trade_listing)。
+# Enabled 必须 true:号段失败即本次上架失败。
+# biz_tag 必须登记进 data_service 的 IdSegment.Tags,否则发号被拒。
+IdSegment:
+  Enabled: true
+  Step: 100
+  MinStep: 10
+  MaxStep: 1000
+
+# 市场参数(设计 §3/§8)。
+#   Scope: zone   浏览 / 详情 / 收藏按调用者 home_zone 过滤,别区商品对调用者"不存在",zone_filter 被忽略;
+#          global 全服可见,zone_filter≠0 时按它过滤。
+#   页长上限 20;页码上限 100(防深分页扫表);每玩家收藏上限 100(软上限,见 SetFavorite 注释)。
+Market:
+  Scope: zone
+  DefaultPageSize: 20
+  MaxPageSize: 20
+  MaxPage: 100
+  MaxFavoritesPerPlayer: 100
+
+# 控制集群(docs/design/redis-cluster-all-domains-20261110.md §4.8、§5.1;2026-11-12 取代 SharedRedis 段)。通用资产通道
+# (guild-phase2/04-asset-channel.md §S4)在这里订阅落地唤醒的 64 个分片频道 assetop:wake:{aw:N}(scene SPUBLISH,必须同一集群),另写唤醒去重键
+# assetop:wake:trade:{id} 与维护选主锁 trade:assetop:maintenance:leader;没写 PlayerRedis.Addrs 时位置键 player:{id}:location 也读这里
+# (scene_manager 写,据此定位玩家所在 scene 节点,再直连该节点的 SceneNodeGrpc 调 AssetDebit / AssetCredit / AssetAbortDebit)。
+#
+# 段名不能改成 Redis:go-zero 的 zrpc.RpcServerConf 已经有同名字段,加载期会报 conflict key Redis。
+# 指错实例 = 收不到唤醒、找不到人 = 托管 / 交付悬挂,所以 config.Validate 拒绝空 Addrs。集群部署写种子地址并打开 Cluster。
+# PoolSizePerNode 是每个节点的连接池上限(20 = 换句柄之前 K8s 上 GOMAXPROCS 按 2 时的 go-redis 缺省值);负数拒启。
+# 落地唤醒的 Pub/Sub 连接不占池名额。tools/scripts/k8s_deploy.ps1 把它镜像进 trade ConfigMap(要求正整数),
+# Redis 连接总账读同一个键:改它看部署时打印的 "Redis connection ledger" 一行。口令写 Password,或在 SharedRedisPasswordEnv 指名变量。
+ControlRedis:
+  Addrs: [127.0.0.1:6379]
+  PoolSizePerNode: 20
+
+# 玩家域 Redis(docs/design/redis-player-store-cluster.md §5.8):资产通道读 player:{id}:location。
+# 上面的 ControlRedis 留给控制域(唤醒频道与去重键、维护选主锁)。不写 Addrs = 指向 ControlRedis。集群部署写种子地址并打开 Cluster:
+#   Addrs: [127.0.0.1:7000, 127.0.0.1:7001, 127.0.0.1:7002]
+#   Cluster: true
+# PoolSizePerNode 是每个节点的连接池上限,单实例即总上限。
+PlayerRedis:
+  PoolSizePerNode: 20
+
+# ---- 通用资产通道开关(guild-phase2/04-asset-channel.md §S4)----
+# **默认关闭,整段缺失也是关闭**(go-zero 不给缺席的 optional 嵌套段回填 default)。
+# 这是代码级的默认拒绝:一份配置被抄到预发 / 生产时,少抄这一段的结果是"通道关着",
+# 不是"通道悄悄开着"。本地默认也保持 false —— 抄走这份文件同样带不走一个打开的开关。
+#
+# 关闭时:不拨上面的 ControlRedis、不建 scene 节点镜像、不起 outbox 重投循环;
+#         浏览 / 详情 / 收藏照常,上架托管与交付一律以错误返回。
+# 打开时:Enabled 改 true,并确保本进程环境里有 SecretEnv 指定的那把密钥 ——
+#         缺失或去空白后不足 32 字节 → **trade 拒绝启动**(fail-closed,不降级)。
+#
+# 密钥**只从环境变量读**,绝不写进本文件 / ConfigMap / 仓库(§4.32):
+#   本机 dev:先跑 tools/scripts/start_game.ps1(或 cpp_nodes.ps1 -Command start),
+#            它会生成并注入 MMORPG_ASSET_OP_SECRET_GUILD / _TRADE,值落在 gitignore 的
+#            run/secrets/assetop-dev.env,首次生成后复用,scene 与 Go 服务共用同一把;
+#   预发 / 生产:必须由部署侧注入(≥32 字节,且不得与其它密钥相同,§4.43 第 29 项)。
+# `Secret` 是保留键:写了任何值都会被 config.Validate 当场拒启,免得密钥被静默忽略后
+# 留在仓库和 ConfigMap 里。
+#
+# 规格 90-consistency.md 的 Y-06 还要求 8 个重投循环字段(ReconcileIntervalMs / ReconcileBatch / Workers /
+# LeaseMs / OpBudgetMs / MaxBackoffMs / PoisonDelayMs / LedgerReadMinAttempts),**仍未接线**,所以不在这里写 ——
+# 写了也不会生效,而"改了没反应的配置"比没有配置更难查。当前值由 internal/reconcile 的常量固定(§4.37)。
+#
+# 落地恢复(docs/design/landing-recovery-sync-digest.md §6.4)的键**已接线**,与 guild 的 AssetOp 段同名同默认
+# (默认值的事实源是 shared/assetop.DefaultLoopConfig 与 shared/assetopwake 的 Default*):
+#   停放档 / 自动放弃 / 日对账 / 落地唤醒只在 Enabled=true 时生效与校验;
+#   终态行清理(Cleanup*)与 Enabled 独立(同 guild):通道关着时历史终态行照样要清。
+# 日对账与自动放弃由多副本里经 Redis 选主(ControlRedis 上的 trade:assetop:maintenance:leader)选出的一个副本执行;
+# 落地唤醒订阅 ControlRedis 上的 assetop:wake:{aw:N} 分片频道(scene 在玩家进场完成时 SPUBLISH)。
+#
+# 键名与 internal/config/config.go 的 json tag 逐字一致。k8s_deploy.ps1 的 trade ConfigMap 只镜像 Enabled(所有档位固定 false)
+# 与 SecretEnv,下面的落地恢复与 Cleanup* 键刻意不镜像:Enabled 固定 false 时落地恢复参数没有消费者;CleanupEnabled 在 K8s 上
+# 缺省 false(通道从未开过,没有行可清)。打开 K8s 通道时要把这些键连同 Enabled=true 一起补进 ConfigMap。
+AssetOp:
+  Enabled: false
+  SecretEnv: MMORPG_ASSET_OP_SECRET_TRADE
+  # 离线停放档(§6.1):连续投递 5 次仍"玩家没有位置"的行改为约 30 分钟一次(±20%),玩家上线由落地唤醒立刻处理。
+  # OfflineAfterAttempts=0 关闭停放档;OfflineBackoffMs 必须在 [60000(重投退避封顶), 86400000] 内。
+  OfflineAfterAttempts: 5
+  OfflineBackoffMs: 1800000
+  # 自动放弃(§6.3):PENDING 超过 180 天、玩家无位置、距最后一次可能的发送超过 1 小时、已落盘账本确认 scene 从未见过,
+  # 才终结为 ABANDONED。0 = 关闭;非 0 时 ≥ 30。trade 的对侧账尚未实现(P3),放弃只终结并留痕,
+  # 且只处理 TRADE_DEBIT(上架托管)行;TRADE_CREDIT(交付 / 回退)在对侧账落地之前一律不放弃(data.AssetOpRepo 存储层拦)。
+  # **滚动升级**:新二进制全量上线之前必须写 0(旧实例的发送不推进 last_send_ms),全量之后再改回 180。
+  AbandonAfterDays: 180
+  AbandonSafetyGapMs: 3600000
+  AbandonBatch: 200
+  AbandonIntervalMs: 3600000
+  # 日对账(§6.2,只读):每 24 小时把 PENDING 行按 online_retry / offline / alert / abandon_candidate 计数,
+  # 刷 assetop_pending_rows{class} 与 assetop_pending_class_oldest_age_seconds{class}。0 = 不跑。
+  AuditIntervalMs: 86400000
+  # 落地唤醒订阅(§5.3),键与默认值同 guild 的 AssetOp.Wake:订阅 ControlRedis 上的 assetop:wake:{aw:N} 分片频道,玩家进场完成后
+  # 立即重投他的 PENDING 行,不再等退避 / 停放档。唤醒只是提示,丢了退回原退避,只慢不错。
+  # Enabled 不写 = 开;Concurrency 不写 = 4([1, 64],满了直接丢);TimeoutMs 不写 = 10000
+  # (必须大于单行预算 2500ms:写 0 或 [5000, 60000])。跨副本去重窗口固定 5 秒(对齐 scene 的合并窗口),不开放配置。
+  Wake:
+    Enabled: true
+    Concurrency: 4
+    TimeoutMs: 10000
+  # 终态行清理(每个副本都跑,删除幂等,PENDING 与 APPLIED_PARTIAL 永不删;ABANDONED 与其它终态一样 30 天后删)。
+  CleanupEnabled: true
+  CleanupIntervalMinutes: 10
+  TerminalRetentionDays: 30
+
+# 发布前配置真实服务端白名单与可读名称；空名单拒绝交易任何模板。
+Commerce:
+  ItemConfigs: []
+  ItemTitles: {}
+  PetConfigs: []
+  CurrencyTypes: []
+  AllowInstances: false
+  # 游戏内当面交易防骗默认采用方案 A（低价耗材白名单 + 单日小额银两互助限额），贵重装备与大宗材料走公开集市/指定买家托管单。
+  PlayerTrade:
+    Mode: "strict_consumables"
+    ConsumableItems: []
+    MaxDailyCurrencyAmount: 10000
+  # 卖家店铺信用评分与 4 层防刷分策略（7 日评价窗口、同买卖双方 7 日最多 1 次计分、极小额不计分、异地换机后 7 日冷静期）。
+  SellerCredit:
+    ReviewWindowMs: 604800000
+    PairScoreWindowMs: 604800000
+    MaxScoredReviewsPerPairInWindow: 1
+    MinScoreAmountMinor: 100
+    PostEnvChangeScoreCooldownMs: 604800000
+  # 人工处置入口(commercefix 调 TradeAdmin.ListManualContracts / ResolveManualContract),缺省关闭。
+  # 开启:密钥(≥32 字节)放进 Secret 注入这个变量名,再写本部署的环境名;手册 docs/ops/trade-commerce-quarantine-runbook.md §4.2。
+  ManualResolutionSecretEnv: ""
+  ManualResolutionEnvironment: ""
+  # 悬赏求书求购单(kind 7,docs/design/skill-book-wanted-order-trade-escrow.md §3.9),缺省关闭。
+  # 打开要求 AssetOp.Enabled=true,并按下面的 TableDir 读 Skill / SkillScrollCraft 两张表(读不到拒启);只放开 kind 7,
+  # 不需要把封卷道籍加进 ItemConfigs。关掉之后新的发榜、揭榜回「功能未开放」,已有的单照常推进、照常可撤。
+  WantedSkillBook:
+    Enabled: false
+Mall:
+  URL: ""
+  GatewaySecretEnv: COMMERCE_GATEWAY_SECRET
+  DeliverySecretEnv: COMMERCE_DELIVERY_SECRET
+
+Rmb:
+  Enabled: false
+  # 默认仅金币0；钻石1需显式开启；绑定币2永远禁售。
+  CurrencyTypes: [0]
+
+# 导表产物目录:只有 Commerce.WantedSkillBook.Enabled=true 时才读(经 tablebundle,表包模式下跟随热更),关着时不碰配表。
+TableDir: ../../generated/tables
+
+# 内容安全(go/content_guard):人民币寄售标题全服可见,落库前先送检。
+# 缺省严格;Optional: true 只在本机使用,k8s_deploy.ps1 的 New-ContentGuardClientYaml 渲染进集群时删掉它。
+ContentGuard:
+  Rpc:
+    Etcd:
+      Hosts:
+        - 127.0.0.1:2379
+      Key: contentguard.rpc
+    # 每次调用的硬上限(毫秒),要盖住下面最长的一档和异步补审的 3000。
+    Timeout: 3500
+    NonBlock: true
+    Middlewares:
+      Breaker: true
+  Optional: true
+  # 聊天、私有标签一档;名字、公告、寄售标题要等外部平台(微信 / 抖音),用长的一档。
+  TimeoutMs: 600
+  NameTimeoutMs: 2000
+
+# 链路追踪阶段三(docs/design/distributed-tracing.md §10.3):go-zero 把 span 经 OTLP/gRPC 送本机 Alloy
+# (deploy/docker-compose.observability.yml,dev.bat obs 起),Alloy 尾部采样后存进 Tempo。Name 与 Loki 的 service 标签同值。
+# 头部全采(Sampler 1.0),取舍在采集器。Alloy 没起时导出器在后台重连、丢 span,不影响业务;不想导出就加 Disabled: true。
+# K8s 上由 k8s_deploy.ps1 按是否部署了节点采集器重写整段(New-GoSvcConfigMapYaml),不搬本机这个地址。
+Telemetry:
+  Name: trade
+  Endpoint: 127.0.0.1:4317
+  Sampler: 1.0
+  Batcher: otlpgrpc

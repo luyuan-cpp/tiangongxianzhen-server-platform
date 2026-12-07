@@ -1,0 +1,650 @@
+// ============================================================================
+// Grafana Alloy 采集配置:把本机三种语言的服务日志文件送进 Loki;三种语言的 span 经 OTLP 收进来,尾部采样后送 Tempo(文末一段)。
+//
+// 宿主机目录 -> 容器目录(见 deploy/docker-compose.observability.yml):
+//   xuanming-server-mmo/run/logs -> /host/run/logs (只读)
+//   xuanming-server-mmo/bin/logs -> /host/bin/logs (只读,暂未采集,见文末说明)
+//
+// 统一的 Loki 标签(label)约定,三种语言一致:
+//   job      = go_services | cpp_nodes | java      日志来源
+//   lang     = go | cpp | java
+//   service  = login / db / scene_manager / gate / scene / battle / gateway ...
+//   zone     = 1 / 2 ...   只有实例名带 zN_ 前缀时才有,否则没有这个标签
+//   instance = 启动脚本里的实例名,如 z2_login / data_service_1 / z1_gate
+//   stream   = stdout | stderr
+//   level    = trace / debug / info / warn / error / fatal / stat ... 统一小写
+//   filename = 采集的文件路径(Alloy 自动加)
+//
+// 结构化元数据(不是标签,不进索引,高基数没关系;查询用 | key="value" 过滤):
+//   caller(Go)、tid(C++)、logger / thread(Java);
+//   trace_id / span_id / player_id:三种语言同一套键名(docs/design/distributed-tracing.md §3.2、§9.1),
+//   只在那一行真带了值时才写,Java 没有 player_id。这三个值绝不能做成标签,Loki 会被撑爆。
+//
+// k8s 上照搬这里的规则(docs/ops/grafana-loki-local-logs.md §6):C++ 段的两条行尾正则在 sidecar 里
+// (tools/scripts/k8s_deploy.ps1 的 Get-CppLogSidecarConfigAlloy);Go 段、Java 段的 stage.match,以及 C++ 段的
+// gRPC / librdkafka 两段,在容器日志 DaemonSet 里(deploy/k8s/manifests/infra/pod-log-collector.yaml,那边不从行内取时间)。
+// 改这里要同批改那两处,两边逐段一致由 tools/scripts/tests/k8s_log_collection_contract.tests.ps1 核对。
+// ============================================================================
+
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+  external_labels = {
+    env = "local",
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 1. Go 服务(go-zero logx,一行一条 JSON)
+//    文件:run/logs/go_services/<instance>.stdout.log / .stderr.log
+//    行例:{"@timestamp":"2026-09-13T03:07:37.138-04:00","caller":"login/login.go:67",
+//          "content":"...","level":"info"}
+// ---------------------------------------------------------------------------
+local.file_match "go_services" {
+  path_targets = [
+    { __path__ = "/host/run/logs/go_services/*.stdout.log" },
+    { __path__ = "/host/run/logs/go_services/*.stderr.log" },
+  ]
+  sync_period       = "5s"
+  ignore_older_than = "48h"
+}
+
+loki.source.file "go_services" {
+  targets    = local.file_match.go_services.targets
+  forward_to = [loki.process.go_services.receiver]
+
+  file_watch {
+    min_poll_frequency = "500ms"
+    max_poll_frequency = "2s"
+  }
+}
+
+loki.process "go_services" {
+  forward_to = [loki.write.local.receiver]
+
+  // 去掉 Windows 行尾的 \r
+  stage.replace {
+    expression = `(\r)$`
+    replace    = ""
+  }
+
+  // 文件名 -> zone(可选)/ instance / stream / service
+  stage.regex {
+    source     = "filename"
+    expression = `/z(?P<zone>\d+)_[^/]+$`
+  }
+  stage.regex {
+    source     = "filename"
+    expression = `/(?P<instance>[^/]+)\.(?P<stream>stdout|stderr)\.log$`
+  }
+  stage.regex {
+    source     = "instance"
+    expression = `^(?:z\d+_)?(?P<service>[a-z_]+?)(?:_\d+)?$`
+  }
+  stage.labels {
+    values = {
+      zone     = "",
+      instance = "",
+      stream   = "",
+      service  = "",
+    }
+  }
+  stage.static_labels {
+    values = {
+      job  = "go_services",
+      lang = "go",
+    }
+  }
+
+  // go-zero 自己的 JSON 行:时间在 "@timestamp"。选择器必须带 "@timestamp",
+  // 否则内嵌 etcd 客户端(zap)的行也会进来,它没有这个字段,stage.timestamp 会失败并被
+  // fudge 成"同一流上一条成功解析的时间 +1ns"(实测最多偏了 23 小时)。
+  stage.match {
+    selector = `{job="go_services"} |~ "^\\{" |~ "\"level\":\"[A-Za-z]+\"" |~ "\"@timestamp\""`
+
+    stage.json {
+      expressions = {
+        ts     = `"@timestamp"`,
+        level  = "level",
+        caller = "caller",
+      }
+    }
+    stage.timestamp {
+      source            = "ts"
+      format            = "RFC3339Nano"
+      action_on_failure = "fudge"
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ ToLower .Value }}`
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+    stage.structured_metadata {
+      values = { caller = "" }
+    }
+  }
+
+  // 链路追踪字段(docs/design/distributed-tracing.md §3.2、§9.1):go-zero 带 ctx 打的行有 "trace" / "span",
+  // 经 tracing.PlayerFieldInterceptor 的行有 "player_id"。只对真带了这些键的行取值,不给其余的行写空值。
+  // player_id 只认字符串形态("player_id":"123"):写成 JSON 数字的 id 会被 stage.json 按 float64 解析,
+  // 超过 2^53 时末几位被悄悄改掉,宁可不取也不能取错。选择器里的 "键":" 不会命中 content 里转义过的 \"键\":。
+  stage.match {
+    selector = `{job="go_services"} |~ "^\\{" |= "\"trace\":\""`
+
+    stage.json {
+      expressions = {
+        trace_id = "trace",
+        span_id  = "span",
+      }
+    }
+    stage.structured_metadata {
+      values = {
+        trace_id = "",
+        span_id  = "",
+      }
+    }
+  }
+  stage.match {
+    selector = `{job="go_services"} |~ "^\\{" |= "\"player_id\":\""`
+
+    stage.json {
+      expressions = { player_id = "player_id" }
+    }
+    stage.structured_metadata {
+      values = { player_id = "" }
+    }
+  }
+
+  // 内嵌 etcd 客户端(zap)的 JSON 行:时间在 "ts",偏移是 Z0700(进程跑在 UTC 时是字面 "Z",
+  // 否则是 -0400 这种不带冒号的写法),所以不能用 RFC3339Nano。
+  stage.match {
+    selector = `{job="go_services"} |~ "^\\{" |~ "\"level\":\"[A-Za-z]+\"" !~ "\"@timestamp\""`
+
+    stage.json {
+      expressions = {
+        ts     = "ts",
+        level  = "level",
+        caller = "caller",
+      }
+    }
+    stage.timestamp {
+      source            = "ts"
+      format            = "2006-01-02T15:04:05.999999999Z0700"
+      action_on_failure = "fudge"
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ ToLower .Value }}`
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+    stage.structured_metadata {
+      values = { caller = "" }
+    }
+  }
+
+  // go-redis 自己写的纯文本行:"redis: 2026/09/15 22:58:28 pool.go:617: ..."。
+  // 它按服务所在机器的本地时间打点,不带时区;换机器换时区时改下面的 location。
+  // 不解析的话,这些行会用 Alloy 的读取时刻,补读时会整批挪到补读那一刻。
+  stage.match {
+    selector = `{job="go_services"} |~ "^redis: [0-9]{4}/[0-9]{2}/[0-9]{2} "`
+
+    stage.regex {
+      expression = `^redis: (?P<redis_ts>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}) `
+    }
+    stage.timestamp {
+      source            = "redis_ts"
+      format            = "2006/01/02 15:04:05"
+      location          = "America/New_York"
+      action_on_failure = "fudge"
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 2. C++ 节点(muduo 日志经 LogToConsole 打到控制台,启动脚本重定向到文件)
+//    文件:run/logs/cpp_nodes/<instance>.stdout.log / .stderr.log
+//    行例:20260913 15:24:58.979463 36460 INFO  Node created ... - E:\...\node.cpp:366
+//    特点:带 ANSI 颜色码;时间是东八区(Windows 下 Node::SetupTimeZone 固定 +8);
+//          线程号右对齐占 5 列,不足 5 位时前面补空格,例如 "...370638  5584 INFO";
+//          Build Info 之类的多行消息只有第一行带时间戳。
+//    stderr 里主要是 gRPC / abseil 自己的日志,例如
+//          E0913 07:40:56.694940   52672 chttp2_transport.cc:1425] ... GOAWAY ... too_many_pings
+//          首字母是级别,时间是 UTC 且不带年份。
+// ---------------------------------------------------------------------------
+local.file_match "cpp_nodes" {
+  path_targets = [
+    { __path__ = "/host/run/logs/cpp_nodes/*.stdout.log" },
+    { __path__ = "/host/run/logs/cpp_nodes/*.stderr.log" },
+  ]
+  sync_period       = "5s"
+  ignore_older_than = "48h"
+}
+
+loki.source.file "cpp_nodes" {
+  targets    = local.file_match.cpp_nodes.targets
+  forward_to = [loki.process.cpp_nodes.receiver]
+
+  file_watch {
+    min_poll_frequency = "500ms"
+    max_poll_frequency = "2s"
+  }
+}
+
+loki.process "cpp_nodes" {
+  forward_to = [loki.write.local.receiver]
+
+  // 去掉控制台颜色码(ESC[...m)和 \r
+  stage.replace {
+    expression = `(\x1b\[[0-9;]*m|\r)`
+    replace    = ""
+  }
+
+  // 多行合并:以 muduo 时间戳开头(或 gRPC/abseil 的 E0913 这种行头)的行才是新的一条,
+  // 其余并入上一条。注意 muduo 的线程号右对齐占 5 列:线程号不足 5 位时前面补空格,
+  // 例如 "20260913 14:51:55.370638  5584 INFO",所以时间和线程号之间用 " +" 而不是单个空格。
+  // 四种行头各自成条:muduo、gRPC/abseil、librdkafka(%3|epoch|FAC|...)、muduo 崩溃断言。
+  // 少写后两种时,librdkafka 的 ERROR 行和 Assertion failed 行会被并进前一条 gRPC 行里,
+  // 跟着它的时间和级别走,错误面板统计不到。
+  stage.multiline {
+    firstline     = `^(\d{8} \d{2}:\d{2}:\d{2}\.\d{6} +\d+ [A-Z]+ |[EWIF]\d{4} \d{2}:\d{2}:\d{2}\.\d{6} +\d+ |%[0-7]\|\d+\.\d+\||Assertion failed: )`
+    max_wait_time = "2s"
+    max_lines     = 64
+  }
+
+  // 文件名 -> zone(可选)/ instance / stream / service
+  stage.regex {
+    source     = "filename"
+    expression = `/z(?P<zone>\d+)_[^/]+$`
+  }
+  stage.regex {
+    source     = "filename"
+    expression = `/(?P<instance>[^/]+)\.(?P<stream>stdout|stderr)\.log$`
+  }
+  stage.regex {
+    source     = "instance"
+    expression = `^(?:z\d+_)?(?P<service>[a-z]+?)(?:_\d+)?$`
+  }
+  stage.labels {
+    values = {
+      zone     = "",
+      instance = "",
+      stream   = "",
+      service  = "",
+    }
+  }
+  stage.static_labels {
+    values = {
+      job  = "cpp_nodes",
+      lang = "cpp",
+    }
+  }
+
+  // 标准 muduo 行:解析时间戳 / 级别;版本 banner 等杂行原样保留、不打 level。
+  // muduo 只输出 TRACE/DEBUG/INFO/WARN/ERROR/FATAL 六种,LOG_SYSERR 实际按 ERROR 输出。
+  stage.match {
+    selector = `{job="cpp_nodes"} |~ "^\\d{8} \\d{2}:\\d{2}:\\d{2}\\.\\d{6} +\\d+ (TRACE|DEBUG|INFO|WARN|ERROR|FATAL) "`
+
+    stage.regex {
+      expression = `^(?P<ts>\d{8} \d{2}:\d{2}:\d{2}\.\d{6}) +(?P<tid>\d+) (?P<level>[A-Z]+) `
+    }
+    // 行尾的上下文后缀(docs/design/distributed-tracing.md §5.1、§9.1):
+    //   ... - node.cpp:366 [ctx trace_id=<32 位> span_id=<16 位> player_id=<id>]
+    // 缺哪样就省哪样,两样都没有就没有这段。trace 与玩家分两条正则取:正则整条匹配才写取值,
+    // 所以只在真有值时写结构化元数据,不写空串。锚定在整条末尾:多行消息的后缀跟在最后一行之后,合并后仍在末尾。
+    stage.regex {
+      expression = `\[ctx trace_id=(?P<trace_id>[0-9a-f]{32}) span_id=(?P<span_id>[0-9a-f]{16})(?: player_id=\d+)?\]\s*$`
+    }
+    stage.regex {
+      expression = `\[ctx(?: trace_id=[0-9a-f]{32} span_id=[0-9a-f]{16})? player_id=(?P<player_id>\d+)\]\s*$`
+    }
+    stage.timestamp {
+      source            = "ts"
+      format            = "20060102 15:04:05.000000"
+      location          = "Asia/Shanghai"
+      action_on_failure = "fudge"
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ ToLower .Value }}`
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+    stage.structured_metadata {
+      values = {
+        tid       = "",
+        trace_id  = "",
+        span_id   = "",
+        player_id = "",
+      }
+    }
+  }
+
+  // gRPC / abseil 自己写到 stderr 的行,例如:
+  //   E0913 07:40:56.694940   52672 chttp2_transport.cc:1425] ipv4:127.0.0.1:53000: Received a GOAWAY ...
+  // 首字母是级别(E=error W=warn I=info F=fatal);时间是 UTC 且不带年份,年份取采集时的当年。
+  stage.match {
+    selector = `{job="cpp_nodes"} |~ "^[EWIF]\\d{4} \\d{2}:\\d{2}:\\d{2}\\.\\d{6} +\\d+ "`
+
+    stage.regex {
+      expression = `^(?P<glog_level>[EWIF])(?P<glog_md>\d{4}) (?P<glog_time>\d{2}:\d{2}:\d{2}\.\d{6}) +(?P<tid>\d+) `
+    }
+    // 补年份:行里的月日比今天晚,说明只能是去年的行(跨年那几秒、跨年后补读、
+    // 或 run/logs 里留着去年的旧文件)。直接用当年会得到未来时间,Loki 以 400 拒收,
+    // 而 loki.write 对 4xx 不重试,这批日志会被直接丢掉。
+    stage.template {
+      source   = "glog_ts"
+      template = `{{ if gt .glog_md (now | date "0102") }}{{ sub (now | date "2006" | atoi) 1 }}{{ else }}{{ now | date "2006" }}{{ end }}{{ .glog_md }} {{ .glog_time }}`
+    }
+    stage.timestamp {
+      source            = "glog_ts"
+      format            = "20060102 15:04:05.000000"
+      location          = "UTC"
+      action_on_failure = "fudge"
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ if eq .glog_level "E" }}error{{ else if eq .glog_level "W" }}warn{{ else if eq .glog_level "F" }}fatal{{ else }}info{{ end }}`
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+    stage.structured_metadata {
+      values = { tid = "" }
+    }
+  }
+
+  // librdkafka 自己写到 stderr 的行,例如:
+  //   %3|1789614115.711|ERROR|rdkafka#consumer-1| [thrd:...]: ... Connect to ipv6#[::1]:9092 failed
+  // 开头的 %N 是 syslog 级别:0-3 = error,4 = warn,5-6 = info,7 = debug;紧跟的是 epoch 秒。
+  // Kafka 连不上时这里会刷一大批 ERROR,不打 level 的话错误面板一条都统计不到。
+  stage.match {
+    selector = `{job="cpp_nodes"} |~ "^%[0-7]\\|[0-9]+\\.[0-9]+\\|"`
+
+    stage.regex {
+      expression = `^%(?P<rdk_sev>[0-7])\|(?P<rdk_epoch_sec>\d+)\.\d+\|`
+    }
+    stage.timestamp {
+      source            = "rdk_epoch_sec"
+      format            = "Unix"
+      action_on_failure = "fudge"
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ if le .rdk_sev "3" }}error{{ else if eq .rdk_sev "4" }}warn{{ else if eq .rdk_sev "7" }}debug{{ else }}info{{ end }}`
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+  }
+
+  // muduo 断言失败(节点崩溃时才有),例如:
+  //   Assertion failed: ch != channels_.end(), file ...\WindowsPollPoller.cc, line 68
+  // 这行没有时间戳,时间只能取 Alloy 的读取时刻;级别按 fatal 记,免得崩溃原因混在无级别的行里。
+  stage.match {
+    selector = `{job="cpp_nodes"} |~ "^Assertion failed: "`
+
+    stage.static_labels {
+      values = { level = "fatal" }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 3. Java(Spring Boot:gateway_node / config_node / sa-token demo)
+//    文件:run/logs/java/*.log、run/logs/game-launcher/<时间戳>/gateway.*.log、run/logs/sa_token.log
+//    两种行都认:
+//      A. JSON(application.yaml 打开 logging.structured.format.console=logstash 后):
+//         {"@timestamp":"...","@version":"1","message":"...","logger_name":"...",
+//          "thread_name":"main","level":"INFO","level_value":20000}
+//      B. Spring Boot 默认文本:
+//         2026-09-05T02:13:53.989-04:00  INFO 26768 --- [gateway-node] [ main] c.game.X : 消息
+//    堆栈续行(不以 { 或日期开头)并入上一条。
+// ---------------------------------------------------------------------------
+local.file_match "java" {
+  path_targets = [
+    { __path__ = "/host/run/logs/java/*.log" },
+    { __path__ = "/host/run/logs/game-launcher/*/gateway.*.log" },
+    { __path__ = "/host/run/logs/sa_token.log" },
+  ]
+  sync_period       = "5s"
+  ignore_older_than = "48h"
+}
+
+loki.source.file "java" {
+  targets    = local.file_match.java.targets
+  forward_to = [loki.process.java.receiver]
+
+  file_watch {
+    min_poll_frequency = "500ms"
+    max_poll_frequency = "2s"
+  }
+}
+
+loki.process "java" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.replace {
+    expression = `(\r)$`
+    replace    = ""
+  }
+
+  // 除了 JSON 行和 Spring Boot 文本行,这里还要认 Maven / JVM 自己的行头:
+  // sa_token.log 是 dev.bat 用 >> 追加写的,补读时整段读入,不认这些行头的话,
+  // 下一次启动的 Maven 输出会被并进上一次运行的最后一条日志,继承它的级别和日期。
+  stage.multiline {
+    firstline     = `^(\{|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}|WARNING: |\[(INFO|WARNING|ERROR)\] |Hibernate: |Download(ing|ed) from [^:]+: )`
+    max_wait_time = "2s"
+    max_lines     = 256
+  }
+
+  // 文件名 -> service(gateway / config_node / sa_token)
+  stage.regex {
+    source     = "filename"
+    expression = `/(?P<service>gateway|config_node|sa_token)[^/]*\.log$`
+  }
+  stage.labels {
+    values = { service = "" }
+  }
+  stage.static_labels {
+    values = {
+      job  = "java",
+      lang = "java",
+    }
+  }
+
+  // A. JSON 行
+  stage.match {
+    selector = `{job="java"} |~ "^\\{" |~ "\"level\":\"[A-Za-z]+\""`
+
+    stage.json {
+      expressions = {
+        ts     = `"@timestamp"`,
+        level  = "level",
+        logger = "logger_name",
+        thread = "thread_name",
+      }
+    }
+    stage.timestamp {
+      source            = "ts"
+      format            = "RFC3339Nano"
+      action_on_failure = "fudge"
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ ToLower .Value }}`
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+    stage.structured_metadata {
+      values = {
+        logger = "",
+        thread = "",
+      }
+    }
+  }
+
+  // A 的链路追踪字段(docs/design/distributed-tracing.md §3.2、§9.1):Micrometer Tracing 把 traceId / spanId
+  // 放进 MDC,logstash 格式把 MDC 写成顶层字段。只对真带了 traceId 的行取值,统一改名成 trace_id / span_id。
+  stage.match {
+    selector = `{job="java"} |~ "^\\{" |= "\"traceId\":\""`
+
+    stage.json {
+      expressions = {
+        trace_id = "traceId",
+        span_id  = "spanId",
+      }
+    }
+    stage.structured_metadata {
+      values = {
+        trace_id = "",
+        span_id  = "",
+      }
+    }
+  }
+
+  // B. Spring Boot 默认文本行
+  stage.match {
+    selector = `{job="java"} |~ "^\\d{4}-\\d{2}-\\d{2}T\\S+\\s+(TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\\s+\\d+\\s+---\\s"`
+
+    stage.regex {
+      expression = `^(?P<ts>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+(?:[+-]\d{2}:\d{2}|Z)?)\s+(?P<level>[A-Z]+)\s+(?P<pid>\d+)\s+---\s+(?:\[(?P<app>[^\]]*)\]\s+)?\[\s*(?P<thread>[^\]]*)\]\s+(?P<logger>\S+)\s*:\s`
+    }
+    stage.timestamp {
+      source            = "ts"
+      format            = "RFC3339Nano"
+      action_on_failure = "fudge"
+    }
+    stage.template {
+      source   = "level"
+      template = `{{ ToLower .Value }}`
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+    stage.structured_metadata {
+      values = {
+        logger = "",
+        thread = "",
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 说明:bin/logs/cpp_nodes/<node>.<utc时间>.<主机>.<pid>.log 是 muduo 自己滚动写的
+// 同一份内容(没有颜色码,但文件名里没有 zone / 实例信息)。为了不重复入库,
+// 这里只采集启动脚本重定向出来的 run/logs/cpp_nodes/*.stdout.log。
+// 如果某次节点不是用 tools/scripts/cpp_nodes.ps1 起的(没有 stdout 重定向),
+// 可以临时把下面这段取消注释,按 pid 区分实例:
+//
+// local.file_match "cpp_files" {
+//   path_targets      = [{ __path__ = "/host/bin/logs/cpp_nodes/*.log" }]
+//   sync_period       = "5s"
+//   ignore_older_than = "48h"
+// }
+// loki.source.file "cpp_files" {
+//   targets    = local.file_match.cpp_files.targets
+//   forward_to = [loki.process.cpp_files.receiver]
+// }
+// loki.process "cpp_files" {
+//   forward_to = [loki.write.local.receiver]
+//   stage.multiline {
+//     firstline = `^\d{8} \d{2}:\d{2}:\d{2}\.\d{6} +\d+ [A-Z]+ `
+//   }
+//   stage.regex {
+//     source     = "filename"
+//     expression = `/(?P<service>[a-z]+)\.\d{8}-\d{6}\.[^.]+\.(?P<pid>\d+)\.log$`
+//   }
+//   stage.labels {
+//     values = { service = "", pid = "" }
+//   }
+//   stage.static_labels {
+//     values = { job = "cpp_files", lang = "cpp" }
+//   }
+// }
+
+// ============================================================================
+// span(docs/design/distributed-tracing.md §10.3,阶段三):三种语言都经 OTLP 送到这里,尾部采样后存进 Tempo。
+//   C++ 节点:OTLP/HTTP(protobuf)→ 4318(bin/etc/base_deploy_config.yaml 的 Tracing.OtlpTracesEndpoint)
+//   Go 服务:go-zero 的 OTLP/gRPC → 4317(各服务 etc 的 Telemetry 段)
+//   Java:Spring Boot 的 OTLP/HTTP → 4318(application.yaml 的 management.otlp.tracing.endpoint)
+// 本机只有这一个 Alloy,一条 trace 的 span 都在这里,直接尾部采样。K8s 上分两级(节点级按 trace_id 分给网关级,
+// 网关级采样后写 Tempo,deploy/k8s/manifests/infra/pod-log-collector.yaml),下面的 tail_sampling 段与网关级逐字相同,
+// 两边一致由 tools/scripts/tests/k8s_log_collection_contract.tests.ps1 核对:改这里要同批改那边。
+// ============================================================================
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces = [otelcol.processor.tail_sampling.default.input]
+  }
+}
+
+// 尾部采样:命中任一条就留下整条 trace。decision_wait 与 num_traces 取组件默认值:
+// EnterGame 这类异步链,span 可能在根 span 结束十几秒后才到。
+otelcol.processor.tail_sampling "default" {
+  decision_wait = "30s"
+  num_traces    = 50000
+
+  policy {
+    name = "errors"
+    type = "status_code"
+
+    status_code {
+      status_codes = ["ERROR"]
+    }
+  }
+
+  policy {
+    name = "slow"
+    type = "latency"
+
+    latency {
+      threshold_ms = 1000
+    }
+  }
+
+  policy {
+    name = "sampled"
+    type = "probabilistic"
+
+    probabilistic {
+      sampling_percentage = 10
+    }
+  }
+
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}

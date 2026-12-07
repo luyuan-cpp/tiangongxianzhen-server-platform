@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="agones\agones_client_endpoint_source.h" />
+    <ClInclude Include="agones\agones_gameserver_lifecycle.h" />
+    <ClInclude Include="agones\agones_gameserver_status.h" />
+    <ClInclude Include="agones\agones_rest_client.h" />
+    <ClInclude Include="messaging\kafka\kafka_consumer.h" />
+    <ClInclude Include="messaging\kafka\kafka_partition_assign_policy.h" />
+    <ClInclude Include="messaging\kafka\kafka_manager.h" />
+    <ClInclude Include="messaging\kafka\kafka_producer.h" />
+    <ClInclude Include="messaging\kafka\kafka_producer_policy.h" />
+    <ClInclude Include="messaging\kafka\kafka_trace_header.h" />
+    <ClInclude Include="storage\redis_cluster\redis_cluster_client.h" />
+    <ClInclude Include="storage\redis_cluster\redis_cluster_topology.h" />
+    <ClInclude Include="storage\redis_cluster\redis_command_route.h" />
+    <ClInclude Include="storage\redis_cluster\redis_node_endpoint.h" />
+    <ClInclude Include="storage\redis_cluster\redis_reply_classifier.h" />
+    <ClInclude Include="storage\redis_cluster\redis_slot.h" />
+    <ClInclude Include="storage\redis_cluster\redis_slot_queues.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- librdkafka 的 C++ 包装层随本工程从源码编译,不链接预编译的 rdkafka++.dll。
+         那份 DLL 是 /MT(静态 CRT)Release 构建,std::string 布局与本地 Debug(IDL=2)不同,
+         跨边界传 std::string 会读到乱码参数、并让库把错误串写进本进程析构的字符串里,
+         造成堆损坏(表现为 gate/scene 启动静默卡死)。详见 kafka_consumer.h 顶部注释。
+         这些 TU 需要 LIBRDKAFKA_STATICLIB,否则 RD_EXPORT 会展开成 dllimport。 -->
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/ConfImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/ConsumerImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/HandleImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/HeadersImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/KafkaConsumerImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/MessageImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/MetadataImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/ProducerImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/QueueImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/RdKafka.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/TopicImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="../../../../third_party/librdkafka/src-cpp/TopicPartitionImpl.cpp">
+      <PreprocessorDefinitions>LIBRDKAFKA_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <!-- Agones SDK sidecar 适配(scene / battle 共用,集群外入口 D85)。libcurl 传输层只在
+         Linux 以 MMORPG_AGONES_CURL 编入;Windows 下 MakeDefaultHttpTransport() 返回 nullptr,
+         生命周期走 Disabled,因此本工程不链接也不包含 curl。 -->
+    <ClCompile Include="agones\agones_client_endpoint_source.cpp" />
+    <ClCompile Include="agones\agones_gameserver_lifecycle.cpp" />
+    <ClCompile Include="agones\agones_gameserver_status.cpp" />
+    <ClCompile Include="agones\agones_rest_client.cpp" />
+    <ClCompile Include="messaging\kafka\kafka_consumer.cpp" />
+    <ClCompile Include="messaging\kafka\kafka_manager.cpp" />
+    <ClCompile Include="messaging\kafka\kafka_producer.cpp" />
+    <ClCompile Include="storage\redis_cluster\redis_cluster_client.cpp" />
+    <ClCompile Include="storage\redis_cluster\redis_cluster_topology.cpp" />
+    <ClCompile Include="storage\redis_cluster\redis_command_route.cpp" />
+    <ClCompile Include="storage\redis_cluster\redis_reply_classifier.cpp" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{DCD4F63C-36D2-4639-83AC-DDB3FFC467C0}</ProjectGuid>
+    <RootNamespace>infra</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>infra</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings"></ImportGroup>
+  <ImportGroup Label="Shared"></ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>../../../../lib/</OutDir>
+    <IntDir>../../../../build/cpp/intermediate/lib/$(ProjectName)/</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;NOMINMAX;GOOGLE_CHECK_EQ=ABSL_CHECK_EQ;GOOGLE_LOG=ABSL_LOG;GOOGLE_DCHECK=ABSL_DCHECK;_SILENCE_ALL_CXX23_DEPRECATION_WARNINGS;YAML_CPP_STATIC_DEFINE;_WIN32_WINNT=0x0A00</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>../../../../third_party/boost/;./;../../../../third_party/muduo/;../../../../third_party/redis/;../../../../third_party/redis/deps/;../../../../third_party/muduo/contrib/windows/include;../../../../third_party/protobuf/src/;../../../../third_party/abseil-cpp/;../../../../third_party/yaml-cpp/include/;../../../../third_party/xxhash/;../../../../third_party/librdkafka/src-cpp/;../common/;../../../../third_party/zlib/;../../../generated/;../../../../third_party/;../;../config/;../../;../core/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DisableSpecificWarnings>4200;4819;4146;4244;4267;4018;</DisableSpecificWarnings>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <AdditionalOptions>/bigobj /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <EnableParallelCodeGeneration>false</EnableParallelCodeGeneration>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;NOMINMAX;GOOGLE_CHECK_EQ=ABSL_CHECK_EQ;GOOGLE_LOG=ABSL_LOG;GOOGLE_DCHECK=ABSL_DCHECK</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>../third_party/;../third_party/boost/;./;../third_party/protobuf/src/;../third_party/zlib/;../third_party/muduo/;../third_party/mysql/include/;../third_party/redis/;../third_party/muduo/contrib/windows/include;../third_party/sol2/include/;../third_party/lua/src/;../third_party/redis/deps/;src/pb/pbc/common_proto/;src/pb/pbc/logic_proto/;../third_party/abseil-cpp/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DisableSpecificWarnings>4200;4819;4146</DisableSpecificWarnings>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <AdditionalOptions>/bigobj /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENTT_ID_TYPE=uint64_t;NOMINMAX;GOOGLE_CHECK_EQ=ABSL_CHECK_EQ;GOOGLE_LOG=ABSL_LOG;GOOGLE_DCHECK=ABSL_DCHECK;_SILENCE_ALL_CXX23_DEPRECATION_WARNINGS;YAML_CPP_STATIC_DEFINE;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>../../../../third_party/boost/;./;../../../../third_party/muduo/;../../../../third_party/redis/;../../../../third_party/redis/deps/;../../../../third_party/muduo/contrib/windows/include;../../../../third_party/protobuf/src/;../../../../third_party/abseil-cpp/;../../../../third_party/yaml-cpp/include/;../../../../third_party/xxhash/;../../../../third_party/librdkafka/src-cpp/;../common/;../../../../third_party/zlib/;../../../generated/;../../../../third_party/;../;../config/;../../;../core/;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalOptions>/bigobj /utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets"></ImportGroup>
+</Project>

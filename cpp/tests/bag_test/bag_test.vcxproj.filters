@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="bag_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="bag_remove_exact_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="bag_instance_data_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="bag_selection_order_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_store_client_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="bag_java_parity_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="bag_temporary_retrieve_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="bag_space_freed_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_equip_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_equip_target_slot_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_equip_v1_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_equipment_craft_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_craft_quality_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_equipment_material_reward_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_mystery_merchant_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="client_request_ledger_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="afk_pass_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_spirit_shop_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_travel_pass_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_appearance_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_rename_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="player_equip_attribute_test.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Include">
+      <UniqueIdentifier>{43a4fce5-b484-4063-addf-8d468066a973}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source">
+      <UniqueIdentifier>{5f3fffc6-c25e-4376-b911-251d3222cb4c}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="player_battle_settlement_test.cpp" />
+    <ClCompile Include="battle_freeze_hold_test.cpp" />
+    <ClCompile Include="item_hold_test.cpp" />
+    <ClCompile Include="mail_outbox_test.cpp" />
+    <ClCompile Include="player_mission_system_test.cpp" />
+    <ClCompile Include="player_activity_schedule_test.cpp" />
+    <ClCompile Include="player_activity_system_test.cpp" />
+    <ClCompile Include="player_feature_persistence_test.cpp" />
+    <ClCompile Include="persist_round_trip_test.cpp" />
+    <ClCompile Include="player_item_gain_block_test.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="scene_spawn_test.cpp" />
+    <ClCompile Include="player_save_cost_test.cpp" />
+    <ClCompile Include="player_save_metrics_test.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="space_freed_recorder_for_test.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

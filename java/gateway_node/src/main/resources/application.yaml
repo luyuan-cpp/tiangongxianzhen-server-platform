@@ -1,0 +1,246 @@
+# Gateway Node Service
+server:
+  port: 8081
+
+spring:
+  application:
+    name: gateway-node
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  datasource:
+    # 2026-10-16:URL 末尾的 connectTimeout / socketTimeout(毫秒)是 Connector/J 的连接级超时,K8s ConfigMap 从这里镜像
+    # (k8s_deploy.ps1 读本键的查询串,缺一项即生成失败;契约测试钉住两边一致)。理由见下面 hikari 段的 2026-10-16 补注(续)。
+    url: jdbc:mysql://localhost:3306/mmorpg?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&connectTimeout=3000&socketTimeout=10000
+    username: ${MMORPG_SQL_USERNAME}
+    password: ${MMORPG_SQL_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 连接池显式配置(2026-10-12 G2b;数值待压测确认)。不写时是 Hikari 默认:maximumPoolSize=10,minimumIdle 缺省
+    # 等于 maximumPoolSize —— 每个副本恒开 10 条,K8s 上每 zone 2 副本 = 20 条,计入所有 zone 共用的那台 MySQL 的总账。
+    # 用量:服务器列表与公告每次请求查一次(ServerListService / AnnouncementService,不缓存),准入状态按 zone 缓存 1s
+    # (AssignGateService),健康探测每 5s 一次 findAll(ZoneHealthProbeService),管理接口偶发;都是单表小查询。
+    # 5 条按每次 1–2ms 推算每副本约 2500–5000 QPS(推算,未实测)。minimum-idle 2:空闲时不白占 5 条。
+    # K8s ConfigMap(tools/scripts/k8s_deploy.ps1 New-JavaSvcConfigMapYaml)镜像这两个值,契约测试钉住两边一致。
+    # connection-timeout(2026-10-15,G2b §10 #5 定为 3000 毫秒):取不到连接时最多等多久。不写是 Hikari 默认 30s ——
+    # MySQL 不可达时每个碰库的请求占住一个 Tomcat 线程 30s,每秒约 7 个这样的请求就能占满 200 个线程。3s 把这个阈值抬高约
+    # 10 倍,但消除不了连锁;根治是 K8s 上探针走独立管理端口(见下面 management 段注释)。Hikari 把 0 当成无限等、低于 250 拒启,
+    # 部署侧镜像时按下限 250 核对。同样由 ConfigMap 镜像、契约测试与 GatewayDataSourcePoolConfigTest 钉住。
+    # 2026-10-15 更正:上面「服务器列表与公告每次请求查一次(不缓存)」对服务器列表已过时 —— ServerListService 改为 zone_config
+    # 行 1s 短缓存,过期瞬间的并发请求合并成一次 findAll,查库失败不缓存(G2b §9 第 7 条);公告仍每次查库。
+    # 2026-11-12 更正:上面「健康探测每 5s 一次 findAll」已过时 —— 健康探测改读 etcd 里的汇总,不查库;后台查库的是本副本负责的区
+    # (gateway.home-zone-ids,K8s 上只有本区)的三个定时任务,各按主键点查一行:ZoneHealthPublisher 与 ZonePolicyPublisher 每 5 秒、
+    # RoleCapacityGuard 每 10 秒。
+    # 2026-10-16 补注:合并查库时等待方的时间预算 ServerListService.ZONE_ROWS_LOAD_WAIT_MILLIS 与本段 connection-timeout
+    # 同口径写死 3000(Hikari 把 0 当无限等,不能直接照搬),改 connection-timeout 时同步改它。connection-timeout 只限取连接:
+    # 两份 JDBC URL(这里与 K8s ConfigMap)都没配 socketTimeout、也没配查询超时,已取到连接后的查询本身没有上限,登记为后续。
+    # 2026-10-16 补注(续):已补。URL 带 socketTimeout=10000:单次 socket 读最多等 10s,半开 TCP、zone_config 上的 MDL 排队时
+    # 查库方 10s 后以通信异常失败、连接被丢弃,ServerListService / AssignGateService 的合并查询随之摘掉在途 future;此前要等内核
+    # 重传放弃(约 15 分钟)或 keepalive(约 2 小时),这期间该副本上同 zone 的准入与 server-list 请求全部 3s 后回 5xx。取 10s:
+    # 网关的语句都是单表小查询(毫秒级),10s 留足余量;代价是管理接口的写若在行锁 / MDL 上等超过 10s,会以通信异常回 5xx,
+    # 而不是等到 innodb_lock_wait_timeout(默认 50s)——管理写偶发、可重试,接受。connectTimeout=3000 与 connection-timeout
+    # 同口径,限住池补连接时的 TCP 建连(Connector/J 默认 0 = 交给操作系统,约 2 分钟)。改值时 ConfigMap 自动跟随。
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 2
+      connection-timeout: 3000
+      # 池名固定为 gateway(2026-11-05):Hikari 指标 hikaricp_connections_*{pool=...} 按它分组,告警写死这个值
+      # (deploy/k8s/mysql-connection-alerts.yaml 的 sql-pool.gateway 组);缺省是 HikariPool-1,会随池的创建顺序变。
+      pool-name: gateway
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  # 后台定时任务的线程数(2026-11-12)。Spring 缺省只有 1 个调度线程,全部 @Scheduled 任务排队跑:一个任务卡在自己的依赖上
+  # (问 login 最坏 6 秒、查库最坏 10 秒、etcd 整段读最坏 5 秒),别的任务全被拖住。健康汇总的发布者每拍续一次 etcd 租约
+  # (ZoneHealthPublisher,租约 15 秒),被拖过头记录就随租约消失,全部网关把这个区显示成「不知道」。
+  # 取值 = 任务数,每个任务各有线程可用(同一个任务仍然一次只跑一个):LoginNodeDiscovery、ZoneHealthProbeService、
+  # ZoneHealthPublisher、ZonePolicyPublisher、RoleCapacityGuard。加定时任务时同步加大,ScheduledTaskThreadsTest 钉住「不少于任务数」。
+  task:
+    scheduling:
+      pool:
+        size: 5
+
+# etcd
+etcd:
+  endpoints:
+    - http://127.0.0.1:2379
+  dial-timeout-ms: 5000
+
+# Gate assignment
+gate:
+  token-secret: "change-me-in-production-use-a-strong-random-key"
+  token-ttl-seconds: 300
+  discovery-timeout-ms: 5000
+  rate-limit:
+    # Master switch — leave OFF until ops verifies the token-bucket Lua (RedisRateLimitStore) against staging Redis.
+    enabled: false
+    zone-default-rps: 500
+    zone-default-burst: 1000
+    ip-rps: 5
+    ip-burst: 20
+    account-cooldown-ms: 5000
+    # 排队提示(波次未开、区桶空)的 retry_after_ms = max(下限, 原始等待) + [0, 抖动) 的随机量(2026-11-19)。
+    # 区桶补到一个令牌往往只要 1~2ms,原样下发等于让排队的人紧循环重试同一个 rl:zone:<id> 键;下限必须为正。
+    queue-retry-min-ms: 2000
+    queue-retry-jitter-ms: 2000
+    # 区桶空时 IP 桶扣多少(千分之一令牌,0~1000):100 = 0.1 个。0 = 全额退还(不守提示的单个 IP 可以无限速刷区桶)。
+    queue-retry-ip-cost-milli: 100
+    # Per-zone overrides example (commented):
+    # zone-overrides:
+    #   1: { rps: 2000, burst: 5000 }
+    wave:
+      enabled: false
+      # Wave clock baseline; 0 = use gateway boot time.
+      start-epoch-sec: 0
+      schedule: []
+      # Example for an open-server day:
+      # schedule:
+      #   - { offset-sec: 0,   allow-zones: [1, 2] }
+      #   - { offset-sec: 30,  allow-zones: [3, 4] }
+      #   - { offset-sec: 120, allow-zones: [-1] }   # -1 = all zones
+
+# go-zero login.rpc client
+#
+# Multi-zone stress 2026-05: each zone runs its own login.rpc instance with
+# ListenOn shifted by (zone-1)*1000. dev start-zones launches:
+#   z1_login = 127.0.0.1:53000 (base 53000 + 0)
+#   z2_login = 127.0.0.1:54000 (base 53000 + 1000)
+#   z3_login = 127.0.0.1:55000 (base 53000 + 2000)
+#
+# Endpoint syntax: "<zoneId>=host:port" pins the channel to a zone (used by
+# AssignGate / Login / queue-status, all of which know their target zone).
+# Bare "host:port" only joins the round-robin pool used by RefreshToken because
+# its token currently carries no zone. Login / AssignGate / queue-status require
+# an exact tagged mapping and fail before network I/O when it is missing.
+#
+# Why zone-pinning matters: each go-zero login.rpc only watches its own zone's
+# gate registrations in etcd. A round-robin client misroutes 2-in-3
+# AssignGate calls to a wrong-zone instance and gets "no gate available for
+# requested zone" — see docs/stress/stress-3zone-2026-05-23-postmortem.md §I.
+# 多节点自动发现(2026-08):discovery-enabled=true 时,网关每
+# discovery-interval-ms 从 etcd 拉 LoginNodeService.rpc/ 的注册,按 zone
+# 建立动态 channel 池(同 zone 多实例轮询,重试自动换实例);上面的静态
+# endpoints 只作为「etcd 里查不到该 zone」时的兜底,新增 zone / login
+# 扩缩容不再需要改这份配置或重启网关。
+login:
+  grpc:
+    endpoints: "1=127.0.0.1:53000,2=127.0.0.1:54000,3=127.0.0.1:55000"
+    timeout-ms: 3000
+    retry: 1
+    discovery-enabled: true
+    discovery-interval-ms: 5000
+
+# Zone health probe
+zone-probe:
+  interval-ms: 5000
+  # 探测失败时只在此 TTL 内提供最近一次完整成功快照；冷启动与过期快照
+  # 都显式返回 UNKNOWN，不能伪装成全区 DOWN/维护。
+  # 2026-11-11 起它同时是健康汇总发布者的 etcd 租约时长(LeasedEtcdWriter),必须不小于 interval-ms 的两倍,否则拒绝启动。
+  status-ttl-ms: 15000
+  # (2026-11-12 删掉 gate-stale-threshold-seconds:从没有代码读它。gate 停写由 login 按 etcd 版本判,见 go/shared/gatepick。)
+
+# 本副本负责的区(2026-11-11,服务器缺口清单第 29 条;HomeZoneProperties)。替某个区往共享存储发布东西的组件
+# (健康汇总、区服策略,都写 etcd)只发布这些区,每个区的写入方只有本区的网关副本。这里是本机缺省:
+# 一个网关进程服务本机全部区,与上面 login.grpc.endpoints 的三个区一致。K8s 的网关 ConfigMap 写 [<本 zone>],
+# 列表整体替换这一段。区号必须为正且不重复,否则拒绝启动。写成块式序列:部署脚本与契约测试的 YAML 拍平只认块式。
+gateway:
+  home-zone-ids:
+    - 1
+    - 2
+    - 3
+
+# 客户端热更检查(POST /api/hotfix-check)。按客户端上报的 platform 配发布线,没配的平台回「不用更新」。
+# 配错(版本号不是数字段、min-version 高于 latest-version、缺 patch-url)拒绝启动。低于 min-version 的客户端强制更新。
+# hotfix:
+#   platforms:
+#     android:
+#       latest-version: "1.2.3"
+#       min-version: "1.2.0"
+#       patch-url: "https://cdn.example.com/patch/android/1.2.3.zip"
+#       changelog: "修复若干问题"
+
+# Admin API security
+# api-key 只挂给后台(java/gm_admin)工作负载:写操作还要带后台从登录会话填的 X-Admin-Operator(AdminApiKeyFilter)。
+# machine-key 是配置表发布 / 回滚(go/table_sync/cmd/table-bundle)的机器口令:只能访问 /admin/tables/**,操作人必须是 table-bundle;
+# 留空就不开这条路,两把口令相同则拒绝启动(docs/design/admin-identity-and-dual-control.md §8 批 6)。
+admin:
+  api-key: "change-me-in-production"
+  machine-key: ""
+
+# 官方通行证(Casdoor)回调入口 POST /internal/passport/events 的共享密钥(docs/design/official-passport-registration.md §3.7):
+# 至少 32 字节,与通行证回调的 X-Passport-Webhook-Secret 请求头同一个值;K8s 由 k8s_deploy.ps1 的工作负载密钥目录
+# (gateway-passport-webhook)经 Secret 注入同名环境变量。留空 = 入口关着(回 404),改密 / 封禁只在登录与刷新时生效。
+passport:
+  webhook-secret: ${MMORPG_GATEWAY_PASSPORT_WEBHOOK_SECRET:}
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  # K8s 探针分组。/actuator/health 是**复合**健康:classpath 上有 JPA 与 Redis,它会把 db、redis
+  # 两个指示器一起算进去。三个探针都打它的话,所有副本共享的 MySQL 或 Redis 一挂,每个网关副本
+  # 同时 NotReady 并被 liveness 反复杀 —— replicas 2 对最常见的故障形态完全失效,还叠加重启风暴。
+  # 所以单独开两个分组,都**不含外部依赖**:
+  #   liveness  只回答「进程本身还活着吗」,外部系统的死活与是否该重启本进程无关;
+  #   readiness 只回答「应用完成启动、可以接流量了吗」。共享依赖放进来 = 一挂全体下线、Service 后面
+  #             一个端点都不剩;留在外面则 MySQL 故障时 assign-gate 自己回 5xx,恢复后立即可用。
+  #             Redis 更不该进来:网关只拿它做限流(gate.rate-limit 默认关,且 fail-open)。
+  # /actuator/health 保持原样不动:本机 start_game.ps1 与人工排障仍靠它看 db / redis 的真实状态。
+  # probes.enabled 显式写 true:Spring 只在检测到 K8s 环境时才自动开,写死后本机也能 curl 到这两个端点。
+  # 管理端口(2026-10-15):K8s 的 gateway ConfigMap 写 management.server.port: 8082,三个探针打 8082
+  # (deploy/k8s/manifests/java-svc/gateway.yaml)。actuator 因此用独立的连接器与线程池:MySQL 慢 / 不可达、Redis 卡住或
+  # 被不限流的端点刷时,业务线程耗尽不再连带 liveness 超时、把所有副本一起杀掉。这里(jar 内)刻意不写:本机只跑一个进程、
+  # 没有 liveness,start_game.ps1 与排障文档都按 8081 取 /actuator/health,改端口只会把它们弄坏。
+  # 代价:探针不再反映业务连接器是否还能接新连接 —— 业务线程卡死时 liveness 仍是 UP,要靠日志与上游错误率发现。
+  # 2026-10-16 补注:readiness 同理 —— 业务线程被占满或卡死时这个副本仍是 Ready,不会被摘流;gateway 目前不导出指标、也没有
+  # 错误率告警,「上游错误率」尚无落地手段。K8s 上的发现与处置见 deploy/k8s/README.md「gateway 探针、管理端口与回退口径」2026-10-16 补注。
+  # 2026-11-05 更正:K8s 上已导出指标 —— gateway ConfigMap 在管理端口 8082 上把 prometheus 加进 exposure,
+  # Pod 模板按 prometheus.io/* 注解抓 /actuator/prometheus(Hikari 连接池、HTTP 服务端请求计时等 Micrometer 指标)。
+  # 这里(jar 内)仍只暴露 health,info:本机业务端口 8081 不出指标。错误率告警仍未写。
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState
+  # 链路追踪(2026-11-11,docs/design/distributed-tracing.md §3.4、§7):头部采样一律采,Spring Boot 默认只采 0.1。
+  # 公网 HTTP 入口不接受客户端带来的 trace 头,由 UntrustedTraceHeaderFilter 在观测过滤器之前藏掉,每个请求都开新根。
+  tracing:
+    sampling:
+      probability: 1.0
+  # span 导出(阶段三,设计 §10.3):Spring Boot 自带的 OTLP/HTTP 导出器发本机 Alloy(deploy/docker-compose.observability.yml),
+  # Alloy 尾部采样后存进 Tempo。Alloy 没起时导出器丢批并打 WARN,不影响业务;不想导出就设
+  # management.otlp.tracing.export.enabled=false。K8s 上由 gateway ConfigMap 重写成本节点 Alloy 的地址(k8s_deploy.ps1)。
+  otlp:
+    tracing:
+      endpoint: http://127.0.0.1:4318/v1/traces
+
+# 日志:控制台按 logstash 风格输出一行一条 JSON(@timestamp / level / logger_name /
+# thread_name / message / stack_trace),与 Go 侧 go-zero 的 JSON 一致,由
+# deploy/observability/alloy/config.alloy 采进 Loki(见 docs/ops/grafana-loki-local-logs.md)。
+# 想临时恢复人类可读的文本格式:启动时加 --logging.structured.format.console=
+logging:
+  structured:
+    format:
+      console: logstash
+# CI smoke: this trailing comment exists only to dirty the file enough
+# to fire .github/workflows/login-path-tests.yml on a verification PR.
+# It can be reverted before merge — content is documentation-only.
+
+# 每boot独立NORMAL主体；启动grant缺失时拒启。
+mmorpg:
+  run-mode: ${MMORPG_RUN_MODE:prod}
+  sql:
+    # tidb | mysql(AuthorityDataSource.Backend.resolve):mysql 是 MySQL 主从省钱档,每条物理连接核对端是可写的 MySQL 主库。
+    backend: ${MMORPG_SQL_BACKEND:tidb}
+    # 只对 tidb 档有意义;false 关掉 TiDB 强会话核验,只许 run-mode dev / test。
+    require-tidb: ${MMORPG_SQL_REQUIRE_TIDB:true}

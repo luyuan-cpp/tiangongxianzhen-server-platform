@@ -1,0 +1,14 @@
+{
+ "data": [
+  {
+   "contribution_gain": 20,
+   "cost_amount": 10000,
+   "currency_type": 0,
+   "daily_limit": 3,
+   "funds_gain": 2000,
+   "id": 1,
+   "min_guild_level": 1,
+   "name": "随缘银两添香"
+  }
+ ]
+}

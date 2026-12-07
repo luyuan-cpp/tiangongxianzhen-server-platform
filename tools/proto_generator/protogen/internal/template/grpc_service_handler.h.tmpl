@@ -1,0 +1,32 @@
+#pragma once
+
+#include <memory>
+#include <string_view>
+#include <muduo/net/EventLoop.h>
+#include "muduo_grpc/method_table.h"
+#include "network/grpc_unary_call.h"
+{{.PbInclude}}{{.IncludesCode}}
+
+// 由 proto 工具生成 {{.Service}} 的 gRPC 服务端骨架(muduo_grpc,docs/design/grpc-muduo-transport.md §15);自定义代码只写在守护段内。
+// 全部在节点 EventLoop 线程执行,不创建线程。每个 RPC:解析请求 → <M>()(守护段 grpc.<M>.guard)→ Handle<M>(同步)→ 回包。
+// 守护段:同步拒绝写 `call->Reject(status); return;`;异步决定时先发起异步操作再 `return;`,在回调里调
+// `call->Proceed()` 或 `call->Reject(...)`。回调只捕获 call 与 weak 引用,不得捕获 this(AGENTS §11.7)。
+// 要活到业务完成的对象(如 Agones 许可)作为回调参数,活到 Proceed() 返回即可(Handle* 同步)。不得阻塞;业务错误经响应字段返回。
+class {{.Service}}Impl final : public muduo_grpc::Service
+{
+public:
+    explicit {{.Service}}Impl(muduo::net::EventLoop& loop);
+{{.PublicCode}}
+
+    // 方法表(按 :path 精确路由)。处理函数捕获 this:本对象必须活过注册它的 Node。
+    void RegisterMethods(muduo_grpc::MethodTable& table) override;
+{{range .Methods}}
+    static constexpr std::string_view k{{.Method}}Path = "{{grpcServerMethodPath .}}";{{end}}
+
+private:{{range .Methods}}
+    using {{.Method}}Call = GrpcUnaryCall<{{.CppRequest}}, {{.CppResponse}}>;{{end}}{{range .Methods}}
+    void {{.Method}}(const std::shared_ptr<{{.Method}}Call>& call);{{end}}{{range .Methods}}
+    static void Handle{{.Method}}(const {{.CppRequest}}* request{{handleResponseParam .}});{{end}}
+    muduo::net::EventLoop& loop;
+{{.PrivateCode}}
+};

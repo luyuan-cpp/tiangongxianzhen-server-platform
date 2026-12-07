@@ -1,0 +1,91 @@
+{# go_config_fk.go.j2 -- foreign key cross-table lookup helpers #}
+package table
+
+import (
+    pb "{{ proto_import_path }}"
+)
+
+// ---------------------------------------------------------------------------
+// Foreign key helpers for {{ sheetname }}Table
+// ---------------------------------------------------------------------------
+{% for col in table.foreign_key_columns %}
+{% if col.is_repeated %}
+
+// Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Rows resolves {{ sheetname }}.{{ col.name }}[] -> {{ col.foreign_key.target_table }} rows.
+func Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Rows(row *pb.{{ sheetname }}Table) []*pb.{{ col.foreign_key.target_table }}Table {
+    var result []*pb.{{ col.foreign_key.target_table }}Table
+    for _, id := range row.{{ to_go_proto_field(col.name) }} {
+        if r, ok := {{ col.foreign_key.target_table }}TableManagerInstance.FindById(id); ok {
+            result = append(result, r)
+        }
+    }
+    return result
+}
+
+{# 主键可重复的表没有「按 id 拿一行」的语义,不生成 *ById 便利函数;调用方先自己 FindAllById 再逐行调上面那个版本。 #}
+{% if not table.multi_primary_key %}
+// Get{{ sheetname }}{{ to_go_proto_field(col.name) }}RowsById resolves {{ sheetname }}.{{ col.name }}[] -> {{ col.foreign_key.target_table }} rows (by {{ sheetname }} id).
+func Get{{ sheetname }}{{ to_go_proto_field(col.name) }}RowsById(tableId uint32) []*pb.{{ col.foreign_key.target_table }}Table {
+    row, ok := {{ sheetname }}TableManagerInstance.FindById(tableId)
+    if !ok {
+        return nil
+    }
+    return Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Rows(row)
+}
+{% endif %}
+{% else %}
+
+// Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Row resolves {{ sheetname }}.{{ col.name }} -> {{ col.foreign_key.target_table }} row.
+func Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Row(row *pb.{{ sheetname }}Table) (*pb.{{ col.foreign_key.target_table }}Table, bool) {
+    return {{ col.foreign_key.target_table }}TableManagerInstance.FindById(row.{{ to_go_proto_field(col.name) }})
+}
+
+{# 主键可重复的表没有「按 id 拿一行」的语义,不生成 *ById 便利函数;调用方先自己 FindAllById 再逐行调上面那个版本。 #}
+{% if not table.multi_primary_key %}
+// Get{{ sheetname }}{{ to_go_proto_field(col.name) }}RowById resolves {{ sheetname }}.{{ col.name }} -> {{ col.foreign_key.target_table }} row (by {{ sheetname }} id).
+func Get{{ sheetname }}{{ to_go_proto_field(col.name) }}RowById(tableId uint32) (*pb.{{ col.foreign_key.target_table }}Table, bool) {
+    row, ok := {{ sheetname }}TableManagerInstance.FindById(tableId)
+    if !ok {
+        return nil, false
+    }
+    return Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Row(row)
+}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% for col in table.group_foreign_key_columns %}
+
+// Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Rows resolves {{ sheetname }}.{{ col.name }}[] -> {{ col.group_foreign_key.target_table }} rows.
+func Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Rows(row *pb.{{ sheetname }}Table) []*pb.{{ col.group_foreign_key.target_table }}Table {
+    var result []*pb.{{ col.group_foreign_key.target_table }}Table
+    for _, id := range row.{{ to_go_proto_field(col.name) }} {
+        if r, ok := {{ col.group_foreign_key.target_table }}TableManagerInstance.FindById(id); ok {
+            result = append(result, r)
+        }
+    }
+    return result
+}
+
+{# 主键可重复的表没有「按 id 拿一行」的语义,不生成 *ById 便利函数;调用方先自己 FindAllById 再逐行调上面那个版本。 #}
+{% if not table.multi_primary_key %}
+// Get{{ sheetname }}{{ to_go_proto_field(col.name) }}RowsById resolves {{ sheetname }}.{{ col.name }}[] -> {{ col.group_foreign_key.target_table }} rows (by {{ sheetname }} id).
+func Get{{ sheetname }}{{ to_go_proto_field(col.name) }}RowsById(tableId uint32) []*pb.{{ col.group_foreign_key.target_table }}Table {
+    row, ok := {{ sheetname }}TableManagerInstance.FindById(tableId)
+    if !ok {
+        return nil
+    }
+    return Get{{ sheetname }}{{ to_go_proto_field(col.name) }}Rows(row)
+}
+{% endif %}
+{% endfor %}
+
+// ---------------------------------------------------------------------------
+// Reverse FK (HasMany): find source rows by FK column value
+// ---------------------------------------------------------------------------
+{% for col in table.foreign_key_columns if not col.is_repeated %}
+
+// Find{{ sheetname }}RowsBy{{ to_go_proto_field(col.name) }} returns all {{ sheetname }} rows whose {{ col.name }} == key.
+func Find{{ sheetname }}RowsBy{{ to_go_proto_field(col.name) }}(key {{ to_go_type(col.data_type) }}) []*pb.{{ sheetname }}Table {
+    return {{ sheetname }}TableManagerInstance.GetBy{{ to_go_proto_field(col.name) }}(key)
+}
+{% endfor %}

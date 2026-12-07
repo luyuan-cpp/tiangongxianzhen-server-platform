@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="battle_table_fingerprint_test.cpp" />
+    <ClCompile Include="battle_replay_recorder_test.cpp" />
+    <ClCompile Include="turn_battle_engine_test.cpp" />
+    <ClCompile Include="buff_event_test.cpp" />
+    <ClCompile Include="modern_skill_test.cpp" />
+    <ClCompile Include="equipment_v1_battle_test.cpp" />
+    <ClCompile Include="skill_trigger_test.cpp" />
+    <ClCompile Include="growing_passive_skill_test.cpp" />
+    <ClCompile Include="player_revive_rule_test.cpp" />
+    <ClCompile Include="attribute_allocation_rules_test.cpp" />
+    <ClCompile Include="equip_attribute_rules_test.cpp" />
+    <ClCompile Include="combat_damage_rules_test.cpp" />
+    <ClCompile Include="table_battle_data_provider_test.cpp" />
+    <ClCompile Include="battle_result_activity_test.cpp" />
+    <ClCompile Include="class_skill_test.cpp" />
+    <ClCompile Include="battle_script_test.cpp" />
+    <ClCompile Include="combat_ai_gtest.cpp" />
+    <ClCompile Include="dungeon_monster_ai_test.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="memory_battle_data_provider.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pet_cultivation_test.cpp" />
+  </ItemGroup>
+</Project>

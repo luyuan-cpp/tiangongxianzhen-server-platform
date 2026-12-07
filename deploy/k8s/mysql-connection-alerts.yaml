@@ -1,0 +1,269 @@
+# Prometheus alert rules for the MySQL connection budget(共用 MySQL 的连接上限 + 各服务的 database/sql 连接池)。
+#
+# 来源:G2b「MySQL 连接预算与连接池可观测性」(docs/handoff/launch-readiness-20261013/spec_G2b.md §4.2.4);
+#       起因见 docs/PROGRESS.md 2026-10-12「落点多库连接拓扑核算」。
+#       总账公式与规划档在 tools/scripts/k8s_deploy.ps1(Get-MysqlConnectionPlan / Get-MysqlConnectionLedger),
+#       上限取值的依据写在 deploy/k8s/manifests/infra/mysql.yaml 的「连接上限」注释里。
+#
+# Install as a PrometheusRule CR (kube-prometheus stack),与 owner-epoch-alerts.yaml 同法:
+#   kubectl apply -n observability -f deploy/k8s/mysql-connection-alerts.yaml
+#
+# Scrape prerequisites:
+#   - sql-pool.client 组(客户端侧,指标由各 Go 服务经 go/shared/sqlpoolstats 导出):
+#       go/db 的 MetricsListenAddr 已配置(本地惯例 ":9160",AGENTS.md §6.1)。K8s 上 db 的 ConfigMap 必须写出同一端口,
+#       与 manifests/go-svc/db.yaml 的 metrics 端口 / prometheus.io/port 注解一致;留空时 go/db 不起 /metrics,
+#       sql_client="db" 的序列全无,下面涉及 db 的规则全部是哑的(空表达式不报错,和「一切正常」长得一样)。
+#       data_service 的 MetricsListenAddr 已配置(K8s ConfigMap 固定 ":9260",本地同)。
+#       2026-11-05 起 chat / friend / guild / mail / match / rank / trade / login 也导出(服务器缺口清单第 8 条),
+#       走各自已有的 /metrics 端口与 prometheus.io/* 注解,口径同上:端口留空的服务没有序列,规则对它是哑的。
+#       A ServiceMonitor or PodMonitor pointed at those ports.
+#   - sql-pool.gateway 组(Java gateway 的 Hikari 连接池,Micrometer 指标):gateway 在独立管理端口 8082 的
+#       /actuator/prometheus 上导出(k8s_deploy.ps1 的 gateway ConfigMap 打开 exposure,Pod 模板注解由同一脚本生成)。
+#       指标名按 HikariCP 的 Micrometer 命名写成(hikaricp_connections_{active,max,pending,timeout_total}),
+#       池名由 jar 内 spring.datasource.hikari.pool-name 固定为 gateway;部署后对着 /actuator/prometheus 核对一次。
+#   - mysql.connection-budget 组(MySQL 服务端侧,**现在没有数据**):需要 mysqld_exporter。
+#       仓库里还没有部署它(是否部署、怎么部署待拍板,G2b 规格 §10 第 6 条);落地前这一组没有序列,不会触发,也不会误报。
+#       用到的三个指标名凭记忆写成,未在本机核实:
+#         mysql_global_status_connection_errors_total{error="max_connections"}
+#         mysql_global_status_threads_connected
+#         mysql_global_variables_max_connections
+#       部署 exporter 时逐个对着它的 /metrics 核对,对不上就改这里 —— 指标名写错的规则不报错,只是永远不响。
+#
+# 池指标 mmorpg_sql_pool_*{sql_client,pool} 由 go/shared/sqlpoolstats 导出,按池类别聚合,不含库名:
+#   sql_client="db"            pool = store(go/db/internal/metrics 的 PoolStore:go/db 只连地域存档库,A17c 起没有本区库)
+#   sql_client="data_service"  pool = snapshot | transaction_log | player_name | player_route(go/data_service/internal/metrics 的 Pool* 常量)
+#   sql_client="chat" | "friend" | "guild" | "mail" | "match" | "rank" | "trade"  pool = primary(各服务只有本服务逻辑库这一个池,
+#                              sqlpoolstats.PrimaryPool)
+#   sql_client="login"         pool = password_auth(只在打开 PasswordAuth 时存在;login 没有别的 SQL 池)
+# player_inbox 按它自己的设计(player-inbox-service.md §9.4)导出 client_golang 的 go_sql_*{db_name="player_inbox"},
+# 规则在 deploy/k8s/player-inbox-alerts.yaml,不在本文件;Java gateway 见 sql-pool.gateway 组。
+# (2026-11-05 以前这里写「friend / trade / Java gateway 没有导出池指标」,已由服务器缺口清单第 8 条补上。)
+#
+# 表达式按 namespace 分组(zone 级服务每个 zone 一个 namespace)。namespace 是抓取配置附加的目标 label:
+# 抓取配置没有附加它时各 zone 会被并成一组 —— 不报错,但分不清 zone,求和类的比值也会被摊平。
+#
+# 阈值:本文件每一条的阈值与 for 时长已定(2026-11-12),压测出基线后可调;依据是总账规划档推算与业界连接池常用口径(使用率 80% 预警、90% 饱和、获取等待 100ms、for 5~15 分钟)
+# (各条规则上方另有标注;AGENTS.md §6:没有压测对比不下容量结论)。
+#
+# Severity conventions(与 scene-manager-alerts.yaml 相同):
+#   critical = pager, someone wakes up
+#   warning  = next-business-hours channel
+#   info     = dashboard annotation / trend signal
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: mysql-connection-alerts
+  labels:
+    app: mysql
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+    # ── MySQL 服务端侧 ────────────────────────────────────────────────────
+    # 需要 mysqld_exporter(仓库里还没有,部署方式待拍板)。没有它时这一组没有数据、不会触发,也不会误报;
+    # 刻意不写 absent(mysql_up):exporter 落地前它会恒响。「exporter 掉线」的规则等 exporter 落地时再补。
+    # 指标名凭记忆,待核对(见文件头)。
+    - name: mysql.connection-budget
+      interval: 30s
+      rules:
+        # 已经有连接因为 max_connections 被 MySQL 拒绝(客户端看到 1040 Too many connections):上限被击穿,不是「快满了」。
+        # 后果不只是变慢。下面这条链是读代码推断的,未实测:
+        #   go/db 取连接失败或 SQL 出错 → SavePlayer 回 gRPC Unavailable(结果未知,db_player_store_requests_total{result="unknown_outcome"})
+        #   → scene 用同样的内容、同一个序号退避重试(0.5s 起,封顶 5s),没有次数上限,进度这期间只在 scene 内存里;
+        #   LoadAndClaim 同样回 Unavailable,scene 最多重试 30 秒,之后进场失败。没有重试队列,也没有死信。
+        #   代码位置:go/db/internal/playerstore/server.go;cpp/libs/services/scene/player/system/player_store_client.cpp 的 ScheduleRetry / ScheduleClaimRetry。
+        # for: 0m —— 一次被拒就可能已有存盘在重试、已有玩家进不了场,不等。
+        # Connection_errors_max_connections 是 SHOW GLOBAL STATUS 的固定行,exporter 起来就应以 0 值导出,increase 抓得到第一次
+        # (凭记忆,部署 exporter 时一并核对;若它其实是「首次发生才出现」的序列,改用绝对值)。
+        # 阈值(> 0、5 分钟窗口)已定(2026-11-12),压测出基线后可调:被拒连接在健康系统里恒为 0。
+        - alert: MysqlConnectionsRefused
+          expr: |
+            sum(increase(mysql_global_status_connection_errors_total{error="max_connections"}[5m])) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "MySQL 因 max_connections 拒绝了连接(1040),玩家存盘可能卡在重试、进场可能失败"
+            description: >-
+              过去 5 分钟约 {{ $value | printf "%.0f" }} 次连接因达到 max_connections 被 MySQL 拒绝(客户端报 1040)。
+              这不只是变慢:go/db 把 1040 当结果未知回给 scene,存盘由 scene 同内容退避重试,进度这期间只在 scene 内存里;
+              认领重试 30 秒后进场失败(读代码推断,未实测)。
+              处置:
+              ① 止血 —— 在 MySQL 上按 user / host 统计 `SHOW PROCESSLIST`,看是谁占着连接;停掉正在跑的迁移 / 备份 / 人工会话,
+              暂停进行中的滚动发布。上限确实不够时按 deploy/k8s/manifests/infra/mysql.yaml「连接上限」注释调
+              (`SET GLOBAL max_connections` 可在线改运行值,先确认 MySQL Pod 的内存 limits 跟得上,并把 mysql.yaml 同步成新值;
+              不要用 SET PERSIST,原因见那段注释)。
+              ② 查影响 —— 各 zone go/db 的 db_player_store_requests_total{result="unknown_outcome"} 在涨就是有存盘没拿到结论;
+              scene 日志 metric=player_store_save_retry 给出玩家与序号。上限恢复前不要重启 scene:
+              停机时没落定的玩家会丢掉最后一次提交之后的进度(日志 metric=player_store_shutdown_unsettled 列出这些玩家)。
+              ③ 找根因 —— 对照部署日志的 `MySQL connection ledger` 一行与 tools/scripts/k8s_deploy.ps1 的 Get-MysqlConnectionLedger,
+              看是 zone 数 / 打开的存档库数超了规划档(DbStorePoolsBeyondPlan),还是多个 zone 同时在滚动发布。
+
+        # 连接数逼近上限:过去 5 分钟的 Threads_connected 峰值超过 max_connections 的 80%,并持续 5 分钟。Refused 之前的预警。
+        # 用 max_over_time 而不是瞬时值:连接数在滚动发布 / 登录潮时是尖峰,瞬时值一回落 for 就被打断,攒不满 5 分钟。
+        # 副作用:max_over_time[5m] 会把一次越线保持 5 分钟,与 for 5m 叠加后,单个越线样本基本就会触发 —— 有意如此
+        # (尖峰本身就说明余量不足)。两次抓取之间的尖峰仍然看不到。
+        # 注意规划档峰值对上限只留约 10% 余量(mysql.yaml「连接上限」注释),也就是规划规模下各池打满时,一次滚动发布
+        # 本身就会越过 80%。总账按池上限算,实际连接数通常低于名义值,所以 0.8 与 for 5m 已定(2026-11-12,依据:连接池使用率 80% 预警是业界常用口径),压测出基线后可调:
+        # 拿到实际稳态连接数后按「稳态 + 滚动余量」重定。
+        # 两个指标来自同一个 exporter 实例,label 集相同,一对一匹配;有多个 MySQL 实例时各算各的。
+        - alert: MysqlConnectionsNearMax
+          expr: |
+            max_over_time(mysql_global_status_threads_connected[5m]) / mysql_global_variables_max_connections > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "MySQL 连接数逼近 max_connections(峰值占比 {{ $value | printf \"%.2f\" }})"
+            description: >-
+              {{ $labels.instance }} 过去 5 分钟的连接数峰值已占 max_connections 的 {{ $value | printf "%.2f" }}(1 = 满)。
+              再涨就是 1040,玩家存盘会卡在 scene 的重试里、进场会失败(见 MysqlConnectionsRefused)。
+              先看是不是正在滚动发布、迁移或备份(这些是临时的);不是的话对照部署日志的 `MySQL connection ledger` 一行,
+              结合 SqlPoolSaturated / DbStorePoolsBeyondPlan 判断是 zone 数、打开的存档库数还是某个池涨了。
+              调上限的做法与内存约束见 deploy/k8s/manifests/infra/mysql.yaml 的「连接上限」注释。
+
+    # ── 客户端侧(连接池)──────────────────────────────────────────────────
+    # 各 Go 服务 /metrics 上的 mmorpg_sql_pool_*(go/db :9160、data-service :9260,以及文件头列出的其余 sql_client)。
+    # 表达式按 (namespace, sql_client, pool) 分组,新接入的服务不用改规则。Java gateway 见下面的 sql-pool.gateway 组。
+    - name: sql-pool.client
+      interval: 30s
+      rules:
+        # 取连接在排队而且排得久:过去 5 分钟平均每次等待 > 100ms,并且每秒排队超过 1 次,持续 10 分钟。
+        # 两个条件都要:只看平均值会被偶尔一次慢等待触发;只看次数会被 go/db 存档库池的正常限流触发(见下一条)。
+        # 没人排队时分母为 0,商是 NaN,比较为假,不触发。
+        # wait_* 是类别内求和的 counter,靠「池常驻不删」保持单调(go/shared/sqlpoolstats/collector.go 包注释);
+        # 以后给池加回收,求和回退会被当成 counter reset,这条要跟着改口径。
+        # 0.1 秒 / 每秒 1 次 / for 10m 已定(2026-11-12),压测出基线后可调:依据是池内获取连接等待超过 100ms 已显著吃掉单次存盘事务的预算(DbPlayerStoreLatencyHigh 的 500ms),10m 滤掉发布抖动。
+        - alert: SqlPoolSlowAcquire
+          expr: |
+            (
+              sum by (namespace, sql_client, pool) (rate(mmorpg_sql_pool_wait_duration_seconds_total[5m]))
+                /
+              sum by (namespace, sql_client, pool) (rate(mmorpg_sql_pool_wait_count_total[5m]))
+            ) > 0.1
+            and
+            sum by (namespace, sql_client, pool) (rate(mmorpg_sql_pool_wait_count_total[5m])) > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.sql_client }} 的 {{ $labels.pool }} 连接池取连接平均要等 {{ $value | printf \"%.3f\" }}s"
+            description: >-
+              {{ $labels.namespace }} 里 {{ $labels.sql_client }} 的 {{ $labels.pool }} 池过去 5 分钟平均每次排队 {{ $value | printf "%.3f" }}s,
+              且每秒排队超过 1 次,已持续 10 分钟:池上限不够用,或库慢导致连接还得慢。
+              先看同一个池的 mmorpg_sql_pool_in_use_connections / mmorpg_sql_pool_max_open_connections 与库侧慢查询。
+              **调大池之前先重算 MySQL 连接总账**(tools/scripts/k8s_deploy.ps1 的 Get-MysqlConnectionLedger):
+              每个池 × 副本数 × zone 数都压在同一台 MySQL 的 max_connections 上。
+
+        # 池长期用满:in_use / max_open > 0.9 持续 15 分钟。只作趋势信号。
+        # go/db 的存档库池实际就是限流点(存盘 RPC 的并发多于每库池上限时在池上排队,超过方法预算 12s 就是结果未知、scene 重试),
+        # 高负载下常满属预期;真正要动手的信号是上一条 SqlPoolSlowAcquire。
+        # 任一池不限(MaxOpenConn = 0)时 max_open 导出为 +Inf,商为 0;类别里没有池时是 0 / 0 = NaN:两种都不触发。
+        # 这里按 (namespace, sql_client, pool) 对各副本求和后再比:一个副本满、另一个闲时会被摊平,
+        # 要看单副本,去掉 sum 按 instance 查。
+        # 0.9 / for 15m 已定(2026-11-12),压测出基线后可调:依据是池使用率 90% 持续 15 分钟已不是尖峰而是常态饱和,业界常用 90% 作饱和线。
+        - alert: SqlPoolSaturated
+          expr: |
+            sum by (namespace, sql_client, pool) (mmorpg_sql_pool_in_use_connections)
+              / sum by (namespace, sql_client, pool) (mmorpg_sql_pool_max_open_connections) > 0.9
+          for: 15m
+          labels:
+            severity: info
+          annotations:
+            summary: "{{ $labels.sql_client }} 的 {{ $labels.pool }} 连接池长期用满(占比 {{ $value | printf \"%.2f\" }})"
+            description: >-
+              {{ $labels.namespace }} 里 {{ $labels.sql_client }} 的 {{ $labels.pool }} 池在用连接占上限的 {{ $value | printf "%.2f" }}(1 = 满),已持续 15 分钟。
+              go/db 的存档库池实际就是限流点,高负载下常满属预期;其它池长期用满、或同时出现 SqlPoolSlowAcquire 时才需要处理。
+              要调池先重算 MySQL 连接总账(tools/scripts/k8s_deploy.ps1 的 Get-MysqlConnectionLedger)。
+
+        # 存档库已和区脱钩、zone 库已退役(docs/design/player-data-tidb-scaling-plan.md §7.2,A17c):每地域固定 K 个存档逻辑库
+        # player_store_<id>_db,go/db 每打开一个就建一个常驻池,pool="store" 的池数就是打开的存档库数。
+        # 本规则按生产 TiDB 规划档 K=64 判断;MySQL 小 K 档仍按本次部署的 K 核算连接总账,这条生产阈值不替代各档位的容量核算。
+        # 阈值与 tools/scripts/k8s_deploy.ps1 Get-MysqlConnectionPlan 的 TidbPlayerStoreShards 同源,
+        # 契约测试(tools/scripts/tests/k8s_deploy_contract.tests.ps1)按行用正则提取后与规划档核对:
+        # **阈值必须单独占一行,不要改写成别的形状**;改规划档必须同改这一行(反之亦然),并重算连接预算。
+        # pool 的取值写死为 go/db/internal/metrics 的 PoolStore,改常量必须同改这里。
+        # mmorpg_sql_pool_pools 对声明的类别每次抓取都输出(没有池时为 0),不存在序列从无到有的漏报。
+        # 这是事后信号:库已经打开、池已经建好才会响。阈值来自规划档(已定 2026-11-12),规划档数值压测出基线后可调。
+        - alert: DbStorePoolsBeyondPlan
+          expr: |
+            max by (namespace, instance) (mmorpg_sql_pool_pools{sql_client="db", pool="store"}) > 64
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "go/db 打开的存档库池数超过生产规划"
+            description: >-
+              {{ $labels.namespace }} / {{ $labels.instance }} 的 go/db 已打开 {{ $value | printf "%.0f" }} 个存档库(每个库一个常驻连接池),
+              超过规划档(tools/scripts/k8s_deploy.ps1 Get-MysqlConnectionPlan 的 TidbPlayerStoreShards)。
+              go/db 正常只打开本地域固定的 K 个存档库;多出来说明目录里有落点指向别的地域,或 -Region / -PlayerStoreShards 填错,
+              按目录映射与部署参数核对。继续扩容前重算连接总账和数据库连接预算。
+
+    # ── Java gateway(Hikari 连接池)──────────────────────────────────────────
+    # gateway 在管理端口 8082 的 /actuator/prometheus 上导出 Micrometer 的 hikaricp_connections_*{pool="gateway"}(文件头 Scrape prerequisites)。
+    # gateway 的池很小(jar 内 maximum-pool-size 5、connection-timeout 3000ms,计入 MySQL 连接总账),取连接超时就是 assign-gate /
+    # server-list 回 5xx,所以按「超时出现就报」写,不等池长期满。阈值与 for 已定(2026-11-12),压测出基线后可调:依据是 connection-timeout 3000ms 超时一出现就是 5xx,不等池长期满。
+    - name: sql-pool.gateway
+      interval: 30s
+      rules:
+        # 取连接等满 connection-timeout(3s)仍没拿到:这次请求已经失败。一次就报,不等。
+        - alert: GatewayHikariAcquireTimeout
+          expr: |
+            sum by (namespace) (increase(hikaricp_connections_timeout_total{pool="gateway"}[5m])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "gateway 取 MySQL 连接超时(过去 5 分钟约 {{ $value | printf \"%.0f\" }} 次)"
+            description: >-
+              {{ $labels.namespace }} 的 gateway 过去 5 分钟有请求等满 connection-timeout 仍没拿到连接,这些 assign-gate / server-list
+              请求已经回 5xx。先看 hikaricp_connections_active / hikaricp_connections_max 是否顶满、hikaricp_connections_pending 是否堆积,
+              再看 MySQL 侧慢查询与 zone_config 上的锁等待(MDL)。调大 maximum-pool-size 之前先重算 MySQL 连接总账
+              (tools/scripts/k8s_deploy.ps1 的 Get-MysqlConnectionLedger):gateway 每个副本的池都压在同一台 MySQL 的 max_connections 上。
+
+        # 池长期用满:active / max > 0.9 持续 15 分钟。只作趋势信号,真正失败看上一条。
+        - alert: GatewayHikariSaturated
+          expr: |
+            sum by (namespace) (hikaricp_connections_active{pool="gateway"})
+              / sum by (namespace) (hikaricp_connections_max{pool="gateway"}) > 0.9
+          for: 15m
+          labels:
+            severity: info
+          annotations:
+            summary: "gateway 的 Hikari 连接池长期用满(占比 {{ $value | printf \"%.2f\" }})"
+            description: >-
+              {{ $labels.namespace }} 的 gateway 在用连接占池上限的 {{ $value | printf "%.2f" }}(1 = 满),已持续 15 分钟。
+              合并查询与准入缓存本该让每副本并发不超过 2(docs/handoff/godb-pipeline-handoff-20261013-appendix.md 的连接预算),
+              长期用满多半是 MySQL 变慢或缓存失效;同时出现 GatewayHikariAcquireTimeout 时按那一条处置。
+
+    # ── Java mall(Hikari 连接池)──────────────────────────────────────────────
+    # mall 在独立管理端口 18121 的 /actuator/prometheus 上导出 Micrometer 的 hikaricp_connections_*{pool="mall"}
+    # (池名由 DatabaseConfiguration.poolConfig 固定为 mall,上限 16,connection-timeout 3000ms,计入 MySQL 连接总账)。
+    - name: sql-pool.mall
+      interval: 30s
+      rules:
+        - alert: MallHikariAcquireTimeout
+          expr: |
+            sum by (namespace) (increase(hikaricp_connections_timeout_total{pool="mall"}[5m])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "mall 取数据库连接超时(过去 5 分钟约 {{ $value | printf \"%.0f\" }} 次)"
+            description: >-
+              {{ $labels.namespace }} 的官方商城过去 5 分钟有请求等满 connection-timeout(3s) 仍未拿到连接,下单、记账或交付已回 5xx。
+              先看 hikaricp_connections_active{pool="mall"} / hikaricp_connections_max{pool="mall"} 与 pending 堆积,再查 mmorpg_mall 侧慢查询与行锁等待。
+
+        - alert: MallHikariSaturated
+          expr: |
+            sum by (namespace) (hikaricp_connections_active{pool="mall"})
+              / sum by (namespace) (hikaricp_connections_max{pool="mall"}) > 0.9
+          for: 15m
+          labels:
+            severity: info
+          annotations:
+            summary: "mall 的 Hikari 连接池长期用满(占比 {{ $value | printf \"%.2f\" }})"
+            description: >-
+              {{ $labels.namespace }} 的官方商城在用连接占池上限的 {{ $value | printf "%.2f" }}(1 = 满),已持续 15 分钟。
+              同时出现 MallHikariAcquireTimeout 时按那一条处置;调大连接池上限前先重算连接总账(k8s_deploy.ps1 MallMaxPool)。

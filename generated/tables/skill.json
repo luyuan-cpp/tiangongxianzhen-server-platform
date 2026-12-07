@@ -1,0 +1,8594 @@
+{
+ "data": [
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 1.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 1,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 40,
+     "cost_resource_id": 1
+    },
+    {
+     "cost_resource_cost": 20,
+     "cost_resource_id": 2
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "100*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 1,
+   "immediate": 1,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 1.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    1,
+    2
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "100*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 2,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    2,
+    2
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "1000*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 3,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    2
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    3
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10000*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 4,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    3
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    1,
+    1
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10000*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 5,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    4
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    2,
+    2
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "100*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 6,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    5,
+    3
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    3
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "1000*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 7,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    6
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    1,
+    1
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10000*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 8,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    7
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    2,
+    2
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "100*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 9,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    8
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    3
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "1000*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 10,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    9
+   ],
+   "target_status": 0,
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10000*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 11,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    10
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    2,
+    2
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10000*level",
+   "damage_type": 0,
+   "effect": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "id": 12,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    11,
+    3
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    3
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.3,
+   "channel_finish": 1,
+   "channel_think": 1,
+   "channel_time": 0,
+   "cooldown_id": 5,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10000*level",
+   "damage_type": 0,
+   "effect": [
+    14,
+    16,
+    19,
+    20
+   ],
+   "id": 13,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    },
+    {
+     "required_item_type": 1,
+     "required_item_value": 1
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    },
+    {
+     "required_resource_type": 1,
+     "required_resource_value": 1
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1,
+    1
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    3
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.0,
+   "cast_point": 0.0,
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "cooldown_id": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 40,
+     "cost_resource_id": 1
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10*level",
+   "damage_type": 0,
+   "id": 14,
+   "immediate": 0,
+   "max_range": 0.0,
+   "min_range": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0
+  },
+  {
+   "attack_multiplier": 1.25,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 1,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 1,
+   "description": "对1名敌人造成物理伤害。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1101",
+   "id": 1101,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.03,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "破阵惊锋",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 1
+  },
+  {
+   "attack_multiplier": 0.7,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 1,
+   "cooldown_id": 0,
+   "cooldown_rounds": 1,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 1,
+   "description": "横戈扫阵，对选中敌人及其他敌方造成物理伤害，最多3个目标。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1102",
+   "id": 1102,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.06,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 3,
+   "min_range": 0.0,
+   "name": "横戈裂岳",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 10
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.25,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 1,
+   "cooldown_id": 0,
+   "cooldown_rounds": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "提高自身防御，初阶提升25%，持续2回合；技能等级越高，增益越强。",
+   "dispel_count": 0,
+   "effect": [
+    11103
+   ],
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1103",
+   "id": 1103,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.04,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "赤甲镇关",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 20
+  },
+  {
+   "attack_multiplier": 0.85,
+   "buff_percent": -0.15,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 1,
+   "cooldown_id": 0,
+   "cooldown_rounds": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 1,
+   "description": "对1名敌人造成物理伤害，并降低其物伤，初阶降低15%，持续2回合；技能等级越高，伤害与减益越强。",
+   "dispel_count": 0,
+   "effect": [
+    11104
+   ],
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1104",
+   "id": 1104,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.05,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "戈鸣断势",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 30
+  },
+  {
+   "attack_multiplier": 1.8,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 1,
+   "cooldown_id": 0,
+   "cooldown_rounds": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 1,
+   "description": "聚拢战意，对1名敌人造成高额物理伤害。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1105",
+   "id": 1105,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.1,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "破军决胜",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 40
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 1,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身防御；初阶提升8%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1106",
+   "id": 1106,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "铁骨铸魂",
+   "passive_percent": 0.08,
+   "passive_stat": "defense",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 1
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 1,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身物伤；初阶提升6%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1107",
+   "id": 1107,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "砺刃藏锋",
+   "passive_percent": 0.06,
+   "passive_stat": "physicalAttack",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 20
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 1,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身气血上限；初阶提升8%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1108",
+   "id": 1108,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "百战归元",
+   "passive_percent": 0.08,
+   "passive_stat": "maxHp",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 40
+  },
+  {
+   "attack_multiplier": 1.25,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 2,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 0,
+   "description": "对1名敌人造成法术伤害。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1201",
+   "id": 1201,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.03,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "玄符落曜",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 1
+  },
+  {
+   "attack_multiplier": 0.75,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 2,
+   "cooldown_id": 0,
+   "cooldown_rounds": 1,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 0,
+   "description": "布下雷阵，对选中敌人及其他敌方造成法术伤害，最多3个目标。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1202",
+   "id": 1202,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.06,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 3,
+   "min_range": 0.0,
+   "name": "紫霄雷阵",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 10
+  },
+  {
+   "attack_multiplier": 0.75,
+   "buff_percent": -0.2,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 2,
+   "cooldown_id": 0,
+   "cooldown_rounds": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 0,
+   "description": "对1名敌人造成法术伤害，并降低其速度，初阶降低20%，持续2回合；减速从下一回合排序生效，技能等级越高效果越强。",
+   "dispel_count": 0,
+   "effect": [
+    11203
+   ],
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1203",
+   "id": 1203,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.05,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "寒星凝魄",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 20
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 2,
+   "cooldown_id": 0,
+   "cooldown_rounds": 4,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "凝神调息，恢复自身法力，初阶恢复20%最大法力；技能等级越高恢复越多，施放不消耗法力。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1204",
+   "id": 1204,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "太虚澄心",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.2,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 30
+  },
+  {
+   "attack_multiplier": 1.05,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 2,
+   "cooldown_id": 0,
+   "cooldown_rounds": 4,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 0,
+   "description": "引动霄光，对选中敌人及其他敌方造成法术伤害，最多5个目标。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1205",
+   "id": 1205,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.1,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 5,
+   "min_range": 0.0,
+   "name": "九霄归墟",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 40
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 2,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身法伤；初阶提升6%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1206",
+   "id": 1206,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "灵台凝元",
+   "passive_percent": 0.06,
+   "passive_stat": "magicAttack",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 1
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 2,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身法力上限；初阶提升10%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1207",
+   "id": 1207,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "玄脉通真",
+   "passive_percent": 0.1,
+   "passive_stat": "maxMp",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 20
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 2,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身防御；初阶提升6%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1208",
+   "id": 1208,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "云篆护心",
+   "passive_percent": 0.06,
+   "passive_stat": "defense",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 40
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 3,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "为1名存活友方恢复气血。技能等级越高，恢复量越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.3,
+   "heal_per_level": 2.0,
+   "icon_key": "UI/Skills/1301",
+   "id": 1301,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.04,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "丹华续脉",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 1
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 3,
+   "cooldown_id": 0,
+   "cooldown_rounds": 1,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "为选中友方及气血比例较低的队友恢复气血，最多3个存活目标。技能等级越高，恢复量越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.18,
+   "heal_per_level": 1.0,
+   "icon_key": "UI/Skills/1302",
+   "id": 1302,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.07,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 3,
+   "min_range": 0.0,
+   "name": "青莲润生",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 10
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 3,
+   "cooldown_id": 0,
+   "cooldown_rounds": 2,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "为1名存活友方恢复气血，并移除1个可驱散减益。技能等级越高，恢复量越高。",
+   "dispel_count": 1,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.2,
+   "heal_per_level": 1.0,
+   "icon_key": "UI/Skills/1303",
+   "id": 1303,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.05,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "玉露涤尘",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 20
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.2,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 3,
+   "cooldown_id": 0,
+   "cooldown_rounds": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "提高选中友方及其他友方的防御，最多3个存活目标；初阶提升20%，持续2回合，技能等级越高增益越强。",
+   "dispel_count": 0,
+   "effect": [
+    11304
+   ],
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1304",
+   "id": 1304,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.06,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 3,
+   "min_range": 0.0,
+   "name": "灵鼎护元",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 30
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 3,
+   "cooldown_id": 0,
+   "cooldown_rounds": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "为1名存活友方大量恢复气血；施放前目标气血低于30%时，治疗额外提高30%。技能等级越高，恢复量越高；不能复活。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.3,
+   "execute_heal_threshold": 0.3,
+   "heal_multiplier": 0.55,
+   "heal_per_level": 3.0,
+   "icon_key": "UI/Skills/1305",
+   "id": 1305,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.1,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "丹心返照",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 40
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 3,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身造成的治疗量；初阶提升8%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1306",
+   "id": 1306,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "悬壶济世",
+   "passive_percent": 0.08,
+   "passive_stat": "outgoingHeal",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 1
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 3,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身气血上限；初阶提升8%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1307",
+   "id": 1307,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "碧落养元",
+   "passive_percent": 0.08,
+   "passive_stat": "maxHp",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 20
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 3,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身法力上限；初阶提升10%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1308",
+   "id": 1308,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "清心抱朴",
+   "passive_percent": 0.1,
+   "passive_stat": "maxMp",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 40
+  },
+  {
+   "attack_multiplier": 1.15,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 4,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 1,
+   "description": "追风穿云，对1名敌人造成物理伤害。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1401",
+   "id": 1401,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.03,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "逐影穿云",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 1
+  },
+  {
+   "attack_multiplier": 0.6,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 4,
+   "cooldown_id": 0,
+   "cooldown_rounds": 1,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 1,
+   "description": "回岚掠阵，对选中敌人及其他敌方造成物理伤害，最多3个目标。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1402",
+   "id": 1402,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.06,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 3,
+   "min_range": 0.0,
+   "name": "回岚掠阵",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 10
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.25,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 4,
+   "cooldown_id": 0,
+   "cooldown_rounds": 2,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "提高1名存活友方的速度，初阶提升25%，持续2回合；加速从下一回合排序生效，技能等级越高增益越强。",
+   "dispel_count": 0,
+   "effect": [
+    11403
+   ],
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1403",
+   "id": 1403,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.04,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "青羽催行",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 20
+  },
+  {
+   "attack_multiplier": 0.65,
+   "buff_percent": -0.25,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 4,
+   "cooldown_id": 0,
+   "cooldown_rounds": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 1,
+   "description": "对1名敌人造成物理伤害，并降低其速度，初阶降低25%，持续2回合；减速从下一回合排序生效，技能等级越高效果越强。",
+   "dispel_count": 0,
+   "effect": [
+    11404
+   ],
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1404",
+   "id": 1404,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.05,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "缚岚止步",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 30
+  },
+  {
+   "attack_multiplier": 1.45,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "主动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 4,
+   "cooldown_id": 0,
+   "cooldown_rounds": 3,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "10",
+   "damage_type": 1,
+   "description": "以先手优先级对1名敌人造成物理伤害；同优先级内仍按速度排序。技能等级越高，伤害越高。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1405",
+   "id": 1405,
+   "immediate": 0,
+   "initiative": 1,
+   "mana_percent": 0.1,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "长风先至",
+   "passive_percent": 0.0,
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "skill_type": [
+    1
+   ],
+   "target_status": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "think_interval": 0,
+   "unlock_level": 40
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 4,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身暴击率；初阶增加5个百分点，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1406",
+   "id": 1406,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "听风识隙",
+   "passive_percent": 0.05,
+   "passive_stat": "crit",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 1
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 4,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身速度；初阶提升8%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1407",
+   "id": 1407,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "流云轻身",
+   "passive_percent": 0.08,
+   "passive_stat": "speed",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 20
+  },
+  {
+   "attack_multiplier": 0.0,
+   "buff_percent": 0.0,
+   "cast_point": 0.0,
+   "category": "被动",
+   "channel_finish": 0,
+   "channel_think": 0,
+   "channel_time": 0,
+   "class_id": 4,
+   "cooldown_id": 0,
+   "cooldown_rounds": 0,
+   "cost_resource": [
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    },
+    {
+     "cost_resource_cost": 0,
+     "cost_resource_id": 0
+    }
+   ],
+   "damage": "0",
+   "damage_type": 0,
+   "description": "常驻提高自身物伤；初阶提升5%，技能等级越高提升越多。",
+   "dispel_count": 0,
+   "execute_heal_bonus": 0.0,
+   "execute_heal_threshold": 0.0,
+   "heal_multiplier": 0.0,
+   "heal_per_level": 0.0,
+   "icon_key": "UI/Skills/1408",
+   "id": 1408,
+   "immediate": 0,
+   "initiative": 0,
+   "mana_percent": 0.0,
+   "max_range": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "min_range": 0.0,
+   "name": "乘风蓄势",
+   "passive_percent": 0.05,
+   "passive_stat": "physicalAttack",
+   "range": 0.0,
+   "rarity_tier": 0,
+   "recovery_time": 0.0,
+   "require_target": 0,
+   "required_item": [
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    },
+    {
+     "required_item_type": 0,
+     "required_item_value": 0
+    }
+   ],
+   "required_resource": [
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    },
+    {
+     "required_resource_type": 0,
+     "required_resource_value": 0
+    }
+   ],
+   "required_status": 0,
+   "restore_mana_percent": 0.0,
+   "scroll_id": 0,
+   "self_status": 0,
+   "target_status": 0,
+   "target_team": 3,
+   "think_interval": 0,
+   "unlock_level": 40
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 1.0,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 0,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "常规物理群攻；承接普通物理输出及宝宝猛击原型；首测参数，待平衡。",
+   "effect": [
+    100020
+   ],
+   "id": 10002,
+   "mana_percent": 0.05,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "横戈裂岳",
+   "pet_max_targets": 2,
+   "prototype_code": "A02",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.7,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "物理群攻并降低目标物理攻击，用于压制物理输出和物理宝宝；首测参数，待平衡。",
+   "effect": [
+    100030,
+    100031
+   ],
+   "id": 10003,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "戈鸣断势",
+   "pet_max_targets": 1,
+   "prototype_code": "A03",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 1.0,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 0,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "常规法术群攻；承接普通法术输出及宝宝灵弹原型；首测参数，待平衡。",
+   "effect": [
+    100060
+   ],
+   "id": 10006,
+   "mana_percent": 0.05,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "紫霄雷阵",
+   "pet_max_targets": 2,
+   "prototype_code": "A06",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 1.6,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 4,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "高耗蓝、长冷却的法术群体爆发；首测参数，待平衡。",
+   "effect": [
+    100080
+   ],
+   "id": 10008,
+   "mana_percent": 0.15,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "九霄归墟",
+   "pet_max_targets": 1,
+   "prototype_code": "A08",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 0,
+   "description": "普通即时治疗；承接 A09、B04；首测参数，待平衡。",
+   "effect": [
+    100100
+   ],
+   "id": 10010,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "青莲润生",
+   "pet_max_targets": 1,
+   "prototype_code": "A10",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "即时治疗，对残血目标额外提高治疗效果；首测参数，待平衡。",
+   "effect": [
+    100120
+   ],
+   "execute_heal_bonus": 0.6,
+   "execute_heal_threshold": 0.35,
+   "id": 10012,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "丹心返照",
+   "pet_max_targets": 1,
+   "prototype_code": "A12",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "提高物防、法防；承接 A13、B03；首测参数，待平衡。",
+   "effect": [
+    100140
+   ],
+   "id": 10014,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "灵鼎护元",
+   "pet_max_targets": 1,
+   "prototype_code": "A14",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "消耗行动恢复自身法力；首测参数，待平衡。",
+   "effect": [
+    100150
+   ],
+   "id": 10015,
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "太虚澄心",
+   "pet_max_targets": 1,
+   "prototype_code": "A15",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "提高速度；首测参数，待平衡。",
+   "effect": [
+    100160
+   ],
+   "id": 10016,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "青羽催行",
+   "pet_max_targets": 1,
+   "prototype_code": "A16",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.55,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "少量物理伤害并降低防御。；首测参数，待平衡。",
+   "effect": [
+    100180,
+    100181
+   ],
+   "id": 10018,
+   "mana_percent": 0.05,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "碎甲击",
+   "pet_max_targets": 2,
+   "prototype_code": "A18",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 18,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "逐目标判定中毒，按回合持续伤害；首测参数，待平衡。",
+   "effect": [
+    100190
+   ],
+   "id": 10019,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "蚀骨毒",
+   "pet_max_targets": 2,
+   "prototype_code": "A19",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "逐目标判定，限制所有主动技能；仍可普攻、防御、道具为草案；首测参数，待平衡。",
+   "effect": [
+    100200
+   ],
+   "id": 10020,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "封灵咒",
+   "pet_max_targets": 1,
+   "prototype_code": "A20",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "逐目标条目判定，封锁法术攻击；首测参数，待平衡。",
+   "effect": [
+    100210
+   ],
+   "id": 10021,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "闭灵锁魄",
+   "pet_max_targets": 1,
+   "prototype_code": "A21",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "逐目标条目判定，封锁物理攻击；首测参数，待平衡。",
+   "effect": [
+    100220
+   ],
+   "id": 10022,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "禁武缚刃",
+   "pet_max_targets": 1,
+   "prototype_code": "A22",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "中混乱者行动时，仅以物理或法术攻击自己随机一名存活队友，按所用攻击正常耗蓝；首测参数，待平衡。",
+   "effect": [
+    100230
+   ],
+   "id": 10023,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "乱心惑神",
+   "pet_max_targets": 1,
+   "prototype_code": "A23",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "昏睡，无法正常行动；受到伤害会醒；首测参数，待平衡。",
+   "effect": [
+    100240
+   ],
+   "id": 10024,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "七魄入梦",
+   "pet_max_targets": 1,
+   "prototype_code": "A24",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "按每个目标的物理/法术输出倾向提高对应伤害；首测参数，待平衡。",
+   "effect": [
+    100250
+   ],
+   "id": 10025,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "战意昂扬",
+   "pet_max_targets": 1,
+   "prototype_code": "A25",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "allow_dead_target": 1,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "五次回合末持续恢复；持印目标倒地可复活；首测参数，待平衡。",
+   "effect": [
+    100260
+   ],
+   "id": 10026,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "生生不息",
+   "pet_max_targets": 1,
+   "prototype_code": "A26",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 2,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "提高直接攻击闪避；首测参数，待平衡。",
+   "effect": [
+    100270
+   ],
+   "id": 10027,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "幻影迷踪",
+   "pet_max_targets": 1,
+   "prototype_code": "A27",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "延长已有毒的剩余结算次数，不凭空新上毒；首测参数，待平衡。",
+   "effect": [
+    100290
+   ],
+   "id": 10029,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "蔓毒术",
+   "pet_max_targets": 1,
+   "prototype_code": "A29",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.5,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "少量法术伤害并附加灼烧；首测参数，待平衡。",
+   "effect": [
+    100300,
+    100301
+   ],
+   "id": 10030,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "焚心炎",
+   "pet_max_targets": 1,
+   "prototype_code": "A30",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "法术群攻；同时有毒/灼烧时消费各部分剩余伤害，转为额外爆发；首测参数，待平衡。",
+   "effect": [
+    100310,
+    100311
+   ],
+   "id": 10031,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "毒火交攻",
+   "pet_max_targets": 1,
+   "prototype_code": "A31",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "description": "清除可净化有害状态；承接 A11；首测参数，待平衡。",
+   "effect": [
+    100330
+   ],
+   "id": 10033,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "清心荡秽",
+   "pet_max_targets": 1,
+   "prototype_code": "A33",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "清除可驱散有益状态；承接 B10；首测参数，待平衡。",
+   "effect": [
+    100340
+   ],
+   "id": 10034,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "驱灵散势",
+   "pet_max_targets": 1,
+   "prototype_code": "A34",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "降低受到的治疗，压制持续恢复，本身不禁止复活；首测参数，待平衡。",
+   "effect": [
+    100350
+   ],
+   "id": 10035,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "断脉咒",
+   "pet_max_targets": 1,
+   "prototype_code": "A35",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "施法者为受保护友方分担部分单体直接伤害；首测参数，待平衡。",
+   "effect": [
+    100360
+   ],
+   "id": 10036,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "同袍共济",
+   "pet_max_targets": 1,
+   "prototype_code": "A36",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "冰冻期间不能行动、不能受到伤害、不能新增其他障碍；首测参数，待平衡。",
+   "effect": [
+    100380
+   ],
+   "id": 10038,
+   "mana_percent": 0.12,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "冰封玄狱",
+   "pet_max_targets": 1,
+   "prototype_code": "A38",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 1.6,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 4,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "高耗蓝、长冷却的物理群体爆发；承接 A04 普通物理爆发；首测参数，待平衡。",
+   "effect": [
+    100390
+   ],
+   "id": 10039,
+   "mana_percent": 0.15,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "天崩裂岳",
+   "pet_max_targets": 1,
+   "prototype_code": "A39",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "独立主动施放，为各目标创建独立的伤害吸收容量；不恢复气血、不由过量治疗触发；首测参数，待平衡。",
+   "effect": [
+    100400
+   ],
+   "id": 10040,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "太清灵盾",
+   "pet_max_targets": 1,
+   "prototype_code": "A40",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "给目标施加抵挡直接法术伤害的护罩。；首测参数，待平衡。",
+   "effect": [
+    110050
+   ],
+   "id": 11005,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "如意灵环",
+   "pet_max_targets": 1,
+   "prototype_code": "B05",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "给目标施加抵挡直接物理伤害的护罩。；首测参数，待平衡。",
+   "effect": [
+    110060
+   ],
+   "id": 11006,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "神龙护体",
+   "pet_max_targets": 1,
+   "prototype_code": "B06",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "使其受物理攻击时对攻击者造成物理反伤。；首测参数，待平衡。",
+   "effect": [
+    110070
+   ],
+   "id": 11007,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "乾坤反震",
+   "pet_max_targets": 1,
+   "prototype_code": "B07",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "使其受法术攻击时对攻击者造成法术反伤。；首测参数，待平衡。",
+   "effect": [
+    110080
+   ],
+   "id": 11008,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "五色返照",
+   "pet_max_targets": 1,
+   "prototype_code": "B08",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "按劝退命中与目标抗劝退条目直接判定，成功则使目标离阵。；首测参数，待平衡。",
+   "effect": [
+    110090
+   ],
+   "id": 11009,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "游说退敌",
+   "pet_max_targets": 1,
+   "prototype_code": "B09",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 2,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "挂上印记，强化受益者下一次普攻，使其附带一次弱追加攻击。；首测参数，待平衡。",
+   "effect": [
+    110110
+   ],
+   "id": 11011,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "连战之印",
+   "pet_max_targets": 1,
+   "prototype_code": "B11",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "攻击目标，并根据实际造成的伤害给施法宝宝自身恢复气血。；首测参数，待平衡。",
+   "effect": [
+    110120
+   ],
+   "id": 11012,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "摄魂汲血",
+   "pet_max_targets": 2,
+   "prototype_code": "B12",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 4,
+   "description": "将宝宝自身气血降至 1，大量削减目标法力。自身气血已是 1 时无法施放。；首测参数，待平衡。",
+   "effect": [
+    110130
+   ],
+   "forbid_copy": 1,
+   "health_cost_mode": 1,
+   "id": 11013,
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "舍命破灵",
+   "pet_max_targets": 1,
+   "prototype_code": "B13",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "给目标施加法力盾。受护目标用自己的法力承受部分伤害。；首测参数，待平衡。",
+   "effect": [
+    110140
+   ],
+   "id": 11014,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "法力护盾",
+   "pet_max_targets": 1,
+   "prototype_code": "B14",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 4,
+   "description": "消耗自身法力，暂时提高自身气血上限，并补回相应气血。到期恢复原气血上限，当前气血按恢复后的上限封顶。；首测参数，待平衡。",
+   "effect": [
+    110150
+   ],
+   "forbid_copy": 1,
+   "id": 11015,
+   "mana_percent": 0.25,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "移灵养元",
+   "pet_max_targets": 1,
+   "prototype_code": "B15",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 0,
+   "description": "宝宝牺牲自身，使自身倒地，为目标大量治疗并清除可净化有害状态。；首测参数，待平衡。",
+   "effect": [
+    110160,
+    110161
+   ],
+   "forbid_copy": 1,
+   "health_cost_mode": 2,
+   "id": 11016,
+   "mana_percent": 0.0,
+   "max_battle_uses": 1,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "舍身救主",
+   "pet_max_targets": 1,
+   "prototype_code": "B16",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 2,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "常驻提升物理攻击属性。；首测参数，待平衡。",
+   "id": 12001,
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "砺刃藏锋",
+   "passive_percent": 0.12,
+   "passive_stat": "physicalAttack",
+   "pet_max_targets": 1,
+   "prototype_code": "P01",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "常驻提升法术攻击属性。；首测参数，待平衡。",
+   "id": 12002,
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "灵台凝元",
+   "passive_percent": 0.12,
+   "passive_stat": "magicAttack",
+   "pet_max_targets": 1,
+   "prototype_code": "P02",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "常驻提升防御。；首测参数，待平衡。",
+   "id": 12003,
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "铁骨铸魂",
+   "passive_percent": 0.12,
+   "passive_stat": "defense",
+   "pet_max_targets": 1,
+   "prototype_code": "P03",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "提高自身气血上限。；首测参数，待平衡。",
+   "id": 12004,
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "百战归元",
+   "passive_percent": 0.15,
+   "passive_stat": "maxHp",
+   "pet_max_targets": 1,
+   "prototype_code": "P04",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "提高自己施放的治疗效果。；首测参数，待平衡。",
+   "id": 12005,
+   "init_effect": [
+    120050
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "悬壶济世",
+   "pet_max_targets": 1,
+   "prototype_code": "P05",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "提高自身速度。；首测参数，待平衡。",
+   "id": 12006,
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "流云轻身",
+   "passive_percent": 0.1,
+   "passive_stat": "speed",
+   "pet_max_targets": 1,
+   "prototype_code": "P06",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "降低技能法力消耗。；首测参数，待平衡。",
+   "id": 12007,
+   "init_effect": [
+    120070
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "凝神节用",
+   "pet_max_targets": 1,
+   "prototype_code": "P07",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "恢复自己的气血。；首测参数，待平衡。",
+   "id": 12008,
+   "init_effect": [
+    120080
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "借毒养元",
+   "pet_max_targets": 1,
+   "prototype_code": "P08",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "使用自己的物理属性，零耗蓝释放来袭的同一个技能。；首测参数，待平衡。",
+   "id": 12009,
+   "init_effect": [
+    120090
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "反戈一击",
+   "pet_max_targets": 1,
+   "prototype_code": "P09",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 2,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "降低自己承受的法术伤害。；首测参数，待平衡。",
+   "id": 12014,
+   "init_effect": [
+    120140
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "灵障",
+   "pet_max_targets": 1,
+   "prototype_code": "P14",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "提升自身抗劝退，参与 B09 游说退敌的条目判定。；首测参数，待平衡。",
+   "id": 12015,
+   "init_effect": [
+    120150
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "忠心护主",
+   "pet_max_targets": 1,
+   "prototype_code": "P15",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "提升抗混乱、抗昏睡条目。；首测参数，待平衡。",
+   "id": 12016,
+   "init_effect": [
+    120160
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "凝心守神",
+   "pet_max_targets": 1,
+   "prototype_code": "P16",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "降低该次攻击中这些后续段的伤害。；首测参数，待平衡。",
+   "id": 12017,
+   "init_effect": [
+    120170
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "卸力护身",
+   "pet_max_targets": 1,
+   "prototype_code": "P17",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "给自身恢复法力。；首测参数，待平衡。",
+   "id": 12018,
+   "init_effect": [
+    120180
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "灵息回转",
+   "pet_max_targets": 1,
+   "prototype_code": "P18",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "使用自己的法术属性，零耗蓝释放来袭的同一个技能。；首测参数，待平衡。",
+   "id": 12019,
+   "init_effect": [
+    120190
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "法术反击",
+   "pet_max_targets": 1,
+   "prototype_code": "P19",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 2,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 3,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "追击",
+   "cooldown_rounds": 0,
+   "description": "宝宝物理追击最多作用2个敌方。；首测参数，待平衡。",
+   "id": 13001,
+   "init_effect": [
+    130010
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "乘胜追击",
+   "pet_max_targets": 1,
+   "prototype_code": "T01",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 3,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "追击",
+   "cooldown_rounds": 0,
+   "description": "给原命中的1名敌方施加破防，不含额外伤害。；首测参数，待平衡。",
+   "id": 13005,
+   "init_effect": [
+    130050
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "裂甲追击",
+   "pet_max_targets": 1,
+   "prototype_code": "T05",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 3,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "追击",
+   "cooldown_rounds": 0,
+   "description": "追加法术伤害，宝宝攻击上限为最多2个敌方。；首测参数，待平衡。",
+   "id": 13006,
+   "init_effect": [
+    130060
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "灵术回响",
+   "pet_max_targets": 1,
+   "prototype_code": "T06",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 4,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "开场",
+   "cooldown_rounds": 0,
+   "description": "第 3 轮起逐轮提高受益者的直接伤害，最多叠 3 层。来源阵亡暂停，复活恢复已有层。；首测参数，待平衡。",
+   "id": 14001,
+   "init_effect": [
+    140010
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "后发制人",
+   "pet_max_targets": 1,
+   "prototype_code": "O01",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 4,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "开场",
+   "cooldown_rounds": 0,
+   "description": "开场前两轮减免直接伤害。来源阵亡时暂停，复活后恢复剩余时长。；首测参数，待平衡。",
+   "id": 14002,
+   "init_effect": [
+    140020
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "固阵待敌",
+   "pet_max_targets": 1,
+   "prototype_code": "O02",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 4,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "开场",
+   "cooldown_rounds": 0,
+   "description": "前两轮给选定友方提供有容量的护盾。；首测参数，待平衡。",
+   "id": 14003,
+   "init_effect": [
+    140030
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "守主灵契",
+   "pet_max_targets": 1,
+   "prototype_code": "O03",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 1,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "本回合复制指定敌方单位的可复制主动技能，以施法者自身属性与本技重数零耗蓝释放（伤害与数值按85%折算）；若目标本回合未施放可复制技能，则从其已学可复制主动技能中随机释放一招；首测参数，待平衡。",
+   "effect": [
+    100410
+   ],
+   "forbid_copy": 1,
+   "id": 10041,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "玄镜映法",
+   "pet_max_targets": 1,
+   "prototype_code": "A41",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 2,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "【破阵之季免费】物理攻击敌方最多3个目标并附加2回合破甲（防御-15%）；首测参数，待平衡。",
+   "effect": [
+    150010,
+    150011
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15001,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "破阵裂锋",
+   "pet_max_targets": 1,
+   "prototype_code": "SS101",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "【破阵之季免费】法术攻击敌方最多3个目标并附加2回合破阵减防（防御-15%）；首测参数，待平衡。",
+   "effect": [
+    150020,
+    150021
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15002,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "破阵灵雷",
+   "pet_max_targets": 1,
+   "prototype_code": "SS102",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【破阵之季免费】为友方最多3个目标施加2回合护盾，短冷却保人应对重劈与集火；首测参数，待平衡。",
+   "effect": [
+    150030
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15003,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "固阵灵障",
+   "pet_max_targets": 1,
+   "prototype_code": "SS103",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【破阵之季免费】为友方最多3个目标提升2回合双攻势能（+15%），短节奏爆发辅助；首测参数，待平衡。",
+   "effect": [
+    150040
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15004,
+   "mana_percent": 0.05,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "破阵蓄势",
+   "pet_max_targets": 1,
+   "prototype_code": "SS104",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "description": "每回合开始使自身物理直接伤害提高 5%，持续至战斗结束，最多叠加 5 层（+25%）；阵亡暂停增长，复活保留已有层，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12020",
+   "id": 12020,
+   "init_effect": [
+    120200
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "愈战愈勇",
+   "pet_max_targets": 1,
+   "prototype_code": "G01",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 3,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "description": "每回合开始使自身法术直接伤害提高 5%，持续至战斗结束，最多叠加 5 层（+25%）；阵亡暂停增长，复活保留已有层，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12021",
+   "id": 12021,
+   "init_effect": [
+    120210
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "深谋远虑",
+   "pet_max_targets": 1,
+   "prototype_code": "G02",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 3,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "description": "每回合开始使自身防御提高 5%，持续至战斗结束，最多叠加 5 层（+25%），受常驻 60% 减伤封顶约束；阵亡暂停增长，复活保留已有层，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12022",
+   "id": 12022,
+   "init_effect": [
+    120220
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "步步为营",
+   "pet_max_targets": 1,
+   "prototype_code": "G03",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 3,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "手选主目标，其余按敌方物攻最高补选（至多3名），削弱目标下一次物理攻击伤害25%，持续2回合、触发消耗。",
+   "effect": [
+    101010
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10101,
+   "mana_percent": 0.07,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "截锋令",
+   "pet_max_targets": 1,
+   "prototype_code": "S01",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "手选主目标，其余按敌方法攻最高补选（至多3名），削弱目标下一次法术攻击伤害25%，持续2回合、触发消耗。",
+   "effect": [
+    101020
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10102,
+   "mana_percent": 0.07,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "遏灵令",
+   "pet_max_targets": 1,
+   "prototype_code": "S02",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 2,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "手选主目标，副目标按敌方物攻最高补选（至多2名），尝试封锁物理攻击2回合。",
+   "effect": [
+    101030
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10103,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "断刃锁心",
+   "pet_max_targets": 1,
+   "prototype_code": "S03",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 16,
+   "ban_pool_category": 1,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "手选主目标，副目标按敌方法攻最高补选（至多2名），尝试封锁法术攻击2回合。",
+   "effect": [
+    101040
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10104,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "缚咒锁灵",
+   "pet_max_targets": 1,
+   "prototype_code": "S04",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 2,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 1.0,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "手选主目标，其余按敌方当前气血数值最低补选（至多3名），造成物理伤害。",
+   "effect": [
+    101050
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10105,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "逐命斩",
+   "pet_max_targets": 1,
+   "prototype_code": "S05",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 3,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 1.0,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "手选主目标，其余按敌方当前气血数值最低补选（至多3名），造成法术伤害。",
+   "effect": [
+    101060
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10106,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "追魄雷",
+   "pet_max_targets": 1,
+   "prototype_code": "S06",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 3,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "description": "手选主目标，其余按友方气血比例最低补选（至多4名），立即恢复气血（不复活）。",
+   "effect": [
+    101070
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10107,
+   "mana_percent": 0.07,
+   "max_rank": 10,
+   "max_targets": 4,
+   "name": "扶危甘霖",
+   "pet_max_targets": 1,
+   "prototype_code": "S07",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 4,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 3,
+   "description": "手选主目标，其余按友方气血比例最低补选（至多3名），赋予独立伤害吸收护盾，持续2回合。",
+   "effect": [
+    101080
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10108,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "护命灵障",
+   "pet_max_targets": 1,
+   "prototype_code": "S08",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 4,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "手选主目标，其余按友方物攻最高补选（至多3名），强化目标下一次物理攻击伤害30%，持续2回合、触发消耗。",
+   "effect": [
+    101090
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10109,
+   "mana_percent": 0.07,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "授锋战印",
+   "pet_max_targets": 1,
+   "prototype_code": "S09",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 1,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "手选主目标，其余按友方法攻最高补选（至多3名），强化目标下一次法术攻击伤害30%，持续2回合、触发消耗。",
+   "effect": [
+    101100
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10110,
+   "mana_percent": 0.07,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "聚灵法印",
+   "pet_max_targets": 1,
+   "prototype_code": "S10",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 2,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 1.05,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "手选主目标，副目标按敌方物防最低补选（至多2名），造成物理伤害。",
+   "effect": [
+    101110
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10111,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "寻隙破阵",
+   "pet_max_targets": 1,
+   "prototype_code": "S11",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 5,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 1.05,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "手选主目标，副目标按敌方法防最低补选（至多2名），造成法术伤害。",
+   "effect": [
+    101120
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10112,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "穿隙灵雷",
+   "pet_max_targets": 1,
+   "prototype_code": "S12",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 6,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 1.0,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "手选主目标，其余按本回合敌方排速最低补选（至多3名），造成物理伤害。",
+   "effect": [
+    101130
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10113,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "掠影追锋",
+   "pet_max_targets": 1,
+   "prototype_code": "S13",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 7,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 1.0,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "手选主目标，其余按本回合敌方排速最低补选（至多3名），造成法术伤害。",
+   "effect": [
+    101140
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 10114,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "流光落星",
+   "pet_max_targets": 1,
+   "prototype_code": "S14",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 7,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.9,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "宝宝专属：手选主目标，副目标按敌方当前气血数值最低补选（至多2名），造成物理伤害。",
+   "effect": [
+    111010
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 11101,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "猎血撕咬",
+   "pet_max_targets": 2,
+   "prototype_code": "SP01",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 3,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.9,
+   "ban_pool_category": 4,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "宝宝专属：手选主目标，副目标按敌方当前气血数值最低补选（至多2名），造成法术伤害。",
+   "effect": [
+    111020
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 11102,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "追魂灵弹",
+   "pet_max_targets": 2,
+   "prototype_code": "SP02",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 4,
+   "season_id": 0,
+   "secondary_target_policy": 3,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 2.15,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 4,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "本回合进入蓄力准备（公开可见、可被驱散或控制打断），下回合正常行动自动释放高额物理群攻（至多5名敌人）；不可复制。",
+   "effect": [
+    101150
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 1,
+   "id": 10115,
+   "mana_percent": 0.14,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "蓄锋破阵",
+   "pet_max_targets": 1,
+   "prototype_code": "E01",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 5,
+   "season_id": 0,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 2.15,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 4,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "本回合进入蓄力准备（公开可见、可被驱散或控制打断），下回合正常行动自动释放高额法术群攻（至多5名敌人）；不可复制。",
+   "effect": [
+    101160
+   ],
+   "exclusive_group": 0,
+   "forbid_copy": 1,
+   "id": 10116,
+   "mana_percent": 0.14,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "蓄雷天刑",
+   "pet_max_targets": 1,
+   "prototype_code": "E02",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 5,
+   "season_id": 0,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "被动专精（与兵锋专修互斥）：放弃普通攻击、物理主动及物理反击能力，换取自身法术伤害提高22%（不影响治疗与辅助）。",
+   "exclusive_group": 1,
+   "forbid_copy": 0,
+   "id": 12101,
+   "init_effect": [
+    121010,
+    121011
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "灵法专修",
+   "pet_max_targets": 1,
+   "prototype_code": "E03",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 5,
+   "season_id": 0,
+   "secondary_target_policy": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "被动专精（与灵法专修互斥）：放弃法术主动及法术反击能力，换取自身物理伤害提高22%（不影响治疗与辅助）。",
+   "exclusive_group": 1,
+   "forbid_copy": 0,
+   "id": 12102,
+   "init_effect": [
+    121020,
+    121021
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "兵锋专修",
+   "pet_max_targets": 1,
+   "prototype_code": "E04",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 5,
+   "season_id": 0,
+   "secondary_target_policy": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 3,
+   "action_tags": 16,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "追击",
+   "cooldown_rounds": 0,
+   "description": "追击战法：普通攻击命中后45%概率触发（每回合至多1次），按条目判定尝试封锁目标法术攻击1回合。",
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 13101,
+   "init_effect": [
+    131010
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "截灵追击",
+   "pet_max_targets": 1,
+   "prototype_code": "E05",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 5,
+   "season_id": 0,
+   "secondary_target_policy": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 3,
+   "action_tags": 16,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "追击",
+   "cooldown_rounds": 0,
+   "description": "追击战法：法术主动命中后45%概率触发（每回合至多1次），按条目判定尝试封锁主目标物理攻击1回合。",
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 13102,
+   "init_effect": [
+    131020
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "封锋追击",
+   "pet_max_targets": 1,
+   "prototype_code": "E06",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 5,
+   "season_id": 0,
+   "secondary_target_policy": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 4,
+   "action_tags": 16,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "开场",
+   "cooldown_rounds": 0,
+   "description": "开场绝学：开场为敌方至多5名目标附加可驱散弱点（持续4回合）；此后每次直接攻击或追击命中叠1层（同行动每目标至多1层，上限5层），每层使目标承受伤害提高6%。",
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 14101,
+   "init_effect": [
+    141010
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "连击破绽",
+   "pet_max_targets": 1,
+   "prototype_code": "E07",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 6,
+   "season_id": 0,
+   "secondary_target_policy": 0,
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 4,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "开场",
+   "cooldown_rounds": 0,
+   "description": "开场绝学：开场为友方至多7名目标附加2回合护阵（可被驱散），自动抵挡首次行动控制（封主动/封法/封物/混乱/昏睡/冰冻）后消耗。",
+   "exclusive_group": 0,
+   "forbid_copy": 0,
+   "id": 14102,
+   "init_effect": [
+    141020
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 7,
+   "name": "净心护阵",
+   "pet_max_targets": 1,
+   "prototype_code": "E08",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 6,
+   "season_id": 0,
+   "secondary_target_policy": 0,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "【玄脉之季免费】物理攻击敌方最多3个目标并附加2回合易伤（受击伤害+10%）。",
+   "effect": [
+    151010,
+    151011
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15101,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "玄脉破军",
+   "pet_max_targets": 1,
+   "prototype_code": "SS201",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 2,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "【玄脉之季免费】法术攻击敌方最多3个目标并降低其2回合法术攻击12%。",
+   "effect": [
+    151020,
+    151021
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15102,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "玄脉天罚",
+   "pet_max_targets": 1,
+   "prototype_code": "SS202",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 2,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【玄脉之季免费】为友方最多2个目标施加2回合高额护盾，稳守双核。",
+   "effect": [
+    151030
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15103,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "玄脉灵幕",
+   "pet_max_targets": 1,
+   "prototype_code": "SS203",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 2,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【玄脉之季免费】治疗友方最多3个目标，目标气血低于45%时治疗量额外+25%。",
+   "effect": [
+    151040
+   ],
+   "execute_heal_bonus": 0.25,
+   "execute_heal_threshold": 0.45,
+   "icon_key": "UI/Skills/15004",
+   "id": 15104,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "玄脉归元",
+   "pet_max_targets": 1,
+   "prototype_code": "SS204",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 2,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "description": "每回合首次承受敌方直接伤害或援护分担扣血时叠 1 层，每层使自身直接伤害提高 1%，持续至战斗结束，最多叠加 300 层；阵亡暂停，复活保留已有层，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12023",
+   "id": 12023,
+   "init_effect": [
+    120230
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "承锋蓄势",
+   "pet_max_targets": 1,
+   "prototype_code": "G04",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 7,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "description": "每回合主动攻击（普攻或主动攻击技）首次命中敌方造成扣血时叠 1 层，每层使自身攻击无视目标护甲与防御 1%，持续至战斗结束，最多叠加 50 层（50%）；阵亡暂停，复活保留已有层，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12024",
+   "id": 12024,
+   "init_effect": [
+    120240
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "循隙破甲",
+   "pet_max_targets": 1,
+   "prototype_code": "G05",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 7,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "description": "每回合自己施加的中毒或灼烧首次造成实际扣血时叠 1 层，每层使自身持续伤害提高 1%，持续至战斗结束，最多叠加 300 层；阵亡暂停，复活保留已有层，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12025",
+   "id": 12025,
+   "init_effect": [
+    120250
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "蚀骨愈深",
+   "pet_max_targets": 1,
+   "prototype_code": "G06",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 7,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "description": "每回合首次成为敌方行动控制目标时（命中、抵抗或护阵抵挡皆计）叠 1 层，每层使自身全部行动控制抵抗提高 1%，持续至战斗结束，最多叠加 40 层（+40%）；阵亡暂停，复活保留已有层，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12026",
+   "id": 12026,
+   "init_effect": [
+    120260
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "磐石道心",
+   "pet_max_targets": 1,
+   "prototype_code": "G07",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 7,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "description": "每回合主动施放治疗、护盾或回生印技能时叠 1 层（每轮限 1 层），每层使自身施放护盾的容量提高 1%，持续至战斗结束，最多叠加 50 层（+50%）；阵亡暂停，复活保留已有层，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12027",
+   "id": 12027,
+   "init_effect": [
+    120270
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "厚泽蓄灵",
+   "pet_max_targets": 1,
+   "prototype_code": "G08",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 7,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "被动",
+   "description": "灵宠专属被动：每回合主动攻击（普攻或主动攻击技）首次命中敌方造成扣血时叠 1 层，每层使自身直接伤害提高 1%，持续至战斗结束，最多叠加 300 层；阵亡或被劝退即清零层数，复活或重召后可重新叠加，不可被普通驱散。",
+   "forbid_copy": 1,
+   "icon_key": "UI/Skills/12028",
+   "id": 12028,
+   "init_effect": [
+    120280
+   ],
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "兽威渐盛",
+   "pet_max_targets": 1,
+   "prototype_code": "G09",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 7,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.8,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "3.5*level",
+   "damage_type": 0,
+   "description": "【离火之季免费】法术攻击敌方最多3个目标并有概率附加2回合灼烧。",
+   "effect": [
+    152010,
+    152011
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15201,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "离火焚阵",
+   "pet_max_targets": 1,
+   "prototype_code": "SS301",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 3,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 1.1,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "5.5*level",
+   "damage_type": 1,
+   "description": "【离火之季免费】强力物理斩击单个敌方目标，若目标带有灼烧则立即催动1跳灼烧伤害。",
+   "effect": [
+    152020,
+    152021
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15202,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "炎刃引爆",
+   "pet_max_targets": 1,
+   "prototype_code": "SS302",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 3,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【离火之季免费】为友方最多2个目标施加2回合护盾与15%直伤反弹。",
+   "effect": [
+    152030,
+    152031
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15203,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "炽幕护心",
+   "pet_max_targets": 1,
+   "prototype_code": "SS303",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 3,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【离火之季免费】治疗友方最多2个目标并各自驱散1个减益状态。",
+   "effect": [
+    152040,
+    152041
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15204,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "薪火回生",
+   "pet_max_targets": 1,
+   "prototype_code": "SS304",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 3,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 1,
+   "description": "【青木之季免费】物理攻击敌方最多3个目标并附加2回合破甲（防御-15%）。",
+   "effect": [
+    153010,
+    153011
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15301,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "青藤缠甲",
+   "pet_max_targets": 1,
+   "prototype_code": "SS401",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 4,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.8,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "3.5*level",
+   "damage_type": 0,
+   "description": "【青木之季免费】法术攻击敌方最多3个目标并有概率附加2回合中毒。",
+   "effect": [
+    153020,
+    153021
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15302,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "碧毒蚀脉",
+   "pet_max_targets": 1,
+   "prototype_code": "SS402",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 4,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【青木之季免费】治疗友方最多3个目标并提升其2回合受疗效果15%。",
+   "effect": [
+    153030,
+    153031
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15303,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "枯荣回春",
+   "pet_max_targets": 1,
+   "prototype_code": "SS403",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 4,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【青木之季免费】为友方最多3个目标施加2回合护盾并提升防御12%。",
+   "effect": [
+    153040,
+    153041
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15304,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "苍木灵盖",
+   "pet_max_targets": 1,
+   "prototype_code": "SS404",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 4,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.95,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4.5*level",
+   "damage_type": 1,
+   "description": "【玄水之季免费】物理攻击敌方最多2个目标，副目标优先锁定气血比例最低的敌人。",
+   "effect": [
+    154010
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15401,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "寒潮斩浪",
+   "pet_max_targets": 1,
+   "prototype_code": "SS501",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 5,
+   "secondary_target_policy": 4,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "【玄水之季免费】法术攻击敌方最多3个目标并降低其2回合攻击力12%。",
+   "effect": [
+    154020,
+    154021
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15402,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "冥水覆涛",
+   "pet_max_targets": 1,
+   "prototype_code": "SS502",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 5,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【玄水之季免费】为友方最多2个目标先驱散1个减益再回复气血。",
+   "effect": [
+    154030,
+    154031
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15403,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "碧波净尘",
+   "pet_max_targets": 1,
+   "prototype_code": "SS503",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 5,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【玄水之季免费】为友方最多3个目标回复18%法力并降低2回合技能耗蓝15%。",
+   "effect": [
+    154040,
+    154041
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15404,
+   "mana_percent": 0.05,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "潮汐聚灵",
+   "pet_max_targets": 1,
+   "prototype_code": "SS504",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 5,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.95,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4.5*level",
+   "damage_type": 1,
+   "description": "【厚土之季免费】自身获得1回合15%无视防御并对敌方最多2个目标造成强力物理伤害。",
+   "effect": [
+    155010,
+    155011
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15501,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "裂地重击",
+   "pet_max_targets": 1,
+   "prototype_code": "SS601",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 6,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.9,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4.5*level",
+   "damage_type": 0,
+   "description": "【厚土之季免费】法术攻击敌方最多2个目标并各自驱散1个增益状态。",
+   "effect": [
+    155020,
+    155021
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15502,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "岩震崩势",
+   "pet_max_targets": 1,
+   "prototype_code": "SS602",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 6,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【厚土之季免费】为友方最多2个目标施加2回合护盾并降低所受直伤12%。",
+   "effect": [
+    155030,
+    155031
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15503,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "山岳承伤",
+   "pet_max_targets": 1,
+   "prototype_code": "SS603",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 6,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【厚土之季免费】为友方最多3个目标提升2回合防御18%并回复少量气血。",
+   "effect": [
+    155040,
+    155041
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15504,
+   "mana_percent": 0.05,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "磐石固本",
+   "pet_max_targets": 1,
+   "prototype_code": "SS604",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 6,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 1.12,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "5.5*level",
+   "damage_type": 1,
+   "description": "【庚金之季免费】物理重击单个敌方目标并附加2回合重度破甲（防御-18%）。",
+   "effect": [
+    156010,
+    156011
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15601,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "庚金断锋",
+   "pet_max_targets": 1,
+   "prototype_code": "SS701",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 7,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "【庚金之季免费】法术攻击敌方最多3个目标（副目标优先低法防）并附加2回合易伤+10%。",
+   "effect": [
+    156020,
+    156021
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15602,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "剑雨贯阵",
+   "pet_max_targets": 1,
+   "prototype_code": "SS702",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 7,
+   "secondary_target_policy": 6,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【庚金之季免费】为单个友方目标施加2回合超厚护盾，保核抗集火。",
+   "effect": [
+    156030
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15603,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "金钟镇岳",
+   "pet_max_targets": 1,
+   "prototype_code": "SS703",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 7,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【庚金之季免费】为友方最多2个目标提升2回合双攻自适应伤害20%。",
+   "effect": [
+    156040
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15604,
+   "mana_percent": 0.05,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "锐金砺刃",
+   "pet_max_targets": 1,
+   "prototype_code": "SS704",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 7,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.92,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4.5*level",
+   "damage_type": 1,
+   "description": "【太阴之季免费】物理攻击敌方最多2个目标（副目标优先低物防）并附加2回合易伤+10%。",
+   "effect": [
+    157010,
+    157011
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15701,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "幽影袭脉",
+   "pet_max_targets": 1,
+   "prototype_code": "SS801",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 8,
+   "secondary_target_policy": 5,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "【太阴之季免费】法术攻击敌方最多3个目标并延长其身上的中毒或灼烧持续1跳。",
+   "effect": [
+    157020,
+    157021
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15702,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "太阴蚀魂",
+   "pet_max_targets": 1,
+   "prototype_code": "SS802",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 8,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【太阴之季免费】治疗友方最多2个目标，目标气血低于45%时治疗量额外+30%。",
+   "effect": [
+    157030
+   ],
+   "execute_heal_bonus": 0.3,
+   "execute_heal_threshold": 0.45,
+   "icon_key": "UI/Skills/15004",
+   "id": 15703,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "月华抚伤",
+   "pet_max_targets": 1,
+   "prototype_code": "SS803",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 8,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【太阴之季免费】为友方最多2个目标施加2回合护盾并降低所受法术伤害15%。",
+   "effect": [
+    157040,
+    157041
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15704,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "素月避锋",
+   "pet_max_targets": 1,
+   "prototype_code": "SS804",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 8,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.92,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4.5*level",
+   "damage_type": 1,
+   "description": "【天雷之季免费】物理突刺敌方最多2个目标并附加2回合破甲（防御-15%）。",
+   "effect": [
+    158010,
+    158011
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15801,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "雷枪破盾",
+   "pet_max_targets": 1,
+   "prototype_code": "SS901",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 9,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.85,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4*level",
+   "damage_type": 0,
+   "description": "【天雷之季免费】法术雷击敌方最多3个目标（副目标优先高法攻）并降其法攻12%。",
+   "effect": [
+    158020,
+    158021
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15802,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "九霄神雷",
+   "pet_max_targets": 1,
+   "prototype_code": "SS902",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 9,
+   "secondary_target_policy": 2,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【天雷之季免费】为友方最多2个目标施加2回合护盾并降低所受法术伤害15%。",
+   "effect": [
+    158030,
+    158031
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15803,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "雷罡护体",
+   "pet_max_targets": 1,
+   "prototype_code": "SS903",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 9,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【天雷之季免费】为友方最多2个目标提升2回合双攻势能15%并回复12%法力。",
+   "effect": [
+    158040,
+    158041
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15804,
+   "mana_percent": 0.05,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "引雷蓄能",
+   "pet_max_targets": 1,
+   "prototype_code": "SS904",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 9,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 0.92,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "4.5*level",
+   "damage_type": 1,
+   "description": "【混元之季免费】物理攻击敌方最多2个目标，并将造成直伤的15%转化为自身气血。",
+   "effect": [
+    159010
+   ],
+   "icon_key": "UI/Skills/15001",
+   "id": 15901,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "混元一击",
+   "pet_max_targets": 1,
+   "prototype_code": "SS1001",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 10,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.82,
+   "ban_pool_category": 2,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "3.8*level",
+   "damage_type": 0,
+   "description": "【混元之季免费】法术攻击敌方最多3个目标，驱散1个增益并附加2回合破甲（防御-12%）。",
+   "effect": [
+    159020,
+    159021,
+    159022
+   ],
+   "icon_key": "UI/Skills/15002",
+   "id": 15902,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "太极归虚",
+   "pet_max_targets": 1,
+   "prototype_code": "SS1002",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 10,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【混元之季免费】为友方最多3个目标施加2回合均衡护盾。",
+   "effect": [
+    159030
+   ],
+   "icon_key": "UI/Skills/15003",
+   "id": 15903,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "两仪灵罩",
+   "pet_max_targets": 1,
+   "prototype_code": "SS1003",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 10,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "ban_pool_category": 3,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "【混元之季免费】治疗友方最多3个目标并提升其2回合双攻势能10%。",
+   "effect": [
+    159040,
+    159041
+   ],
+   "icon_key": "UI/Skills/15004",
+   "id": 15904,
+   "mana_percent": 0.06,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "混元回生",
+   "pet_max_targets": 1,
+   "prototype_code": "SS1004",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 0,
+   "season_id": 10,
+   "secondary_target_policy": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 1,
+   "attack_multiplier": 1.15,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 1,
+   "damage": "2*level",
+   "damage_type": 1,
+   "description": "单体物理斩击并驱散目标 1 项增益状态，克制厚盾与护阵体系。",
+   "effect": [
+    160010,
+    160011
+   ],
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16001",
+   "id": 16001,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "断盾剑气",
+   "pet_max_targets": 1,
+   "prototype_code": "H01",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.95,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "2*level",
+   "damage_type": 0,
+   "description": "法术攻击至多 2 名敌方并降低目标 15% 速度（持续 3 回合），扰乱敌方先手节奏。",
+   "effect": [
+    160020,
+    160021
+   ],
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16002",
+   "id": 16002,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "破咒焚心",
+   "pet_max_targets": 1,
+   "prototype_code": "H02",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 4,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "为至多 2 名友方回复适量气血并恢复 15% 法力，支撑拉锯战续航。",
+   "effect": [
+    160030,
+    160031
+   ],
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16003",
+   "id": 16003,
+   "mana_percent": 0.08,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "灵犀共济",
+   "pet_max_targets": 1,
+   "prototype_code": "H03",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "为至多 3 名友方驱散 1 项减益状态（人物与灵宠均可研习），反制毒火与控制队。",
+   "effect": [
+    160040
+   ],
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16004",
+   "id": 16004,
+   "mana_percent": 0.09,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "清流洗尘",
+   "pet_max_targets": 2,
+   "prototype_code": "H04",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "为至多 3 名友方施加持续 2 回合的联防护盾，化解敌方多目标爆发。",
+   "effect": [
+    160050
+   ],
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16005",
+   "id": 16005,
+   "mana_percent": 0.1,
+   "max_rank": 10,
+   "max_targets": 3,
+   "name": "守御联璧",
+   "pet_max_targets": 1,
+   "prototype_code": "H05",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 2,
+   "attack_multiplier": 0.9,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "damage": "2*level",
+   "damage_type": 0,
+   "description": "法术打击单体目标，并立即结算其身上 1 项中毒或灼烧的剩余持续伤害，协同毒火流派。",
+   "effect": [
+    160060,
+    160061
+   ],
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16006",
+   "id": 16006,
+   "mana_percent": 0.09,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "引火毒爆",
+   "pet_max_targets": 1,
+   "prototype_code": "H06",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 1,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 1,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "主动",
+   "cooldown_rounds": 2,
+   "description": "为至多 2 名友方施加 2 回合 20% 物理反震，专门反制高频率物理连击流派。",
+   "effect": [
+    160070
+   ],
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16007",
+   "id": 16007,
+   "mana_percent": 0.09,
+   "max_rank": 10,
+   "max_targets": 2,
+   "name": "借势反震",
+   "pet_max_targets": 1,
+   "prototype_code": "H07",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "skill_type": [
+    1
+   ],
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 3,
+   "action_tags": 1,
+   "battle_model": 1,
+   "caster_mask": 3,
+   "category": "追击",
+   "cooldown_rounds": 0,
+   "description": "追击战法（人物/灵宠共用）：普通攻击命中后每回合至多 1 次使目标防御降低 12%（持续 2 回合），为队友集火铺路。",
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16008",
+   "id": 16008,
+   "init_effect": [
+    160080
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "伏兵协击",
+   "pet_max_targets": 1,
+   "prototype_code": "H08",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "被动战法：每回合首次承受直接伤害时回复 4% 法力，有效反制吸蓝耗竭打法。",
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16009",
+   "id": 16009,
+   "init_effect": [
+    160090
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "灵脉回响",
+   "pet_max_targets": 1,
+   "prototype_code": "H09",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 2,
+   "action_tags": 1,
+   "battle_model": 1,
+   "caster_mask": 2,
+   "category": "被动",
+   "cooldown_rounds": 0,
+   "description": "灵宠专属被动：承受敌方物理直接伤害时有 22% 概率反击（每回合限 1 次），丰富防御反击型灵宠构筑。",
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16010",
+   "id": 16010,
+   "init_effect": [
+    160100
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 1,
+   "name": "护主灵契",
+   "pet_max_targets": 1,
+   "prototype_code": "H10",
+   "rarity_tier": 0,
+   "require_target": 1,
+   "scroll_id": 8,
+   "season_id": 0,
+   "target_team": 3,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  },
+  {
+   "ability_kind": 4,
+   "action_tags": 8,
+   "battle_model": 1,
+   "caster_mask": 1,
+   "category": "开场",
+   "cooldown_rounds": 0,
+   "description": "开场绝学（稀世）：开场为友方至多 5 名目标展开持续 3 回合的星阵护盾并降低 8% 所受伤害，稳固全队前期阵脚。",
+   "forbid_copy": 0,
+   "icon_key": "UI/Skills/16011",
+   "id": 16011,
+   "init_effect": [
+    160110,
+    160111
+   ],
+   "mana_percent": 0.0,
+   "max_rank": 10,
+   "max_targets": 5,
+   "name": "合纵星阵",
+   "pet_max_targets": 1,
+   "prototype_code": "H11",
+   "rarity_tier": 1,
+   "require_target": 1,
+   "scroll_id": 9,
+   "season_id": 0,
+   "target_team": 2,
+   "targeting_mode": [
+    1
+   ],
+   "unlock_level": 1
+  }
+ ]
+}

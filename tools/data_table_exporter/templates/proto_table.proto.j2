@@ -1,0 +1,44 @@
+{# proto_table.proto.j2 — generates one .proto file per data table #}
+syntax = "proto3";
+
+option go_package = "generated/pb/table";
+{% if java_package %}
+option java_package = "{{ java_package }}";
+option java_outer_classname = "{{ table.name }}TableOuterClass";
+option java_multiple_files = true;
+{% endif %}
+
+{% for group in table.groups.values() -%}
+message {{ table.name }}{{ group.name }} {
+{%- for col in group.columns %}
+	{{ col.data_type }} {{ col.name }} = {{ loop.index }};
+{%- endfor %}
+}
+
+{% endfor -%}
+message {{ table.name }}Table {
+{%- set seen = {} -%}
+{%- for col in table.server_columns -%}
+{%- if col.name not in seen -%}
+{%- if col.map_role == "set" %}
+	map <{{ col.data_type }}, bool> {{ col.name }} = {{ table.field_numbers[col.name] }};
+{%- elif col.map_role in ("map_key", "map_value") -%}
+{%- elif col.name in table.arrays %}
+	repeated {{ col.data_type }} {{ col.name }} = {{ table.field_numbers[col.name] }};
+{%- elif col.excel_index not in table.col_to_group %}
+	{{ col.data_type }} {{ col.name }} = {{ table.field_numbers[col.name] }};
+{%- endif -%}
+{%- if seen.update({col.name: true}) %}{% endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- for m in table.maps.values() %}
+	map <{{ m.key_type }}, {{ m.value_type }}> {{ m.name }} = {{ table.field_numbers[m.name] }};
+{%- endfor -%}
+{%- for g in table.groups.values() %}
+	repeated {{ table.name }}{{ g.name }} {{ g.name }} = {{ table.field_numbers[g.name] }};
+{%- endfor %}
+}
+
+message {{ table.name }}TableData {
+	repeated {{ table.name }}Table data = 1;
+}

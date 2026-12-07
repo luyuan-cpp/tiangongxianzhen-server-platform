@@ -1,0 +1,1027 @@
+{
+ "data": [
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 1,
+   "desc": "绛铃：随行战斗伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 6,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1006,
+   "name": "绛铃",
+   "quality": 1,
+   "shop_price_gold": 1000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 1,
+   "desc": "桂灯童：随行战斗伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 8,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1008,
+   "name": "桂灯童",
+   "quality": 1,
+   "shop_price_gold": 1000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "岚铎仙：随行战斗伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 10,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1010,
+   "name": "岚铎仙",
+   "quality": 1,
+   "shop_price_gold": 1000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "苍嶂麟：随行战斗伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 12,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1012,
+   "name": "苍嶂麟",
+   "quality": 1,
+   "shop_price_gold": 1000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "月弦师：随行战斗伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 16,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1016,
+   "name": "月弦师",
+   "quality": 1,
+   "shop_price_gold": 20000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 10
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 1,
+   "desc": "露华灵：随行战斗伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 17,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1017,
+   "name": "露华灵",
+   "quality": 1,
+   "shop_price_gold": 1000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 1,
+   "desc": "绯耳灵：随行战斗伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 18,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1018,
+   "name": "绯耳灵",
+   "quality": 1,
+   "shop_price_gold": 1000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 1,
+   "desc": "芽铃童：随行战斗伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 20,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1020,
+   "name": "芽铃童",
+   "quality": 1,
+   "shop_price_gold": 1000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 2,
+   "aptitude_max": [
+    12500,
+    12500,
+    12500,
+    12500
+   ],
+   "aptitude_min": [
+    12500,
+    12500,
+    12500,
+    12500
+   ],
+   "cultivation_tier": 4,
+   "desc": "春禧兽：瑞兽迎春限时活动专属神兽，固定首发资质，绑定角色。",
+   "exclusive_gift_slots": 1,
+   "fixed_initial_aptitude": true,
+   "id": 101,
+   "init_health": 620,
+   "init_mana": 900,
+   "init_speed": 156,
+   "level_cap": 120,
+   "model_id": 1012,
+   "name": "春禧兽",
+   "quality": 4,
+   "shop_price_gold": 0,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 1,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小赤兔：《三国演义》名驹纯 Q 灵宠，踏云追风的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 21,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1021,
+   "name": "小赤兔",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小的卢：《三国演义》檀溪名驹纯 Q 灵宠，银鬃飞雪的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 22,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1022,
+   "name": "小的卢",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小景阳虎：《水浒传》景阳冈萌虎纯 Q 灵宠，额顶王字的活泼伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 23,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1023,
+   "name": "小景阳虎",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小白龙马：《西游记》玉龙三太子纯 Q 灵宠，龙角清鬃的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 24,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1024,
+   "name": "小白龙马",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小哮天犬：忠勇护主的纯 Q 版神犬灵宠，耳聪目明的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 25,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1025,
+   "name": "小哮天犬",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小九尾狐：《山海经》青丘雪狐纯 Q 灵宠，九尾轻摇的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 26,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1026,
+   "name": "小九尾狐",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小玉麒麟：传统瑞兽纯 Q 灵宠，翠鳞金角的祥瑞随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 27,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1027,
+   "name": "小玉麒麟",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小四不相：《封神演义》姜子牙神兽纯 Q 灵宠，金角灵动的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 28,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1028,
+   "name": "小四不相",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小猪八戒：《西游记》纯 Q 萌系灵宠，扛九齿钉钯的喜庆随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 29,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1029,
+   "name": "小猪八戒",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "小玉兔精：《西游记》月宫玉兔纯 Q 灵宠，执玉杵灵动的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 30,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1030,
+   "name": "小玉兔精",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "灵宝金鼠：十二生肖子鼠神兽纯 Q 灵宠，机敏纳财的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 31,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1031,
+   "name": "灵宝金鼠",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "拓荒玄牛：十二生肖丑牛神兽纯 Q 灵宠，厚德载福的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 32,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1032,
+   "name": "拓荒玄牛",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "啸风白虎：十二生肖寅虎四象白虎纯 Q 灵宠，雪毛冰眸的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 33,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1033,
+   "name": "啸风白虎",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "玉蟾灵兔：十二生肖卯兔四足雪团纯 Q 灵宠，长耳轻跃的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 34,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1034,
+   "name": "玉蟾灵兔",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "青霄应龙：十二生肖辰龙腾云神兽纯 Q 灵宠，碧鳞踏云的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 35,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1035,
+   "name": "青霄应龙",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "碧玉灵蛇：十二生肖巳蛇腾云玉蛇纯 Q 灵宠，莲冠大眼的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 36,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1036,
+   "name": "碧玉灵蛇",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "踏霄天马：十二生肖午马紫金星翼纯 Q 灵宠，流光踏星的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 37,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1037,
+   "name": "踏霄天马",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "祥云仙羊：十二生肖未羊螺旋金角纯 Q 灵宠，温润呈祥的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 38,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1038,
+   "name": "祥云仙羊",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "灵桃仙猴：十二生肖申猴仙桃萌猴纯 Q 灵宠，灵巧捧桃的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 39,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1039,
+   "name": "灵桃仙猴",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "司晨金凤鸡：十二生肖酉鸡振翅瑞禽纯 Q 灵宠，五彩凤羽的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 40,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1040,
+   "name": "司晨金凤鸡",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "瑞狮灵犬：十二生肖戌狗金白福柴纯 Q 灵宠，护宅忠勇的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 41,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1041,
+   "name": "瑞狮灵犬",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  },
+  {
+   "acquisition_tier": 0,
+   "aptitude_max": [
+    11000,
+    13000,
+    10000,
+    14000
+   ],
+   "aptitude_min": [
+    8000,
+    10000,
+    7000,
+    11000
+   ],
+   "cultivation_tier": 3,
+   "desc": "福禄金猪：十二生肖亥猪粉金四足纯 Q 灵宠，圆润聚福的随行伙伴。",
+   "exclusive_gift_slots": 0,
+   "fixed_initial_aptitude": false,
+   "id": 42,
+   "init_health": 400,
+   "init_mana": 800,
+   "init_speed": 144,
+   "level_cap": 120,
+   "model_id": 1042,
+   "name": "福禄金猪",
+   "quality": 3,
+   "shop_price_gold": 5000,
+   "skill": [
+    10006
+   ],
+   "transfer_policy": 0,
+   "unlock_level": 1
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+# IDE metadata
+.idea/
+**/.idea/
+
+# Temporary generation outputs
+generated/
+**/temp/
+
+# Local logs and debug outputs from tool runs
+proto_generator/protogen/*.txt
+proto_generator/protogen/*.log
+
+# Local binary/tool drops
+proto/zlibd.dll
+proto_generator/protogen/*.exe
+proto_generator/protogen/*.dll
+proto/protogen/*.exe
+proto/protogen/*.dll
+battle_art_gen/battle_art_gen.exe
+
+# Downloaded / extracted tool caches
+cache/
+
+# Downloaded Maven (repo-local, ~10MB)
+apache-maven/

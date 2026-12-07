@@ -1,0 +1,166 @@
+
+syntax = "proto3";
+
+option go_package = "generated/pb/table";
+
+option java_package = "com.game.table";
+
+
+enum match_error {
+  kMatch_errorOK = 0;
+
+  kMatchInBattle = 16000;
+
+  kMatchAlreadyQueued = 16001;
+
+  kMatchModeNotOpen = 16002;
+
+  kMatchTeamSizeNotConfigured = 16003;
+
+  kMatchInternal = 16004;
+
+  kMatchTicketMismatch = 16005;
+
+  kMatchCancelTooLate = 16006;
+
+  kMatchChallengeSelf = 16007;
+
+  kMatchChallengeTargetOffline = 16008;
+
+  kMatchChallengeTargetBusy = 16009;
+
+  kMatchChallengeSelfBusy = 16010;
+
+  kMatchChallengePending = 16011;
+
+  kMatchChallengeExpired = 16012;
+
+  kMatchChallengeNotTarget = 16013;
+
+  kMatchSpectateWhileQueued = 16014;
+
+  kMatchSpectateWhileInBattle = 16015;
+
+  kMatchAlreadyWatching = 16016;
+
+  kMatchNoWatchableBattle = 16017;
+
+  kMatchBattleNotWatchable = 16018;
+
+  kMatchSpectateOffline = 16019;
+
+  kMatchNotInScene = 16020;
+
+  kMatchSpectateFull = 16021;
+
+  kMatchProbeRequired = 16022;
+
+  kMatchNoRegionWithinLatency = 16023;
+
+  kMatchSpectateTicketInvalid = 16024;
+
+  kMatchBattleReportNotFound = 16025;
+
+  kMatchBattleScriptInvalid = 16026;
+
+  kMatchBattleScriptNotFound = 16027;
+
+  kMatchBattleScriptLimitReached = 16028;
+
+  kMatchBattleScriptRevisionConflict = 16029;
+
+  kMatchBattleScriptNotApproved = 16030;
+
+  kMatchBattleScriptTooLarge = 16031;
+
+  kMatchBattleScriptLoadoutInvalid = 16032;
+
+  kMatchBattleScriptLoadoutFull = 16033;
+
+  kMatchRankedSeasonSettling = 16034;
+
+  kMatchRankedPresetInvalid = 16035;
+
+  kMatchRankedRuleVersionMismatch = 16036;
+
+  kMatchTournamentNotOpen = 16037;
+
+  kMatchTournamentStageClosed = 16038;
+
+  kMatchTournamentSquadNameInvalid = 16039;
+
+  kMatchTournamentAlreadyInSquad = 16040;
+
+  kMatchTournamentSquadNotFound = 16041;
+
+  kMatchTournamentNotCaptain = 16042;
+
+  kMatchTournamentSquadFull = 16043;
+
+  kMatchTournamentSquadLocked = 16044;
+
+  kMatchTournamentInviteNotFound = 16045;
+
+  kMatchTournamentMemberNotEnough = 16046;
+
+  kMatchTournamentLineupInvalid = 16047;
+
+  kMatchTournamentQualifierLimit = 16048;
+
+  kMatchTournamentMatchNotReady = 16049;
+
+  kMatchTournamentAlreadyCheered = 16050;
+
+  kMatchTournamentRewardUnavailable = 16051;
+
+  kMatchBattleSurrenderNotAllowed = 16052;
+
+  kMatchBattleSurrenderTooEarly = 16053;
+
+  kMatchBattleSurrenderCooldown = 16054;
+
+  kMatchBattleSurrenderAlreadyVoted = 16055;
+
+  kMatchTournamentSpectateCheerCooldown = 16058;
+
+  kMatchTournamentSpectateCheerInvalid = 16059;
+
+  kMatchTournamentEmblemInvalid = 16060;
+
+  kMatchTournamentPredictionClosed = 16061;
+
+  kMatchTournamentPredictionTargetInvalid = 16062;
+
+  kMatchTournamentWarmupUnavailable = 16063;
+
+  kMatchPuzzleNotFound = 16064;
+
+  kMatchPuzzleNotOwner = 16065;
+
+  kMatchPuzzleLimitReached = 16066;
+
+  kMatchPuzzleSpecInvalid = 16067;
+
+  kMatchPuzzleTextRejected = 16068;
+
+  kMatchPuzzleNotPublished = 16069;
+
+  kMatchPuzzleCannotLikeOwn = 16070;
+
+  kMatchPuzzleClearRequiredToLike = 16071;
+
+  kMatchPuzzleSolutionReplayNotFound = 16072;
+
+  kMatchSpectateChatDisabled = 16073;
+
+  kMatchSpectateChatEnded = 16074;
+
+  kMatchSpectateChatCooldown = 16075;
+
+  kMatchSpectateChatRoomBusy = 16076;
+
+  kMatchSpectateChatContentRejected = 16077;
+
+  kMatchSpectateChatCheckUnavailable = 16078;
+
+};

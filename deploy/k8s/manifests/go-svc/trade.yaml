@@ -1,0 +1,224 @@
+# trade:聚宝斋 P1(浏览 / 详情 / 收藏 / 货架 + 内部 TradeAdmin.SeedListing;docs/design/jubaozhai-market.md)。
+#
+# **全局池,只部署到 mmorpg-infra namespace 一次,不进任何 zone namespace。**
+# 商品按 market_zone(卖家上架时的 home_zone)分市场,但表里天然有跨 zone 的行(D-2),所以与 chat 同形态;
+# 客户端经 gate → client-rpc-router 到达,路由服对 TradeNodeService 不做 zone 过滤。
+# k8s_deploy.ps1 的 $GoSvcCatalogue 里该条目标了 Global = $true,zone-up 会跳过它,
+# infra-up / all-up 部署:ConfigMap 与迁移 Job 在基础设施阶段,进程排在第一个 zone 的 data-service 之后(见 k8s_deploy.ps1 的 Apply-GlobalGoSvcManifests)。ConfigMap go-svc-trade-config 由脚本生成。
+#
+# 库与表(port-decisions D-14):
+#   - 独占库 mmorpg_trade 由 mysql-init-sql ConfigMap 带入的 deploy/mysql-init/00_init_zone_dbs.sql 预建 + GRANT appuser
+#     (建库只登记那一处;initdb 只对空 PVC 生效,存量 PVC 手工补,见 deploy/k8s/README.md「聚宝斋 trade」)。
+#   - 表由同目录 trade-migrate.yaml 这个 Job(同一镜像 + 同一 ConfigMap,`-migrate`)建。k8s_deploy.ps1 在本 Deployment
+#     **之前**先 delete 再 apply 它(上一次的 Job 还在途则先等它结束,绝不删在途 Job)。
+#     staging/prod **恒等** Job Complete 才 apply 本文件,Failed / 超时即中断发布(D-14 第 4 条,不受 -WaitReady 控制);
+#     dev 档只在 -WaitReady 下等。
+#   - staging/prod 的 ConfigMap 固定 Schema.AutoMigrate=false:启动路径只跑一次只读 plan,有待执行语句或需人工项就拒绝启动
+#     (fail-closed,日志打印补救命令),所以 Job 没跑成功时这里会 CrashLoop —— 这是预期,先看 `kubectl logs job/trade-migrate`。
+#
+# ⚠ 已知前提:trade 只承诺路由服模式可达。gate 的 GATE_CLIENT_RPC_ROUTER 在 K8s 上默认 "1"(k8s_deploy.ps1 -GateRouterMode,
+# turn-based §22 D75),默认部署下玩家经 gate → client-rpc-router 可达;以 -GateRouterMode 0 回退时这份 Deployment
+# 照样起得来、探针绿,但玩家够不着。
+#
+# 资产通道(上架托管 / 交付)默认关闭:k8s_deploy.ps1 -AssetOps on 才打开(ConfigMap AssetOp.Enabled: true),签名密钥经
+# Secret asset-op-secret-trade 注入成 MMORPG_ASSET_OP_SECRET_TRADE —— env 由脚本注入(Add-GoSvcSecretEnv),本文件不要手写。
+# Pod 模板上的 mmorpg.io/asset-op-secret-trade-hash 是密钥指纹占位:on 时换成指纹,off 时整行删掉(模板与开关引入之前相同)。
+#
+# 官方商城(java/mall_game,infra namespace 的 Service mall):ConfigMap 的 Mall.URL 指向它,只有资产通道开着时 trade 才连。
+# 两把调用密钥(gateway、delivery 角色)走工作负载密钥目录($script:WorkloadSecretCatalog 的 commerce-gateway / commerce-delivery):
+# env MMORPG_COMMERCE_GATEWAY_SECRET、MMORPG_COMMERCE_DELIVERY_SECRET 与指纹注解由脚本注入,本文件不要手写。
+#
+# 连接数:ConfigMap 的 MySQL.MaxOpenConn × replicas 要算进 MySQL 的 max_connections。
+apiVersion: v1
+kind: Service
+metadata:
+  name: trade
+  labels:
+    app: trade
+    tier: go-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: trade
+  ports:
+    - name: grpc
+      port: 50800
+      targetPort: 50800
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: trade
+  labels:
+    app: trade
+    tier: go-svc
+spec:
+  # 多实例安全:P1 只有读 + 收藏写(INSERT IGNORE / DELETE,幂等),listing_id 由 data_service 号段发,
+  # 实例之间不需要协调;node_id 由 etcd CAS 分配(go/shared/noderegistry),路由服随机挑。
+  # 启动期迁移(仅 dev 档 AutoMigrate=true)由 go/schemamigrate 的 GET_LOCK 串行化,两副本同时起不会并发 DDL。
+  # replicas>=2 是「容错不降级」的最低冗余。崩溃切换窗口 = ConfigMap 的 LeaseTTL(路由服 PickRandom 不看连接状态)。
+  replicas: 2
+  # SQL 写者是 StatefulSet:Pod 序号就是写者名册的槽位,每次启动在同一槽位上换代,名册不随启动次数消耗
+  # (docs/design/writer-roster-exhaustion-20261106.md §5.5)。滚动一次换一个副本,不能 maxSurge。
+  serviceName: trade
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: trade
+  template:
+    metadata:
+      labels:
+        app: trade
+        tier: go-svc
+        mmorpg.io/sql-writer: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9230"
+        prometheus.io/path: "/metrics"
+        mmorpg.io/asset-op-secret-trade-hash: "PLACEHOLDER_ASSET_OP_SECRET_HASH"
+    spec:
+      affinity:
+        podAntiAffinity:
+          # 两个副本尽量不落同一节点,否则单节点故障等于全池不可用
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: trade
+                topologyKey: kubernetes.io/hostname
+      # 独立registrar只在init读取槽位名册与控制凭据,按 Pod 序号选槽位、现场生成这一代的身份;normal只见本Pod选中配置。
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      initContainers:
+        - name: sql-writer-registrar
+          image: PLACEHOLDER_SQL_WRITER_REGISTRAR_IMAGE
+          command: ["/bin/sh", "-ec"]
+          args: ["umask 077; mkdir -p /run/sql-writer/grant/private /run/sql-writer/runtime/private/env; exec /app/service \"$@\"","--","-command","register","-roster","/run/sql-writer/input/request/roster.json","-roster-sha256","PLACEHOLDER_SQL_WRITER_ROSTER_SHA256","-input-root","/run/sql-writer/input","-lock-qualification","/run/sql-writer/input/request/lock-qualification.original","-runtime-config-output","/run/sql-writer/runtime/private/trade.yaml","-runtime-env-output","/run/sql-writer/runtime/private/env","-boot-output","/run/sql-writer/grant/private/boot-grant.json","-deployment-id","$(MMORPG_SQL_DEPLOYMENT_ID)","-pod-name","$(POD_NAME)"]
+          env:
+            - name: MMORPG_SQL_DEPLOYMENT_ID
+              valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: MMORPG_SQL_OPERATOR_PRINCIPAL
+              valueFrom:
+                secretKeyRef: {name: PLACEHOLDER_SQL_WRITER_REGISTRAR_SECRET, key: principal, optional: false}
+            - name: MMORPG_SQL_REGISTRAR_DSN
+              valueFrom:
+                secretKeyRef: {name: PLACEHOLDER_SQL_WRITER_REGISTRAR_SECRET, key: dsn, optional: false}
+            - name: MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256
+              value: "PLACEHOLDER_SQL_WRITER_PHYSICAL_SHA256"
+          volumeMounts:
+            - {name: sql-writer-request, mountPath: /run/sql-writer/input/request, readOnly: true}
+            - {name: sql-writer-runtime-input, mountPath: /run/sql-writer/input/runtime, readOnly: true}
+            - {name: sql-writer-grant, mountPath: /run/sql-writer/grant}
+            - {name: svc-config, mountPath: /run/sql-writer/runtime}
+      containers:
+        - name: trade
+          image: PLACEHOLDER_IMAGE
+          imagePullPolicy: PLACEHOLDER_PULL_POLICY
+          env:
+          # grant只读，consume留在同PodemptyDir；同Podrestart不得重复消费boot。
+            - name: MMORPG_SQL_WRITER_GRANT_FILE
+              value: /run/sql-writer/grant/private/boot-grant.json
+            - name: MMORPG_SQL_WRITER_CONSUME_DIR
+              value: /run/sql-writer/consume/private
+            - name: MMORPG_SQL_DEPLOYMENT_ID
+              valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            - name: MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256
+              value: "PLACEHOLDER_SQL_WRITER_PHYSICAL_SHA256"
+            - name: MMORPG_ACCOUNT_DIRECTORY_SECRET_TRADE
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: account-directory-trade, optional: false}
+            # 角色护栏:TRADE 读 data_service 的权威状态,COORDINATOR 验协调者的调用。缺了拒绝启动。
+            - name: MMORPG_ROLE_FENCE_SECRET_TRADE
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: role-fence-trade, optional: false}
+            - name: MMORPG_ROLE_FENCE_SECRET_COORDINATOR
+              valueFrom:
+                secretKeyRef: {name: domain-service-secrets, key: role-fence-coordinator, optional: false}
+            - name: GOLANG_PROTOBUF_REGISTRATION_CONFLICT
+              value: warn
+            # C++ 约定注册(TradeNodeService.rpc)写进 NodeInfo 的对外 IP:ListenOn 是 0.0.0.0,不能原样写;
+            # 不注入时退回第一块非 loopback 网卡,多网卡 / sidecar / 部分 CNI 下可能选错,路由服拨不通。
+            # 与 chat.yaml / data-service.yaml / login.yaml 同一写法。
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          command: ["/bin/sh", "-ec"]
+          args: ["(umask 077; mkdir -p /run/sql-writer/consume/private); if ls /run/sql-writer/consume/private/*.consumed >/dev/null 2>&1; then echo sql writer grant already consumed, the reaper replaces this pod >&2; exit 78; fi; MMORPG_SQL_WRITER_GRANT_SHA256=\"$(cat /run/sql-writer/grant/private/boot-grant.json.sha256)\"; export MMORPG_SQL_WRITER_GRANT_SHA256; exec /app/service \"$@\"","--","-f","/app/etc/private/trade.yaml"]
+          ports:
+            - containerPort: 50800
+              name: grpc
+            # 与 ConfigMap 的 MetricsListenAddr ":9230" 及上面 prometheus.io/port 注解一致(9230 = trade)
+            - containerPort: 9230
+              name: metrics
+          # 启动时读 data_service.GetMergedZones,读不到等 60 秒后退出(go/shared/mergedzone),gRPC 口在那之后才监听。
+          # 启动探针给足 150 秒,不抢在进程自己判定之前杀它;通过之后才开始 readiness / liveness。
+          startupProbe:
+            grpc:
+              port: 50800
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            grpc:
+              port: 50800
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            grpc:
+              port: 50800
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          lifecycle:
+            preStop:
+              # 先留 5s 让 Service 摘掉 endpoint;etcd 注册(noderegistry.Close)由进程收到 SIGTERM 后
+              # 在 grpc Stop 之前删除,路由服 watch 到删除后不再挑这个实例。
+              exec:
+                command: ["sh", "-c", "sleep 5"]
+          volumeMounts:
+            - {name: sql-writer-grant, mountPath: /run/sql-writer/grant, readOnly: true}
+            - {name: sql-writer-consume, mountPath: /run/sql-writer/consume}
+            - name: svc-config
+              mountPath: /app/etc
+              readOnly: true
+            # 不挂 snowflake-cache:trade 只用 data_service 号段发 listing_id(无 snowflake 回退),没有启动期槽位草稿要缓存。
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: sql-writer-request
+          secret: {secretName: PLACEHOLDER_SQL_WRITER_REQUEST_SECRET, defaultMode: 288}
+        - name: sql-writer-runtime-input
+          secret: {secretName: PLACEHOLDER_SQL_WRITER_RUNTIME_SECRET, defaultMode: 288}
+        - name: sql-writer-grant
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: sql-writer-consume
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: svc-config
+          emptyDir: {medium: Memory, sizeLimit: 20Mi}
+---
+# PDB 与主 manifest 同文件:k8s_deploy.ps1 只 apply 目录条目里的主 manifest。
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: trade-pdb
+  labels:
+    app: trade
+    tier: go-svc
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: trade

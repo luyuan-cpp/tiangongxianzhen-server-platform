@@ -1,0 +1,252 @@
+# match 服务私有的 Redis Cluster(3 主 3 从),部署到 mmorpg-infra namespace。
+# 设计:docs/design/cross-zone-matchmaking.md §2 D2(双存储)/ §7(部署形态)。
+#
+# 与控制域 redis.yaml、玩家域与控制集群(redis-cluster.yaml 渲染的 redis-player、redis-control)并存:player:{id}:location / player:session:{id} /
+# battle:lock:{id} 这类跨运行时契约 key 在玩家域(C++ 经自研路由层访问 Redis Cluster,docs/design/redis-player-store-cluster.md §5.6),
+# 本集群只放 match:* / challenge:* / spectate:* 这类 match 独占的 key。
+#
+# 节点 announce 的是 pod 的 headless DNS 而不是 pod IP(cluster-announce-hostname +
+# cluster-preferred-endpoint-type hostname):StatefulSet pod 重启后 IP 会变而
+# DNS 不变,集群拓扑 / 客户端 MOVED 目标都不会指向一个已经消失的 IP。
+#
+# 镜像钉 8.10.2 同一个摘要(2026-11-12,原来是浮动的 redis:7.2):与玩家域、控制集群同一版本、同一份运维口径
+# (docs/design/redis-cluster-all-domains-20261110.md §0 第 1 条)。节点、等待与建群三处必须一起改。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-match-cluster-config
+  labels:
+    app: redis-match-cluster
+data:
+  redis.conf: |
+    port 6379
+    cluster-enabled yes
+    cluster-config-file nodes.conf
+    cluster-node-timeout 5000
+    cluster-preferred-endpoint-type hostname
+    appendonly yes
+    # 与 redis.yaml 同款 OOM 防御思路,但 match 的 key 都是短 TTL 的排队/票据,
+    # 量级远小于玩家缓存,给小上限即可;淘汰策略用 volatile-lru 只淘汰带 TTL 的。
+    # (2026-10-23 更正,上句原文保留)淘汰策略改为 noeviction:票据、匹配锁、挑战锁都带 TTL,
+    # volatile-lru 写满时恰好先淘汰它们,锁被挤掉就等于互斥失效、同一票据可能被两次成局。
+    # 承载状态的实例一律 noeviction,写满时写命令报错、由告警发现(shared-redis-split-by-purpose.md §6.3、§25.3)。
+    # chat 已改为 SQL 原件,K8s 上不再连本集群。改本行要滚动重启各节点,或逐节点 CONFIG SET 后再滚动。
+    maxmemory 512mb
+    maxmemory-policy noeviction
+---
+# headless Service:给每个 pod 一个稳定 DNS
+# redis-match-cluster-{0..5}.redis-match-cluster.<ns>.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-match-cluster
+  labels:
+    app: redis-match-cluster
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: redis-match-cluster
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+    - name: cluster-bus
+      port: 16379
+      targetPort: 16379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-match-cluster
+  labels:
+    app: redis-match-cluster
+spec:
+  serviceName: redis-match-cluster
+  replicas: 6
+  # 六个 pod 并行拉起,建群 Job 只关心"六个都 ready",不需要顺序启动
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: redis-match-cluster
+  template:
+    metadata:
+      labels:
+        app: redis-match-cluster
+      # 与 redis.yaml 相同(2026-10-23):default-container 指向 redis;抓取注解指向 redis-exporter 的 9121。
+      annotations:
+        kubectl.kubernetes.io/default-container: redis
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9121"
+        prometheus.io/path: "/metrics"
+    spec:
+      terminationGracePeriodSeconds: 30
+      affinity:
+        podAntiAffinity:
+          # 尽量分散到不同节点:同一物理节点挂掉不应同时带走一对主从
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: redis-match-cluster
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: redis
+          image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          # 启动薄壳(2026-11-11,与 redis.yaml、redis-cluster.yaml 同一做法):打印 fd 限值,显式 --maxclients。
+          # 被容器 nofile 硬限下调时,redis-server 只在启动日志里留一条,这一行是事后唯一的证据;硬限不够只打 ERROR、不拒启。
+          # MAXCLIENTS 只在这里定义一次,与核心、玩家域集群同值;部署脚本的 match 集群总账(Get-RedisMatchConnectionLedgerInputs)
+          # 与 -WaitReady 的逐节点核对都从这一行读值。改它要滚动重启六个节点(或逐节点 CONFIG SET 后再滚动)。
+          command:
+            - sh
+            - -c
+            - |
+              MAXCLIENTS=40000
+              need=$((MAXCLIENTS + 32))
+              soft=$(ulimit -Sn 2>/dev/null || echo unknown)
+              hard=$(ulimit -Hn 2>/dev/null || echo unknown)
+              echo "redis fd limit: soft=$soft hard=$hard need=$need maxclients=$MAXCLIENTS"
+              case "$hard" in
+                unlimited|unknown) ;;
+                *) if [ "$hard" -lt "$need" ]; then echo "ERROR: nofile hard limit $hard < $need, redis-server will lower maxclients below $MAXCLIENTS" >&2; fi ;;
+              esac
+              exec redis-server /etc/redis/redis.conf --maxclients "$MAXCLIENTS" --cluster-announce-hostname "${POD_NAME}.redis-match-cluster.${POD_NAMESPACE}.svc.cluster.local"
+          ports:
+            - containerPort: 6379
+              name: redis
+            - containerPort: 16379
+              name: cluster-bus
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "-p", "6379", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "-p", "6379", "ping"]
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              # 2 × maxmemory(2026-10-23 由 640Mi 调整):AOF 重写 fork 时写时复制最坏会翻倍,
+              # 640Mi 在 512mb 写满时可能被 OOMKill。requests 不动,免得本机 kind 排不下 6 个 Pod。
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/redis
+              readOnly: true
+            - name: data
+              mountPath: /data
+        # 指标出口(2026-10-23,与 redis.yaml 同形):每个集群节点一个,只连本节点;本集群无口令,不挂 Secret。
+        # Cluster 状态告警(redis_cluster_state)靠它。
+        - name: redis-exporter
+          image: oliver006/redis_exporter:v1.62.0
+          env:
+            - name: REDIS_ADDR
+              value: redis://127.0.0.1:6379
+          ports:
+            - containerPort: 9121
+              name: metrics
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      volumes:
+        - name: config
+          configMap:
+            name: redis-match-cluster-config
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+---
+# 建群 Job:六个 pod 都 ready 后用 pod DNS 跑一次 `redis-cli --cluster create`。
+# 幂等:已经 cluster_state:ok 就跳过,重复 apply(kubectl apply 对已完成 Job
+# 是 no-op)或手动删掉 Job 重跑都不会破坏既有集群。
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: redis-match-cluster-init
+  labels:
+    app: redis-match-cluster
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: redis-match-cluster-init
+    spec:
+      restartPolicy: OnFailure
+      initContainers:
+        # 等六个 pod 的 redis 都应答 PING,再交给主容器建群
+        - name: wait-nodes
+          image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              for i in 0 1 2 3 4 5; do
+                h="redis-match-cluster-$i.redis-match-cluster.${POD_NAMESPACE}.svc.cluster.local"
+                until redis-cli -h "$h" -p 6379 ping 2>/dev/null | grep -q PONG; do
+                  echo "waiting for $h ..."
+                  sleep 2
+                done
+                echo "$h is up"
+              done
+      containers:
+        - name: cluster-create
+          image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              suffix="redis-match-cluster.${POD_NAMESPACE}.svc.cluster.local"
+              first="redis-match-cluster-0.$suffix"
+              if redis-cli -h "$first" -p 6379 cluster info 2>/dev/null | grep -q '^cluster_state:ok'; then
+                echo "redis match cluster already formed, skip create"
+              else
+                nodes=""
+                for i in 0 1 2 3 4 5; do nodes="$nodes redis-match-cluster-$i.$suffix:6379"; done
+                redis-cli --cluster create $nodes --cluster-replicas 1 --cluster-yes
+              fi
+              # create 返回时 slot 表还在 gossip 传播,等到 ok 再退出,否则 Job 成功 != 集群可用
+              for i in $(seq 1 60); do
+                if redis-cli -h "$first" -p 6379 cluster info 2>/dev/null | grep -q '^cluster_state:ok'; then break; fi
+                sleep 1
+              done
+              redis-cli -h "$first" -p 6379 cluster info | grep -E '^cluster_(state|known_nodes|size)'
+              redis-cli -h "$first" -p 6379 cluster info | grep -q '^cluster_state:ok'

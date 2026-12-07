@@ -1,0 +1,94 @@
+
+syntax = "proto3";
+
+option go_package = "generated/pb/table";
+
+option java_package = "com.game.table";
+option java_outer_classname = "SkillTableOuterClass";
+option java_multiple_files = true;
+
+
+message Skillrequired_item {
+	uint32 required_item_type = 1;
+	uint64 required_item_value = 2;
+}
+
+message Skillrequired_resource {
+	uint32 required_resource_type = 1;
+	uint32 required_resource_value = 2;
+}
+
+message Skillcost_resource {
+	uint32 cost_resource_id = 1;
+	uint32 cost_resource_cost = 2;
+}
+
+message SkillTable {
+	uint32 id = 1;
+	repeated uint32 skill_type = 2;
+	repeated uint32 targeting_mode = 3;
+	uint32 require_target = 4;
+	uint32 target_status = 5;
+	double cast_point = 6;
+	double recovery_time = 7;
+	uint32 immediate = 8;
+	repeated uint32 effect = 9;
+	uint32 channel_think = 10;
+	uint32 channel_finish = 11;
+	uint32 think_interval = 12;
+	uint32 channel_time = 13;
+	double range = 14;
+	double max_range = 15;
+	double min_range = 16;
+	uint32 self_status = 17;
+	uint32 required_status = 18;
+	uint32 cooldown_id = 19;
+	string damage = 20;
+	uint32 damage_type = 24;
+	double attack_multiplier = 25;
+	uint32 class_id = 26;
+	string name = 27;
+	string description = 28;
+	string icon_key = 29;
+	string category = 30;
+	uint32 unlock_level = 31;
+	uint32 max_rank = 32;
+	uint32 target_team = 33;
+	uint32 max_targets = 34;
+	double mana_percent = 35;
+	uint32 cooldown_rounds = 36;
+	double heal_multiplier = 37;
+	double heal_per_level = 38;
+	double execute_heal_threshold = 39;
+	double execute_heal_bonus = 40;
+	double restore_mana_percent = 41;
+	uint32 dispel_count = 42;
+	int32 initiative = 43;
+	string passive_stat = 44;
+	double passive_percent = 45;
+	double buff_percent = 46;
+	uint32 battle_model = 47;
+	uint32 caster_mask = 48;
+	uint32 ability_kind = 49;
+	uint32 pet_max_targets = 50;
+	repeated uint32 init_effect = 51;
+	string prototype_code = 52;
+	uint32 max_battle_uses = 53;
+	uint32 health_cost_mode = 54;
+	uint32 action_tags = 55;
+	uint32 allow_dead_target = 56;
+	uint32 forbid_copy = 57;
+	uint32 season_id = 58;
+	uint32 scroll_id = 59;
+	uint32 rarity_tier = 60;
+	uint32 secondary_target_policy = 61;
+	uint32 exclusive_group = 62;
+	uint32 ban_pool_category = 63;
+	repeated Skillrequired_item required_item = 21;
+	repeated Skillrequired_resource required_resource = 22;
+	repeated Skillcost_resource cost_resource = 23;
+}
+
+message SkillTableData {
+	repeated SkillTable data = 1;
+}

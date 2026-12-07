@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClInclude Include="session\comp\session_info_comp.h" />
+    <ClInclude Include="session\comp\pending_scene_entry_comp.h" />
+    <ClInclude Include="session\comp\pre_auth_connection.h" />
+    <ClInclude Include="session\comp\router_lane.h" />
+    <ClInclude Include="session\comp\router_lane_item.h" />
+    <ClInclude Include="session\comp\scene_lane.h" />
+    <ClInclude Include="session\comp\scene_lane_item.h" />
+    <ClInclude Include="session\manager\session_manager.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="session\manager\session_manager.cpp" />
+  </ItemGroup>
+</Project>

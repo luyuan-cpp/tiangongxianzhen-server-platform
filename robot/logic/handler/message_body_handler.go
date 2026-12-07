@@ -1,0 +1,244 @@
+package handler
+
+import (
+	"reflect"
+	"sync/atomic"
+
+	"go.uber.org/zap"
+	"google.golang.org/protobuf/proto"
+	"robot/generated/pb/game"
+	"robot/logic/gameobject"
+	"robot/pkg"
+	base "proto/common/base"
+)
+
+type handlerFunc func(*gameobject.Player, []byte)
+
+// unmarshalAndCall creates a handlerFunc that unmarshals body into a new
+// message of type PT and forwards it to the typed handler function.
+func unmarshalAndCall[PT proto.Message](fn func(*gameobject.Player, PT)) handlerFunc {
+	var zero PT
+	msgType := reflect.TypeOf(zero).Elem()
+	return func(player *gameobject.Player, body []byte) {
+		msg := reflect.New(msgType).Interface().(PT)
+		if err := proto.Unmarshal(body, msg); err != nil {
+			zap.L().Error("unmarshal failed", zap.Error(err))
+			return
+		}
+		fn(player, msg)
+	}
+}
+
+var messageHandlers = map[uint32]handlerFunc{
+	game.BattleClientPlayerSubmitBattleActionMessageId: unmarshalAndCall(BattleClientPlayerSubmitBattleActionHandler),
+	game.BattleClientPlayerGetBattleStateMessageId: unmarshalAndCall(BattleClientPlayerGetBattleStateHandler),
+	game.BattleClientPlayerNotifyBattleStartMessageId: unmarshalAndCall(BattleClientPlayerNotifyBattleStartHandler),
+	game.BattleClientPlayerNotifyTurnResultMessageId: unmarshalAndCall(BattleClientPlayerNotifyTurnResultHandler),
+	game.BattleClientPlayerNotifyBattleEndMessageId: unmarshalAndCall(BattleClientPlayerNotifyBattleEndHandler),
+	game.BattleClientPlayerNotifyBattleReconnectMessageId: unmarshalAndCall(BattleClientPlayerNotifyBattleReconnectHandler),
+	game.BattleClientPlayerStopWatchBattleMessageId: unmarshalAndCall(BattleClientPlayerStopWatchBattleHandler),
+	game.BattleClientPlayerSetAutoBattleMessageId: unmarshalAndCall(BattleClientPlayerSetAutoBattleHandler),
+	game.BattleClientPlayerNotifySpectateStateMessageId: unmarshalAndCall(BattleClientPlayerNotifySpectateStateHandler),
+	game.BattleClientPlayerNotifySpectateTurnResultMessageId: unmarshalAndCall(BattleClientPlayerNotifySpectateTurnResultHandler),
+	game.BattleClientPlayerNotifySpectateEndMessageId: unmarshalAndCall(BattleClientPlayerNotifySpectateEndHandler),
+	game.BattleClientPlayerNotifyBattleAssignedMessageId: unmarshalAndCall(BattleClientPlayerNotifyBattleAssignedHandler),
+	game.BattleClientPlayerNotifySurrenderVoteMessageId: unmarshalAndCall(BattleClientPlayerNotifySurrenderVoteHandler),
+	game.BattleClientPlayerNotifyBattlePrepUpdateMessageId: unmarshalAndCall(BattleClientPlayerNotifyBattlePrepUpdateHandler),
+	game.BattleClientPlayerNotifyBattlePingMessageId: unmarshalAndCall(BattleClientPlayerNotifyBattlePingHandler),
+	game.ClientPlayerChatSendChatMessageId: unmarshalAndCall(ClientPlayerChatSendChatHandler),
+	game.ClientPlayerChatPullChatHistoryMessageId: unmarshalAndCall(ClientPlayerChatPullChatHistoryHandler),
+	game.ClientPlayerChatNotifyWorldChatMessageId: unmarshalAndCall(ClientPlayerChatNotifyWorldChatHandler),
+	game.ClientPlayerChatNotifyWorldChatRetractedMessageId: unmarshalAndCall(ClientPlayerChatNotifyWorldChatRetractedHandler),
+	game.ClientPlayerFriendAddFriendMessageId: unmarshalAndCall(ClientPlayerFriendAddFriendHandler),
+	game.ClientPlayerFriendAcceptFriendMessageId: unmarshalAndCall(ClientPlayerFriendAcceptFriendHandler),
+	game.ClientPlayerFriendRejectFriendMessageId: unmarshalAndCall(ClientPlayerFriendRejectFriendHandler),
+	game.ClientPlayerFriendRemoveFriendMessageId: unmarshalAndCall(ClientPlayerFriendRemoveFriendHandler),
+	game.ClientPlayerFriendGetFriendListMessageId: unmarshalAndCall(ClientPlayerFriendGetFriendListHandler),
+	game.ClientPlayerFriendGetPendingRequestsMessageId: unmarshalAndCall(ClientPlayerFriendGetPendingRequestsHandler),
+	game.ClientPlayerFriendBlockMessageId: unmarshalAndCall(ClientPlayerFriendBlockHandler),
+	game.ClientPlayerFriendUnblockMessageId: unmarshalAndCall(ClientPlayerFriendUnblockHandler),
+	game.ClientPlayerFriendListBlocksMessageId: unmarshalAndCall(ClientPlayerFriendListBlocksHandler),
+	game.ClientPlayerFriendRecommendFriendsMessageId: unmarshalAndCall(ClientPlayerFriendRecommendFriendsHandler),
+	game.ClientPlayerFriendNotifyFriendEventMessageId: unmarshalAndCall(ClientPlayerFriendNotifyFriendEventHandler),
+	game.GuildServiceNotifyGuildChangedMessageId: unmarshalAndCall(GuildServiceNotifyGuildChangedHandler),
+	game.GuildServiceNotifyGuildWarAlertMessageId: unmarshalAndCall(GuildServiceNotifyGuildWarAlertHandler),
+	game.ClientPlayerLoginLoginMessageId: unmarshalAndCall(ClientPlayerLoginLoginHandler),
+	game.ClientPlayerLoginCreatePlayerMessageId: unmarshalAndCall(ClientPlayerLoginCreatePlayerHandler),
+	game.ClientPlayerLoginEnterGameMessageId: unmarshalAndCall(ClientPlayerLoginEnterGameHandler),
+	game.ClientPlayerLoginLeaveGameMessageId: unmarshalAndCall(ClientPlayerLoginLeaveGameHandler),
+	game.ClientPlayerLoginDisconnectMessageId: unmarshalAndCall(ClientPlayerLoginDisconnectHandler),
+	game.ClientPlayerLoginRefreshTokenMessageId: unmarshalAndCall(ClientPlayerLoginRefreshTokenHandler),
+	game.ClientPlayerMailListMailsMessageId: unmarshalAndCall(ClientPlayerMailListMailsHandler),
+	game.ClientPlayerMailReadMailMessageId: unmarshalAndCall(ClientPlayerMailReadMailHandler),
+	game.ClientPlayerMailClaimMailAttachmentsMessageId: unmarshalAndCall(ClientPlayerMailClaimMailAttachmentsHandler),
+	game.ClientPlayerMailDeleteMailsMessageId: unmarshalAndCall(ClientPlayerMailDeleteMailsHandler),
+	game.ClientPlayerMailClearReadMailsMessageId: unmarshalAndCall(ClientPlayerMailClearReadMailsHandler),
+	game.ClientPlayerMailNotifyMailChangedMessageId: unmarshalAndCall(ClientPlayerMailNotifyMailChangedHandler),
+	game.MatchServiceNotifyChallengeInviteMessageId: unmarshalAndCall(MatchServiceNotifyChallengeInviteHandler),
+	game.MatchServiceNotifyChallengeResultMessageId: unmarshalAndCall(MatchServiceNotifyChallengeResultHandler),
+	game.MatchServiceNotifyJianghuDuelInviteMessageId: unmarshalAndCall(MatchServiceNotifyJianghuDuelInviteHandler),
+	game.MatchServiceNotifyJianghuDuelStatusMessageId: unmarshalAndCall(MatchServiceNotifyJianghuDuelStatusHandler),
+	game.ClientPlayerRankGetRankPageMessageId: unmarshalAndCall(ClientPlayerRankGetRankPageHandler),
+	game.ClientPlayerRankGetRankAroundMessageId: unmarshalAndCall(ClientPlayerRankGetRankAroundHandler),
+	game.SceneClientPlayerCommonSendTipToClientMessageId: unmarshalAndCall(SceneClientPlayerCommonSendTipToClientHandler),
+	game.SceneClientPlayerCommonKickPlayerMessageId: unmarshalAndCall(SceneClientPlayerCommonKickPlayerHandler),
+	game.SceneClientPlayerCommonRedirectToGateMessageId: unmarshalAndCall(SceneClientPlayerCommonRedirectToGateHandler),
+	game.SceneClientPlayerCommonNotifyPlayerRenamedMessageId: unmarshalAndCall(SceneClientPlayerCommonNotifyPlayerRenamedHandler),
+	game.SceneClientPlayerCommonNotifySelfActorStateFlagsMessageId: unmarshalAndCall(SceneClientPlayerCommonNotifySelfActorStateFlagsHandler),
+	game.SceneBagClientPlayerGetBagMessageId: unmarshalAndCall(SceneBagClientPlayerGetBagHandler),
+	game.SceneBagClientPlayerSortBagMessageId: unmarshalAndCall(SceneBagClientPlayerSortBagHandler),
+	game.SceneBagClientPlayerEquipItemMessageId: unmarshalAndCall(SceneBagClientPlayerEquipItemHandler),
+	game.SceneBagClientPlayerUnequipItemMessageId: unmarshalAndCall(SceneBagClientPlayerUnequipItemHandler),
+	game.SceneBagClientPlayerGmGrantItemMessageId: unmarshalAndCall(SceneBagClientPlayerGmGrantItemHandler),
+	game.SceneBagClientPlayerEnhanceEquipMessageId: unmarshalAndCall(SceneBagClientPlayerEnhanceEquipHandler),
+	game.SceneBagClientPlayerInlayGemMessageId: unmarshalAndCall(SceneBagClientPlayerInlayGemHandler),
+	game.SceneBagClientPlayerRemoveGemMessageId: unmarshalAndCall(SceneBagClientPlayerRemoveGemHandler),
+	game.SceneActivityClientPlayerGetActivityListMessageId: unmarshalAndCall(SceneActivityClientPlayerGetActivityListHandler),
+	game.SceneActivityClientPlayerClaimActivityVitalityRewardMessageId: unmarshalAndCall(SceneActivityClientPlayerClaimActivityVitalityRewardHandler),
+	game.SceneAppearanceClientPlayerNotifyActorAppearanceChangedMessageId: unmarshalAndCall(SceneAppearanceClientPlayerNotifyActorAppearanceChangedHandler),
+	game.SceneAppearanceClientPlayerNotifyAppearanceStateMessageId: unmarshalAndCall(SceneAppearanceClientPlayerNotifyAppearanceStateHandler),
+	game.SceneAppearanceClientPlayerNotifyCityCelebrationMessageId: unmarshalAndCall(SceneAppearanceClientPlayerNotifyCityCelebrationHandler),
+	game.SceneAttributeClientPlayerGetAttributePanelMessageId: unmarshalAndCall(SceneAttributeClientPlayerGetAttributePanelHandler),
+	game.SceneAttributeClientPlayerAllocateAttributePointsMessageId: unmarshalAndCall(SceneAttributeClientPlayerAllocateAttributePointsHandler),
+	game.SceneAttributeClientPlayerResetAttributePointsMessageId: unmarshalAndCall(SceneAttributeClientPlayerResetAttributePointsHandler),
+	game.SceneAttributeClientPlayerAutoAllocateAttributePointsMessageId: unmarshalAndCall(SceneAttributeClientPlayerAutoAllocateAttributePointsHandler),
+	game.SceneAttributeClientPlayerCreateAttributeSchemeMessageId: unmarshalAndCall(SceneAttributeClientPlayerCreateAttributeSchemeHandler),
+	game.SceneAttributeClientPlayerSwitchAttributeSchemeMessageId: unmarshalAndCall(SceneAttributeClientPlayerSwitchAttributeSchemeHandler),
+	game.SceneAttributeClientPlayerRenameAttributeSchemeMessageId: unmarshalAndCall(SceneAttributeClientPlayerRenameAttributeSchemeHandler),
+	game.SceneAttributeClientPlayerNotifyAttributePanelChangedMessageId: unmarshalAndCall(SceneAttributeClientPlayerNotifyAttributePanelChangedHandler),
+	game.SceneAttributeClientPlayerGmSetPlayerLevelMessageId: unmarshalAndCall(SceneAttributeClientPlayerGmSetPlayerLevelHandler),
+	game.SceneCurrencyClientPlayerGmAddCurrencyMessageId: unmarshalAndCall(SceneCurrencyClientPlayerGmAddCurrencyHandler),
+	game.SceneCurrencyClientPlayerGmDeductCurrencyMessageId: unmarshalAndCall(SceneCurrencyClientPlayerGmDeductCurrencyHandler),
+	game.SceneCurrencyClientPlayerGetCurrencyListMessageId: unmarshalAndCall(SceneCurrencyClientPlayerGetCurrencyListHandler),
+	game.SceneCurrencyClientPlayerGmBlockCurrencyMessageId: unmarshalAndCall(SceneCurrencyClientPlayerGmBlockCurrencyHandler),
+	game.SceneCurrencyClientPlayerGmUnblockCurrencyMessageId: unmarshalAndCall(SceneCurrencyClientPlayerGmUnblockCurrencyHandler),
+	game.SceneMissionClientPlayerGetMissionListMessageId: unmarshalAndCall(SceneMissionClientPlayerGetMissionListHandler),
+	game.SceneMissionClientPlayerAcceptMissionMessageId: unmarshalAndCall(SceneMissionClientPlayerAcceptMissionHandler),
+	game.SceneMissionClientPlayerClaimMissionRewardMessageId: unmarshalAndCall(SceneMissionClientPlayerClaimMissionRewardHandler),
+	game.SceneMovementClientPlayerMoveStartMessageId: unmarshalAndCall(SceneMovementClientPlayerMoveStartHandler),
+	game.SceneMovementClientPlayerMoveStopMessageId: unmarshalAndCall(SceneMovementClientPlayerMoveStopHandler),
+	game.SceneMovementClientPlayerMoveSyncMessageId: unmarshalAndCall(SceneMovementClientPlayerMoveSyncHandler),
+	game.SceneMovementClientPlayerTeleportRequestMessageId: unmarshalAndCall(SceneMovementClientPlayerTeleportRequestHandler),
+	game.SceneMovementClientPlayerNotifyMoveAckMessageId: unmarshalAndCall(SceneMovementClientPlayerNotifyMoveAckHandler),
+	game.SceneMovementClientPlayerNotifyActorMoveMessageId: unmarshalAndCall(SceneMovementClientPlayerNotifyActorMoveHandler),
+	game.SceneMovementClientPlayerNotifyActorMoveListMessageId: unmarshalAndCall(SceneMovementClientPlayerNotifyActorMoveListHandler),
+	game.SceneMovementClientPlayerNotifyTeleportMessageId: unmarshalAndCall(SceneMovementClientPlayerNotifyTeleportHandler),
+	game.SceneMovementClientPlayerNotifyTeamFollowStateMessageId: unmarshalAndCall(SceneMovementClientPlayerNotifyTeamFollowStateHandler),
+	game.SceneMysteryMerchantClientPlayerGetMysteryMerchantInfoMessageId: unmarshalAndCall(SceneMysteryMerchantClientPlayerGetMysteryMerchantInfoHandler),
+	game.SceneMysteryMerchantClientPlayerBuyMysteryMerchantGoodsMessageId: unmarshalAndCall(SceneMysteryMerchantClientPlayerBuyMysteryMerchantGoodsHandler),
+	game.SceneMysteryMerchantClientPlayerNotifyMysteryMerchantMessageId: unmarshalAndCall(SceneMysteryMerchantClientPlayerNotifyMysteryMerchantHandler),
+	game.ScenePetClientPlayerGetPetListMessageId: unmarshalAndCall(ScenePetClientPlayerGetPetListHandler),
+	game.ScenePetClientPlayerSummonPetMessageId: unmarshalAndCall(ScenePetClientPlayerSummonPetHandler),
+	game.ScenePetClientPlayerRecallPetMessageId: unmarshalAndCall(ScenePetClientPlayerRecallPetHandler),
+	game.ScenePetClientPlayerAllocatePetPointsMessageId: unmarshalAndCall(ScenePetClientPlayerAllocatePetPointsHandler),
+	game.ScenePetClientPlayerResetPetPointsMessageId: unmarshalAndCall(ScenePetClientPlayerResetPetPointsHandler),
+	game.ScenePetClientPlayerAutoAllocatePetPointsMessageId: unmarshalAndCall(ScenePetClientPlayerAutoAllocatePetPointsHandler),
+	game.ScenePetClientPlayerRenamePetMessageId: unmarshalAndCall(ScenePetClientPlayerRenamePetHandler),
+	game.ScenePetClientPlayerNotifyPetListChangedMessageId: unmarshalAndCall(ScenePetClientPlayerNotifyPetListChangedHandler),
+	game.ScenePetClientPlayerGmGrantPetMessageId: unmarshalAndCall(ScenePetClientPlayerGmGrantPetHandler),
+	game.SceneSceneClientPlayerEnterSceneMessageId: unmarshalAndCall(SceneSceneClientPlayerEnterSceneHandler),
+	game.SceneSceneClientPlayerNotifyEnterSceneMessageId: unmarshalAndCall(SceneSceneClientPlayerNotifyEnterSceneHandler),
+	game.SceneSceneClientPlayerSceneInfoC2SMessageId: unmarshalAndCall(SceneSceneClientPlayerSceneInfoC2SHandler),
+	game.SceneSceneClientPlayerNotifySceneInfoMessageId: unmarshalAndCall(SceneSceneClientPlayerNotifySceneInfoHandler),
+	game.SceneSceneClientPlayerNotifyActorCreateMessageId: unmarshalAndCall(SceneSceneClientPlayerNotifyActorCreateHandler),
+	game.SceneSceneClientPlayerNotifyActorDestroyMessageId: unmarshalAndCall(SceneSceneClientPlayerNotifyActorDestroyHandler),
+	game.SceneSceneClientPlayerNotifyActorListCreateMessageId: unmarshalAndCall(SceneSceneClientPlayerNotifyActorListCreateHandler),
+	game.SceneSceneClientPlayerNotifyActorListDestroyMessageId: unmarshalAndCall(SceneSceneClientPlayerNotifyActorListDestroyHandler),
+	game.SceneSceneClientPlayerTravelToZoneMessageId: unmarshalAndCall(SceneSceneClientPlayerTravelToZoneHandler),
+	game.SceneSceneClientPlayerGetSyncDigestMessageId: unmarshalAndCall(SceneSceneClientPlayerGetSyncDigestHandler),
+	game.SceneSceneClientPlayerNotifySyncDigestMessageId: unmarshalAndCall(SceneSceneClientPlayerNotifySyncDigestHandler),
+	game.SceneSkillClientPlayerReleaseSkillMessageId: unmarshalAndCall(SceneSkillClientPlayerReleaseSkillHandler),
+	game.SceneSkillClientPlayerNotifySkillUsedMessageId: unmarshalAndCall(SceneSkillClientPlayerNotifySkillUsedHandler),
+	game.SceneSkillClientPlayerNotifySkillInterruptedMessageId: unmarshalAndCall(SceneSkillClientPlayerNotifySkillInterruptedHandler),
+	game.SceneSkillClientPlayerListSkillsMessageId: unmarshalAndCall(SceneSkillClientPlayerListSkillsHandler),
+	game.SceneSkillClientPlayerUpgradeSkillMessageId: unmarshalAndCall(SceneSkillClientPlayerUpgradeSkillHandler),
+	game.ClientPlayerTeamCreateTeamMessageId: unmarshalAndCall(ClientPlayerTeamCreateTeamHandler),
+	game.ClientPlayerTeamGetMyTeamMessageId: unmarshalAndCall(ClientPlayerTeamGetMyTeamHandler),
+	game.ClientPlayerTeamApplyJoinTeamMessageId: unmarshalAndCall(ClientPlayerTeamApplyJoinTeamHandler),
+	game.ClientPlayerTeamHandleApplicationMessageId: unmarshalAndCall(ClientPlayerTeamHandleApplicationHandler),
+	game.ClientPlayerTeamInviteToTeamMessageId: unmarshalAndCall(ClientPlayerTeamInviteToTeamHandler),
+	game.ClientPlayerTeamRespondInviteMessageId: unmarshalAndCall(ClientPlayerTeamRespondInviteHandler),
+	game.ClientPlayerTeamListMyInvitesMessageId: unmarshalAndCall(ClientPlayerTeamListMyInvitesHandler),
+	game.ClientPlayerTeamLeaveTeamMessageId: unmarshalAndCall(ClientPlayerTeamLeaveTeamHandler),
+	game.ClientPlayerTeamKickMemberMessageId: unmarshalAndCall(ClientPlayerTeamKickMemberHandler),
+	game.ClientPlayerTeamTransferLeaderMessageId: unmarshalAndCall(ClientPlayerTeamTransferLeaderHandler),
+	game.ClientPlayerTeamDisbandTeamMessageId: unmarshalAndCall(ClientPlayerTeamDisbandTeamHandler),
+	game.ClientPlayerTeamStartTeamMatchMessageId: unmarshalAndCall(ClientPlayerTeamStartTeamMatchHandler),
+	game.ClientPlayerTeamNotifyTeamSnapshotMessageId: unmarshalAndCall(ClientPlayerTeamNotifyTeamSnapshotHandler),
+	game.ClientPlayerTeamNotifyTeamInviteMessageId: unmarshalAndCall(ClientPlayerTeamNotifyTeamInviteHandler),
+	game.ClientPlayerTeamNotifyTeamEventMessageId: unmarshalAndCall(ClientPlayerTeamNotifyTeamEventHandler),
+	game.ClientPlayerJubaozhaiBrowseListingsMessageId: unmarshalAndCall(ClientPlayerJubaozhaiBrowseListingsHandler),
+	game.ClientPlayerJubaozhaiGetListingDetailMessageId: unmarshalAndCall(ClientPlayerJubaozhaiGetListingDetailHandler),
+	game.ClientPlayerJubaozhaiSetFavoriteMessageId: unmarshalAndCall(ClientPlayerJubaozhaiSetFavoriteHandler),
+	game.ClientPlayerJubaozhaiGetMyShelfMessageId: unmarshalAndCall(ClientPlayerJubaozhaiGetMyShelfHandler),
+	game.ClientPlayerJubaozhaiListOfficialSkusMessageId: unmarshalAndCall(ClientPlayerJubaozhaiListOfficialSkusHandler),
+	game.ClientPlayerJubaozhaiCreateOfficialOrderMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCreateOfficialOrderHandler),
+	game.ClientPlayerJubaozhaiGetCommerceOrderMessageId: unmarshalAndCall(ClientPlayerJubaozhaiGetCommerceOrderHandler),
+	game.ClientPlayerJubaozhaiCancelCommerceOrderMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCancelCommerceOrderHandler),
+	game.ClientPlayerJubaozhaiListCommerceOrdersMessageId: unmarshalAndCall(ClientPlayerJubaozhaiListCommerceOrdersHandler),
+	game.ClientPlayerJubaozhaiCreatePlayerTradeMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCreatePlayerTradeHandler),
+	game.ClientPlayerJubaozhaiConfirmPlayerTradeMessageId: unmarshalAndCall(ClientPlayerJubaozhaiConfirmPlayerTradeHandler),
+	game.ClientPlayerJubaozhaiCreateConsignmentMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCreateConsignmentHandler),
+	game.ClientPlayerJubaozhaiBuyConsignmentMessageId: unmarshalAndCall(ClientPlayerJubaozhaiBuyConsignmentHandler),
+	game.ClientPlayerJubaozhaiCancelConsignmentMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCancelConsignmentHandler),
+	game.ClientPlayerJubaozhaiPlaceMarketOrderMessageId: unmarshalAndCall(ClientPlayerJubaozhaiPlaceMarketOrderHandler),
+	game.ClientPlayerJubaozhaiCancelMarketOrderMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCancelMarketOrderHandler),
+	game.ClientPlayerJubaozhaiListMarketOrdersMessageId: unmarshalAndCall(ClientPlayerJubaozhaiListMarketOrdersHandler),
+	game.ClientPlayerJubaozhaiGetMarketDepthMessageId: unmarshalAndCall(ClientPlayerJubaozhaiGetMarketDepthHandler),
+	game.ClientPlayerJubaozhaiCreateAuctionLotMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCreateAuctionLotHandler),
+	game.ClientPlayerJubaozhaiPlaceAuctionBidMessageId: unmarshalAndCall(ClientPlayerJubaozhaiPlaceAuctionBidHandler),
+	game.ClientPlayerJubaozhaiGetAuctionLotMessageId: unmarshalAndCall(ClientPlayerJubaozhaiGetAuctionLotHandler),
+	game.ClientPlayerJubaozhaiCancelAuctionLotMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCancelAuctionLotHandler),
+	game.ClientPlayerJubaozhaiBrowseCommerceOffersMessageId: unmarshalAndCall(ClientPlayerJubaozhaiBrowseCommerceOffersHandler),
+	game.ClientPlayerJubaozhaiListTradeMarketsMessageId: unmarshalAndCall(ClientPlayerJubaozhaiListTradeMarketsHandler),
+	game.ClientPlayerJubaozhaiCreateRmbConsignmentMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCreateRmbConsignmentHandler),
+	game.ClientPlayerJubaozhaiGetRmbConsignmentMessageId: unmarshalAndCall(ClientPlayerJubaozhaiGetRmbConsignmentHandler),
+	game.ClientPlayerJubaozhaiListRmbConsignmentsMessageId: unmarshalAndCall(ClientPlayerJubaozhaiListRmbConsignmentsHandler),
+	game.ClientPlayerJubaozhaiBuyRmbConsignmentMessageId: unmarshalAndCall(ClientPlayerJubaozhaiBuyRmbConsignmentHandler),
+	game.ClientPlayerJubaozhaiCancelRmbConsignmentMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCancelRmbConsignmentHandler),
+	game.ClientPlayerJubaozhaiGetRmbOrderMessageId: unmarshalAndCall(ClientPlayerJubaozhaiGetRmbOrderHandler),
+	game.ClientPlayerJubaozhaiListRmbOrdersMessageId: unmarshalAndCall(ClientPlayerJubaozhaiListRmbOrdersHandler),
+	game.ClientPlayerJubaozhaiCancelRmbOrderMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCancelRmbOrderHandler),
+	game.ClientPlayerJubaozhaiListSellerIncomesMessageId: unmarshalAndCall(ClientPlayerJubaozhaiListSellerIncomesHandler),
+	game.ClientPlayerJubaozhaiCreateWithdrawalMessageId: unmarshalAndCall(ClientPlayerJubaozhaiCreateWithdrawalHandler),
+	game.ClientPlayerJubaozhaiGetWithdrawalMessageId: unmarshalAndCall(ClientPlayerJubaozhaiGetWithdrawalHandler),
+}
+
+// envelopeErrorsDropped 数 MessageBodyHandler 丢弃的信封错误。多条连接的 RecvLoop 并发调用,用原子计数。
+var envelopeErrorsDropped atomic.Uint64
+
+// EnvelopeErrorsDropped 返回 MessageBodyHandler 至今丢弃的信封错误条数(诊断与单测用)。
+func EnvelopeErrorsDropped() uint64 { return envelopeErrorsDropped.Load() }
+
+func MessageBodyHandler(client *pkg.GameClient, response *base.MessageContent) {
+	zap.L().Debug("Received message body",
+		zap.Uint32("message_id", response.GetMessageId()),
+		zap.Int("body_bytes", len(response.GetSerializedMessage())),
+	)
+
+	// 信封错误(gate / 路由服 / battle 在 MessageContent.error_message 里拒绝了这次请求)不交给类型化 handler:
+	// 它的 body 为空,解出来是一份全零响应,看上去像受理(例如 ListSkills 的 handler 会把已拥有技能清空)。
+	// 判据与 pkg.GameClient 认领回包一致(error_message.id != 0 即 pkg.ServerTipError);拒绝由发请求的一方
+	// 按请求号处理(Call 的 done、smokeCaller.callDispatch),这里只记日志与计数(docs/design/client-request-ordering.md O6)。
+	if tip := response.GetErrorMessage().GetId(); tip != 0 {
+		envelopeErrorsDropped.Add(1)
+		zap.L().Warn("Envelope error dropped by generic dispatch",
+			zap.Uint64("player_id", client.PlayerId),
+			zap.Uint32("message_id", response.GetMessageId()),
+			zap.Uint32("tip_id", tip),
+		)
+		return
+	}
+
+	player, ok := gameobject.PlayerList.Get(client.PlayerId)
+	if !ok {
+		zap.L().Error("Player not found", zap.Uint64("player_id", client.PlayerId))
+		return
+	}
+
+	if h, ok := messageHandlers[response.MessageId]; ok {
+		h(player, response.SerializedMessage)
+	} else {
+		zap.L().Info("Unhandled message", zap.Uint32("message_id", response.MessageId))
+	}
+}

@@ -1,0 +1,120 @@
+# player_locator service config
+Name: playerlocator.rpc
+ListenOn: 127.0.0.1:53200
+Timeout: 10000
+
+Etcd:
+  Hosts:
+    - 127.0.0.1:2379
+  Key: playerlocator.rpc
+
+# 控制集群(docs/design/redis-cluster-all-domains-20261110.md §4.8、§5.1;2026-11-12 取代 RedisClient 段):
+# 选主锁、gate 索引的就绪标记、代次、审计时间与一遍的进度(7 把键共用 {pl:gix})。不写 Addrs = 本机 127.0.0.1:6379 单实例;
+# 集群部署写种子地址并打开 Cluster。口令写 Password 字面量,或在 SharedRedisPasswordEnv 指名变量。
+# PoolSizePerNode 是每个节点的连接池上限(20 = K8s 上 GOMAXPROCS 按 2 时 go-redis 的缺省值,显式写出后不随 CPU limit 变)。
+# tools/scripts/k8s_deploy.ps1 把它镜像进 player-locator ConfigMap(要求正整数),Redis 连接总账读同一个键:
+# 改它看部署时打印的 "Redis connection ledger" 一行。
+ControlRedis:
+  Addrs: [127.0.0.1:6379]
+  PoolSizePerNode: 20
+
+# 玩家域 Redis(会话、断线租约、gate 索引、分片登记),上线后是 Redis Cluster,设计见 docs/design/redis-player-store-cluster.md §5.7、§5.9。
+# 整段不写时指向上面 ControlRedis 这个单实例,沿用它的 PoolSizePerNode,开发环境不用改。要拆开时写:
+# PlayerRedis:
+#   Addrs:
+#     - 127.0.0.1:7000     # Cluster 下是种子地址
+#   Cluster: true
+#   Password: ""           # 或 PasswordEnv: 环境变量名
+# PoolSizePerNode 是每个节点的连接池上限,tools/scripts/k8s_deploy.ps1 把它镜像进 ConfigMap,玩家域连接总账读同一个键。
+PlayerRedis:
+  PoolSizePerNode: 20
+
+Kafka:
+  Brokers:
+    - 127.0.0.1:9092
+
+Node:
+  ZoneId: 1
+  # etcd 节点注册租约(秒)。原值 500:进程崩溃后注册信息与 node_id 槽位要滞留 8 分多钟才释放。
+  # 60 与 chat / match / scene_manager / trade / data_service 的现行值一致。租约丢失后
+  # internal/node 的 reRegister 会重新注册并重启续租,不会因 etcd 短暂抖动永久掉线。
+  LeaseTTL: 60
+
+Registry:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    DialTimeout: 5s
+
+Lease:
+  DefaultTTLSeconds: 30
+  PollInterval: 1s
+  BatchSize: 100
+  # ScanRoundSeconds: LeaseMonitor 探测完持有的全部 slot 用多久,默认 16,同样只写注释不写值。
+  #   全服的探测量是 2 × 16384 / 本值 条 ZCOUNT 每秒,与副本数无关;租约到期后最迟晚这么久才被认领。
+  # 会话对账(按 gate 实例建的会话索引,死 gate 清扫按段分给各副本,写者检查与补建 / 审计由一个 leader 跑,
+  # docs/design/player-locator-gate-session-index.md)。
+  # 下面各项**刻意只写注释、不写值**:事实源是 internal/config/config.go 的默认值(Normalized),
+  # K8s ConfigMap 同样不写;这些项必须全服一致,改默认值就改代码。
+  # config_test.go 的 TestEtcYamlLeavesReconcileToCodeDefaults 守着这条,往这里加值会红。
+  #   ReconcileIntervalSeconds: 清扫与 leader 每拍的周期,默认 60;-1 关闭整个对账。
+  #     它也是就绪标记租约(3.5 拍)与让位门槛(连续 3 拍失败或 3 拍无成功)的基准。
+  #   Reconcile:
+  #     AuditIntervalSeconds: 索引就绪后定期审计的周期,默认 86400;-1 = 就绪后不再审计(未就绪时照常补建)。
+  #       审计 = 限速的全键 SCAN 补漏成员 + 各 gate 索引的脏成员清理,时机记在 Redis,换主不重置。
+  #     ScanCount: 补建 / 审计每页 SCAN、SSCAN 的 COUNT,默认 1000。
+  #     ScanPagesPerSecond: 补建 / 审计全服每秒最多几页,默认 200;负数不限速(只给本机与单测)。
+  #       它是全服预算:按段分给各副本时每个副本只拿「持有的段数 / 256」那一份,加副本不会加重玩家域 Redis 的负担。
+  #     MaxTransitionsPerSecond: 每个副本把死 gate 上 ONLINE → DISCONNECTING 的速率上限,默认 1000;负数不限速。
+  #       每拍只用半个拍长去转换,大面积 gate 故障时每个副本的持续速率约为它的一半,估恢复时间按一半乘持段副本数(设计文档 §7)。
+  #     DeadGateMembersPerRound: 每个副本一拍最多检查多少个死 gate 索引成员,默认 30000,超出留到下一拍。
+
+# SceneManager gRPC client (via etcd discovery).
+# Used to call LeaveScene when a player's disconnect lease expires.
+SceneManagerRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: scenemanagerservice.rpc
+  Timeout: 3000
+  # NonBlock: true —— 启动时不阻塞拨号。go-zero v1.9.2 的缺省是 false:scene_manager 3s 内连不上就让 player_locator 退出,
+  # 冷启动连锁 CrashLoop(docs/design/infra-reconnect-overview.md §1.6、§4 R5)。scene_manager 不可用期间,
+  # LeaseMonitor 的离场通知照样失败、保留清理任务重试。
+  NonBlock: true
+
+# RPC 级热关停(shared/killswitch)规则在 etcd 里的前缀。
+# 留空 = 用默认前缀 /mmorpg/killswitch/,且前缀下没有 key 时全部放行。
+# 关停某个方法:etcdctl put /mmorpg/killswitch/playerlocator.PlayerLocator/GetLocation '{"deny":true,"reason":"..."}'
+# 关停整个服务:etcdctl put /mmorpg/killswitch/playerlocator.PlayerLocator/'*' true
+# 恢复:etcdctl del 对应的 key。
+# ⚠️ SetSession / SetDisconnecting 是会话租约链的写入点,关掉会留下永久 ONLINE 的
+# 会话(只能靠会话对账扫描事后补),止血请优先关只读方法。
+KillSwitchPrefix: ""
+
+# Prometheus 抓取端点,由 go-zero core/service 自带的 agent 暴露(不要另起 promhttp)。
+# 端口分工:login 9101 / scene_manager 9150 / db 9160 / guild 9170 / friend 9180 /
+# player_locator 9190。dev 下绑 127.0.0.1,避免指标泄到本机以外;
+# staging/prod 改绑 0.0.0.0 让 Prometheus / Grafana 抓得到。
+# 留空 Host 即彻底关闭 /metrics(go-zero 的 StartAgent 直接 return)。
+#
+# 本服务没有 in-band 业务码(PlayerLocator 的响应要么是 Empty,要么用
+# ReconnectResponse.success + 自由文本 error_message),失败一律走 gRPC status。
+# 所以 shared/serverbase 在这里主要提供统一的 rpc_duration_seconds{method,status},
+# 其中 status=transport_error 就是真实失败率。另外还有:
+#   safego_panic_total{point}  - 后台循环(租约监视 / 会话对账)被兜住的 panic,应恒 0
+#   player_locator_reconcile_* / player_locator_gate_index_* / player_locator_slot_shard_segments - 会话对账;
+#     口径见 internal/logic/reconcile_metrics.go 文件头与设计文档 §9
+Prometheus:
+  Host: 127.0.0.1
+  Port: 9190
+  Path: /metrics
+
+# 链路追踪阶段三(docs/design/distributed-tracing.md §10.3):go-zero 把 span 经 OTLP/gRPC 送本机 Alloy
+# (deploy/docker-compose.observability.yml,dev.bat obs 起),Alloy 尾部采样后存进 Tempo。Name 与 Loki 的 service 标签同值。
+# 头部全采(Sampler 1.0),取舍在采集器。Alloy 没起时导出器在后台重连、丢 span,不影响业务;不想导出就加 Disabled: true。
+# K8s 上由 k8s_deploy.ps1 按是否部署了节点采集器重写整段(New-GoSvcConfigMapYaml),不搬本机这个地址。
+Telemetry:
+  Name: player_locator
+  Endpoint: 127.0.0.1:4317
+  Sampler: 1.0
+  Batcher: otlpgrpc

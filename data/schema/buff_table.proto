@@ -1,0 +1,154 @@
+syntax = "proto3";
+
+// Buff 表的权威 schema。源表 data/Buff.xlsx。
+//
+// 本文件不参与 protoc 编译,也不进任何语言的构建;导表器直接文本解析它。
+// 字段号是从 generated/code/proto/buff_table.proto 抄来的现状值,**只增不改、删字段用 reserved**。
+
+package mmorpg.cfgtable.v1;
+
+import "cfg_options.proto";
+
+message BuffTable {
+  option (cfg_sheet)       = "Buff";
+  option (cfg_source_file) = "Buff.xlsx";
+  option (cfg_primary_key) = "id";
+  option (cfg_hot_reload)  = true;
+
+  uint32 id = 1;
+  int32 designer = 9001 [(cfg_owner) = "designer"];
+  // 强制没有施法者
+  uint32 no_caster = 2;
+  // #pragma once
+  //
+  // enum eBuffType {
+  //     // 控制类 Buff
+  //     kBuffTypeMovementSpeedReduction = 0,           // 移动速度减速
+  //     kBuffTypeAttackSpeedSlow = 1,                  // 攻击速度减速
+  //     kBuffTypeCastSpeedSlow = 2,                    // 技能施放速度减速
+  //     kBuffTypeGlobalSlow = 3,                       // 全局减速（移动、攻击、施法等都减速）
+  //
+  //     // 属性增强类 Buff
+  //     kBuffTypeIncreaseAttack = 10,                  // 增加攻击力
+  //     kBuffTypeIncreaseDefense = 11,                 // 增加防御力
+  //     kBuffTypeIncreaseHealth = 12,                  // 增加最大生命值
+  //     kBuffTypeMovementSpeedBoost = 13,              // 提高移动速度
+  //     kBuffTypeIncreaseCriticalChance = 14,          // 提高暴击率
+  //
+  //     // 防御类 Buff
+  //     kBuffTypeDamageReduction = 20,                 // 减少受到的伤害
+  //     kBuffTypeShield = 21,                          // 获得护盾（吸收伤害）
+  //
+  //     // 特殊类 Buff
+  //     kBuffTypeStun = 30,                            // 晕眩，无法行动
+  //     kBuffTypeSilence = 31,                         // 沉默，无法施放技能
+  //     kBuffTypeInvincibility = 32,                   // 无敌，免疫所有伤害
+  //     kBuffTypeStealth = 33,                         // 隐身，无法被敌人发现
+  //     kBuffTypeImmunity = 34,                        // 免疫buff
+  //     kBuffTypeDispel = 35,                          // 驱散，移除buff或debuff
+  //     kBuffTypeNextBasicAttack = 36,                 // 下一次普攻，造成额外效果
+  //
+  //     // 持续恢复类 Buff
+  //     kBuffTypeHealthRegeneration = 40,              // 持续恢复生命值
+  //     kBuffTypeManaRegeneration = 41,                // 持续恢复法力值
+  //     kBuffTypeHealthRegenerationBasedOnLostHealth = 42, // 根据已损失生命值的每秒回复
+  //     kBuffTypeNoDamageOrSkillHitInLastSeconds = 43, // 若在过去s秒内，没有受到伤害或被技能命中
+  //
+  //     // Debuff 类
+  //     kBuffTypePoison = 50,                          // 中毒，持续扣除生命值
+  //     kBuffTypeBurn = 51,                            // 燃烧，持续受到火焰伤害
+  //     kBuffTypeFreeze = 52,                          // 冰冻，无法行动
+  // };
+  uint32 buff_type = 3 [(cfg_multi) = true];
+  // Slow:减速
+  map<string, bool> tag = 4 [(cfg_slots) = 3, (cfg_shape) = CFG_SHAPE_SET];
+  // 免疫tag
+  map<string, bool> immune_tag = 5 [(cfg_slots) = 3, (cfg_shape) = CFG_SHAPE_SET];
+  // 驱散tag
+  map<string, bool> dispel_tag = 6 [(cfg_slots) = 3, (cfg_shape) = CFG_SHAPE_SET];
+  // 等级
+  uint32 level = 7;
+  // 最大层数
+  uint32 max_layer = 8;
+  // 无限时长
+  uint32 infinite_duration = 9;
+  // 持续时间
+  double duration = 10;
+  // 强制打断
+  uint32 force_interrupt = 11;
+  // 间隔时间
+  double interval = 12;
+  // 间隔时间
+  uint32 interval_count = 13;
+  // 间隔时间
+  repeated double interval_effect = 14 [(cfg_slots) = 2];
+  // 移动速度加成
+  double movement_speed_boost = 15;
+  // 移速降低
+  double movement_speed_reduction = 16;
+  // 持续恢复公式
+  string health_regeneration = 17 [(cfg_expr_type) = "double", (cfg_expr_param) = "level", (cfg_expr_param) = "health"];
+  // 子buff
+  repeated uint32 sub_buff = 18 [(cfg_slots) = 2];
+  // 子buff
+  repeated uint32 target_sub_buff = 19 [(cfg_slots) = 2];
+  // 若在过去s能命中
+  double combat_idle_seconds = 20;
+  // 生效次数
+  uint32 time = 21;
+  // 额外物理伤害
+  string bonus_damage = 22 [(cfg_expr_type) = "double"];
+  // 事件回合模型的操作与枚举见battle_effect_constants.h;0完全沿用旧Buff。
+  uint32 battle_op = 23;
+  // 0挂载,1普攻后,2技能后,3受击后,4造成持续伤害后,5闪避后,6回合开始。
+  uint32 trigger_event = 24;
+  // 0技能目标/宿主,1自身,2事件对方,3施加者。
+  uint32 effect_target = 25;
+  // 值=flat+等级*per_level+value_basis*ratio,挂载时快照。
+  double flat_value = 26;
+  double per_level = 27;
+  double ratio = 28;
+  // 0无,1物攻,2法攻,3目标气血上限,4目标法力上限,5已付气血,6已付法力,7实际伤害。
+  uint32 value_basis = 29;
+  // 0不筛选,1物理,2法术。
+  uint32 damage_filter = 30;
+  uint32 duration_rounds = 31;
+  uint32 tick_count = 32;
+  // 比例0..1;0表示不随机、必触发。
+  double trigger_chance = 33;
+  uint32 per_round_limit = 34;
+  uint32 hit_limit = 35;
+  // 属性修改种类,见BattleModifier枚举。
+  uint32 modifier_stat = 36;
+  // 控制种类或持续状态类别:1封主动,2封法,3封物,4混乱,5昏睡,6冰冻,7毒,8灼烧,9劝退。
+  uint32 state_kind = 37;
+  // 控制基础成功率0..1;0表示必中。
+  double application_chance = 38;
+  // 如Poison/Burn/Break/Slow/Sleep;consume/extend操作按此筛选。
+  string required_tag = 39;
+  string second_required_tag = 40;
+  double conditional_bonus = 41;
+  // 额外参数:复活生命比例、法力盾换算比例、反弹比例等由操作定义。
+  double secondary_ratio = 42;
+  // 0不限;清除/催动次数/延长次数等离散预算。
+  uint32 effect_count = 43;
+  uint32 target_count = 44;
+  uint32 pet_target_count = 45;
+  // 同名覆盖键;0用表ID。跨来源只保留同键最强实例。
+  uint32 stack_key = 46;
+  // 0同源刷新,1跨来源强度覆盖,2跨来源剩余容量覆盖。
+  uint32 refresh_policy = 47;
+  uint32 keep_on_death = 48;
+  // 数值小的先结算,同优先级按实例ID。
+  uint32 effect_priority = 49;
+  uint32 start_round = 50;
+  uint32 stack_limit = 51;
+  // 来源死亡时暂停状态效果,时钟仍推进,复活不重新初始化。
+  uint32 require_living_caster = 52;
+  // 1表示当轮末可结算/扣时,0从下一轮开始。
+  uint32 tick_on_apply = 53;
+  // 下线保留:1 = 随玩家存档保留(下线重登、换节点、跨 zone 都不丢),按到期时刻存,离线期间照常走;0 = 实体重建即清(战斗类短效状态)。
+  // 只配分钟级以上、非战斗、与施法者无关的增益或惩罚(经验加成、料理、死亡惩罚等);控制、伤害、护盾、隐身、子 Buff 不配。
+  // 存档不记施法者,配 1 的行按 no_caster=1 叠层。规则见 docs/design/realtime-cooldown-buff-persistence.md。
+  uint32 keep_on_logout = 54 [(cfg_owner) = "server"];
+}
