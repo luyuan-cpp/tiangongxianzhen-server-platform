@@ -1,6 +1,7 @@
 package lobby
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -51,41 +52,59 @@ func TestXuanmingBackfillMatchmakingLoadoutsSeriesBundleAndRetroHonor(t *testing
 	ts := httptest.NewServer(svc.Handler())
 	defer ts.Close()
 
-	// Create 4 players: duo party (p1+p2) + 2 solo players (p3, p4)
+	// Create 6 players: duo party (p1+p2) + 3 solo players (p3, p4, p5) -> exact 5P Wuxing squad + 6th overflow check
 	p1 := postJSON[loginResp](t, ts.URL+"/api/v1/auth/login", map[string]any{"channel": "steam", "external_user_id": "xm_1", "nickname": "甲"})
 	p2 := postJSON[loginResp](t, ts.URL+"/api/v1/auth/login", map[string]any{"channel": "steam", "external_user_id": "xm_2", "nickname": "乙"})
 	p3 := postJSON[loginResp](t, ts.URL+"/api/v1/auth/login", map[string]any{"channel": "wechat_mini", "external_user_id": "xm_3", "nickname": "丙"})
 	p4 := postJSON[loginResp](t, ts.URL+"/api/v1/auth/login", map[string]any{"channel": "wechat_mini", "external_user_id": "xm_4", "nickname": "丁"})
+	p5 := postJSON[loginResp](t, ts.URL+"/api/v1/auth/login", map[string]any{"channel": "taptap", "external_user_id": "xm_5", "nickname": "戊"})
+	p6 := postJSON[loginResp](t, ts.URL+"/api/v1/auth/login", map[string]any{"channel": "poki", "external_user_id": "xm_6", "nickname": "己"})
 
-	// 1. Free 7-slot loadout save & equip
+	// 1. Free 7-slot loadout save & equip + verify Wuxing 5 free skills & 5 free seals
+	if len(xuanming.FreeCommanderSkills()) != 5 || len(xuanming.FreeArraySeals()) != 5 {
+		t.Fatalf("expected Wuxing 5 free skills and 5 free seals")
+	}
 	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/loadout/save", map[string]any{
 		"player_id": p1.PlayerID,
 		"preset": map[string]any{
-			"slot": 4, "name": "青莲回春铁壁套",
-			"skill_1_id": "skill_qinglian_runsheng", "skill_2_id": "skill_taiping_lingdun",
-			"seal_id": "seal_kudong_ji", "blueprint_id": "regen_bastion",
+			"slot": 5, "name": "离火青莲五行套",
+			"skill_1_id": "skill_lihuo_fenzhen", "skill_2_id": "skill_qinglian_runsheng",
+			"seal_id": "seal_lihuo_zhuo", "blueprint_id": "regen_bastion",
 		},
 	})
 
-	// 2. Atomic unsplittable duo backfill into 4-player match with 2 solos
+	// 1b. Party accepts up to 5 members and rejects 6th with 409
+	fullParty := postJSON[partyResp](t, ts.URL+"/api/v1/party/create", map[string]any{"player_id": p1.PlayerID})
+	for _, pid := range []string{p2.PlayerID, p3.PlayerID, p4.PlayerID, p5.PlayerID} {
+		_ = postJSON[partyResp](t, ts.URL+"/api/v1/party/join", map[string]any{"player_id": pid, "room_code": fullParty.RoomCode})
+	}
+	raw6, _ := json.Marshal(map[string]any{"player_id": p6.PlayerID, "room_code": fullParty.RoomCode})
+	resp6, _ := http.Post(ts.URL+"/api/v1/party/join", "application/json", bytes.NewReader(raw6))
+	_ = resp6.Body.Close()
+	if resp6.StatusCode != http.StatusConflict {
+		t.Fatalf("expected 409 conflict when 6th player joins 5-player party, got %d", resp6.StatusCode)
+	}
+
+	// 2. Atomic unsplittable duo backfill into 5-player Wuxing match with 3 solos
 	party := postJSON[partyResp](t, ts.URL+"/api/v1/party/create", map[string]any{"player_id": p1.PlayerID})
 	_ = postJSON[partyResp](t, ts.URL+"/api/v1/party/join", map[string]any{"player_id": p2.PlayerID, "room_code": party.RoomCode})
 
 	qDuo := postJSON[struct {
 		OK     bool             `json:"ok"`
 		Ticket matchTicketState `json:"ticket"`
-	}](t, ts.URL+"/api/v1/match/enqueue", map[string]any{"player_id": p1.PlayerID, "room_code": party.RoomCode, "target_team_size": 4})
+	}](t, ts.URL+"/api/v1/match/enqueue", map[string]any{"player_id": p1.PlayerID, "room_code": party.RoomCode, "target_team_size": 5})
 	if qDuo.Ticket.State != "queued" {
-		t.Fatalf("expected duo queued waiting for 2 more, got %+v", qDuo.Ticket)
+		t.Fatalf("expected duo queued waiting for 3 more, got %+v", qDuo.Ticket)
 	}
 
-	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/match/enqueue", map[string]any{"player_id": p3.PlayerID, "target_team_size": 4})
+	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/match/enqueue", map[string]any{"player_id": p3.PlayerID, "target_team_size": 5})
+	_ = postJSON[map[string]any](t, ts.URL+"/api/v1/match/enqueue", map[string]any{"player_id": p4.PlayerID, "target_team_size": 5})
 	qFinal := postJSON[struct {
 		OK     bool             `json:"ok"`
 		Ticket matchTicketState `json:"ticket"`
-	}](t, ts.URL+"/api/v1/match/enqueue", map[string]any{"player_id": p4.PlayerID, "target_team_size": 4})
+	}](t, ts.URL+"/api/v1/match/enqueue", map[string]any{"player_id": p5.PlayerID, "target_team_size": 5})
 	if qFinal.Ticket.State != "matched" || qFinal.Ticket.JoinTicket == "" {
-		t.Fatalf("expected exact 4-player match on p4 join, got %+v", qFinal.Ticket)
+		t.Fatalf("expected exact 5-player Wuxing match on p5 join, got %+v", qFinal.Ticket)
 	}
 
 	// Verify p1 & p2 (duo) ended up in the EXACT same matched room as p4 (never split!)

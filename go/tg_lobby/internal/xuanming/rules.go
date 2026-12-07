@@ -20,6 +20,7 @@ const (
 	SeasonMaxPoints       = 12                                     // Light 12-point progression, no daily cap
 	SeasonCycleDays       = 28                                     // 28 days per term in infinite 10-season loop
 	MaxLoadoutPresets     = 7                                      // 7 free saved build presets
+	MaxPartyPlayers       = 5                                      // Elastic 1..5 Wuxing co-op squad cap
 )
 
 // WeeklyWuxingAffix rotates every Monday 05:00 UTC+8 (1 Metal .. 5 Earth).
@@ -58,7 +59,7 @@ var weeklyAffixCatalog = []WeeklyWuxingAffix{
 		ID: 4, Element: "火", Name: "火 · 烈焰连携周",
 		PositiveEffect: "双管塔与天火炮命中追加灼烧伤害",
 		ChallengeTwist: "波次整备间隔缩短 15%",
-		Recommended:    "紫霄雷阵 + 破阵锐印（高频火力压制）",
+		Recommended:    "离火焚阵 + 离火灼印（灼烧连携爆发）",
 	},
 	{
 		ID: 5, Element: "土", Name: "土 · 守御反震周",
@@ -164,19 +165,21 @@ type ArraySealDef struct {
 
 func FreeCommanderSkills() []CommanderSkillDef {
 	return []CommanderSkillDef{
-		{SkillID: "skill_pozhen_leizhen", Name: "紫霄雷阵", CooldownSec: 18, Description: "召雷打击范围 4.5 格敌军并附加 6 秒破甲易伤（免费全开）", CombatCost: 0},
-		{SkillID: "skill_taiping_lingdun", Name: "太清灵盾", CooldownSec: 22, Description: "为 5 格内仙核与防线建筑施加独立临时护盾（免费全开）", CombatCost: 0},
-		{SkillID: "skill_qinglian_runsheng", Name: "青莲润生", CooldownSec: 20, Description: "大范围修复 5 格内受损防线与仙核耐久（免费全开）", CombatCost: 0},
-		{SkillID: "skill_xuanjing_yufa", Name: "玄镜催阵", CooldownSec: 24, Description: "令 4.5 格内钻阵与炮塔进入 8 秒灵脉共振加速（免费全开）", CombatCost: 0},
+		{SkillID: "skill_pozhen_leizhen", Name: "紫霄雷阵", CooldownSec: 18, Description: "【金】召雷打击范围 6.5 格敌军并附加 6 秒破甲易伤（免费全开）", CombatCost: 0},
+		{SkillID: "skill_qinglian_runsheng", Name: "青莲润生", CooldownSec: 20, Description: "【木】大范围修复 6.5 格内受损防线与仙核耐久（免费全开）", CombatCost: 0},
+		{SkillID: "skill_xuanjing_yufa", Name: "玄镜催阵", CooldownSec: 24, Description: "【水】令全场钻阵与炮塔进入 8 秒灵脉共振加速（免费全开）", CombatCost: 0},
+		{SkillID: "skill_lihuo_fenzhen", Name: "离火焚阵", CooldownSec: 19, Description: "【火】引动离火灼烧范围 6.5 格敌军并持续焚甲（免费全开）", CombatCost: 0},
+		{SkillID: "skill_taiping_lingdun", Name: "太清灵盾", CooldownSec: 22, Description: "【土】为仙核与防线施加独立临时护盾（免费全开）", CombatCost: 0},
 	}
 }
 
 func FreeArraySeals() []ArraySealDef {
 	return []ArraySealDef{
-		{SealID: "seal_pozhen_rui", Name: "破阵锐印", ResonanceSkillID: "skill_pozhen_leizhen", EffectDesc: "炮塔击中破甲目标额外削盾", ResonanceDesc: "搭配「紫霄雷阵」触发技印共鸣：冷却返还 30%", CombatBonus: 0},
-		{SealID: "seal_guzhen_shou", Name: "固阵守印", ResonanceSkillID: "skill_taiping_lingdun", EffectDesc: "前 2 波建筑受击轻度减伤", ResonanceDesc: "搭配「太清灵盾」触发技印共鸣：护盾量 +15%", CombatBonus: 0},
-		{SealID: "seal_juxi_yuan", Name: "聚息援印", ResonanceSkillID: "skill_xuanjing_yufa", EffectDesc: "钻阵采集额外加快技能回转", ResonanceDesc: "搭配「玄镜催阵」触发技印共鸣：额外产出 +15 灵铜", CombatBonus: 0},
-		{SealID: "seal_kudong_ji", Name: "枯荣济印", ResonanceSkillID: "skill_qinglian_runsheng", EffectDesc: "低血建筑(≤40%)受疗提升 20%", ResonanceDesc: "搭配「青莲润生」触发技印共鸣：冷却缩短 25%", CombatBonus: 0},
+		{SealID: "seal_pozhen_rui", Name: "破阵锐印", ResonanceSkillID: "skill_pozhen_leizhen", EffectDesc: "【金】炮塔击中破甲目标额外削盾", ResonanceDesc: "搭配「紫霄雷阵」触发技印共鸣：冷却返还 30%", CombatBonus: 0},
+		{SealID: "seal_kudong_ji", Name: "枯荣济印", ResonanceSkillID: "skill_qinglian_runsheng", EffectDesc: "【木】低血建筑(≤40%)受疗提升 20%", ResonanceDesc: "搭配「青莲润生」触发技印共鸣：冷却缩短 25%", CombatBonus: 0},
+		{SealID: "seal_juxi_yuan", Name: "聚息援印", ResonanceSkillID: "skill_xuanjing_yufa", EffectDesc: "【水】钻阵采集额外加快技能回转", ResonanceDesc: "搭配「玄镜催阵」触发技印共鸣：额外产出 +15 灵铜", CombatBonus: 0},
+		{SealID: "seal_lihuo_zhuo", Name: "离火灼印", ResonanceSkillID: "skill_lihuo_fenzhen", EffectDesc: "【火】命中灼烧敌军触发火焰溅射", ResonanceDesc: "搭配「离火焚阵」触发技印共鸣：灼烧翻倍并追加爆裂伤害", CombatBonus: 0},
+		{SealID: "seal_guzhen_shou", Name: "固阵守印", ResonanceSkillID: "skill_taiping_lingdun", EffectDesc: "【土】前 2 波建筑受击轻度减伤", ResonanceDesc: "搭配「太清灵盾」触发技印共鸣：护盾量 +15%", CombatBonus: 0},
 	}
 }
 
@@ -229,6 +232,7 @@ func DefaultLoadoutPresets() []BuildLoadoutPreset {
 		{Slot: 1, Name: "破阵雷霆默认套", Skill1ID: "skill_pozhen_leizhen", Skill2ID: "skill_taiping_lingdun", SealID: "seal_pozhen_rui", BlueprintID: "twin_duo_bunker"},
 		{Slot: 2, Name: "铁壁愈阵守护套", Skill1ID: "skill_taiping_lingdun", Skill2ID: "skill_qinglian_runsheng", SealID: "seal_guzhen_shou", BlueprintID: "regen_bastion"},
 		{Slot: 3, Name: "灵脉极速采矿套", Skill1ID: "skill_xuanjing_yufa", Skill2ID: "skill_pozhen_leizhen", SealID: "seal_juxi_yuan", BlueprintID: "drill_supply_line"},
+		{Slot: 4, Name: "离火灼阵爆发套", Skill1ID: "skill_lihuo_fenzhen", Skill2ID: "skill_xuanjing_yufa", SealID: "seal_lihuo_zhuo", BlueprintID: "twin_duo_bunker"},
 	}
 }
 

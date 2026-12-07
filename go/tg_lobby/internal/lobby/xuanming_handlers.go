@@ -334,21 +334,21 @@ func (s *Service) handleLoadoutEquip(w http.ResponseWriter, r *http.Request) {
 	}{OK: true, ActiveSlot: rec.ActiveLoadoutSlot, Preset: p})
 }
 
-// --- 3. Elastic Team-Size (1..4) & Atomic Unsplittable Party Backfill Matchmaking ---
+// --- 3. Elastic Team-Size (1..5 Wuxing Squad) & Atomic Unsplittable Party Backfill Matchmaking ---
 
 func (s *Service) handleMatchEnqueue(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		PlayerID       string `json:"player_id"`
 		RoomCode       string `json:"room_code"`
-		TargetTeamSize int    `json:"target_team_size"` // 1..4
+		TargetTeamSize int    `json:"target_team_size"` // 1..5
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	target := req.TargetTeamSize
-	if target < 1 || target > 4 {
-		writeErr(w, http.StatusBadRequest, "target_team_size must be 1..4")
+	if target < 1 || target > xuanming.MaxPartyPlayers {
+		writeErr(w, http.StatusBadRequest, fmt.Sprintf("target_team_size must be 1..%d", xuanming.MaxPartyPlayers))
 		return
 	}
 

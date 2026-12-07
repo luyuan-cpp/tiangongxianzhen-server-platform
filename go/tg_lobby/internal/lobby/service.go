@@ -551,7 +551,7 @@ func (s *Service) grantSkuLocked(rec *PlayerRecord, item fairplay.StoreItem) {
 	switch item.Category {
 	case "ad_free_card":
 		rec.OwnsAdFreeCard = true
-	case "coop_4pack":
+	case "coop_4pack", "coop_5pack":
 		rec.OwnedSkus["emote_spring_wealth_pack"] = true
 	case "permanent_pass":
 		rec.OwnsPermanentPass = true
@@ -946,8 +946,8 @@ func (s *Service) handlePartyJoin(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "room code not found")
 		return
 	}
-	if len(room.Members) >= 4 {
-		writeErr(w, http.StatusConflict, "party full (max 4)")
+	if len(room.Members) >= xuanming.MaxPartyPlayers {
+		writeErr(w, http.StatusConflict, fmt.Sprintf("party full (max %d)", xuanming.MaxPartyPlayers))
 		return
 	}
 	found := false

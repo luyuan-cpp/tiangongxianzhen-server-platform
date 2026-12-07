@@ -75,17 +75,22 @@ func DefaultPolicy() Policy {
 
 func DefaultCatalog() []StoreItem {
 	return []StoreItem{
-		// Tier 1: PC / Console Buy-to-Play Co-op 4-Pack & Host-Shared Content DLCs (Zero P2W)
+		// Tier 1: PC / Console Buy-to-Play Co-op 4/5-Pack & Host-Shared Content DLCs (Zero P2W)
 		{
 			SkuID: "pack_pc_coop_4pack", Name: "天工道友 · 四人同行开黑折上折包（7.5折）", Category: "coop_4pack", PlatformTier: "pc_console",
 			PriceCents: 5800, SpiritJadePrice: 0, CombatBonus: 0, IsGacha: false, Expires: false, BundleSeats: 4,
 			IconKey: "design-kit/icon-network", Description: "含 4 份买断本体激活资格（1 人发车拉 3 位好友，附赠招财表情包，0数值）。",
 		},
 		{
+			SkuID: "pack_pc_wuxing_5pack", Name: "天工道友 · 五行五黑开黑折上折包（7折）", Category: "coop_5pack", PlatformTier: "pc_console",
+			PriceCents: 6800, SpiritJadePrice: 0, CombatBonus: 0, IsGacha: false, Expires: false, BundleSeats: 5,
+			IconKey: "design-kit/icon-network", Description: "含 5 份买断本体激活资格（宿舍/熟人五行齐阵 5 人发车，附赠招财表情包，0数值）。",
+		},
+		{
 			SkuID: "dlc_spring_jade_realm", Name: "春节玉京秘境内容扩展包（房主购买全队畅玩）", Category: "dlc", PlatformTier: "pc_console",
 			PriceCents: 1800, SpiritJadePrice: 0, CombatBonus: 0, IsGacha: false, Expires: false,
 			SharesDlcAccessWithParty: true, MapID: "jade_spring_realm",
-			IconKey: "design-kit/icon-planet", Description: "新增玉京春节秘境地形与主题原声；房主拥有即可带全队 4 人共同游玩新秘境（0数值碾压）。",
+			IconKey: "design-kit/icon-planet", Description: "新增玉京春节秘境地形与主题原声；房主拥有即可带全队最多 5 人共同游玩新秘境（0数值碾压）。",
 		},
 		{
 			SkuID: "dlc_artisan_chronicles", Name: "天工百炼工坊合集 DLC（房主购买全队畅玩）", Category: "dlc", PlatformTier: "pc_console",
