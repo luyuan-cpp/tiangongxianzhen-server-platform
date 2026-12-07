@@ -3,8 +3,10 @@ package lobby
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
 
 	"github.com/luyuan-cpp/tiangongxianzhen-server-platform/go/tg_lobby/internal/fairplay"
@@ -45,7 +47,12 @@ func TestPlatformEndToEndLobbyFairStoreCloudSaveAndBridge(t *testing.T) {
 			http.NotFound(w, r)
 			return
 		}
-		_ = json.NewDecoder(r.Body).Decode(&lastBattleCreate)
+		raw, _ := io.ReadAll(r.Body)
+		if r.Header.Get("X-TG-Signature") == "" {
+			http.Error(w, "missing X-TG-Signature", http.StatusUnauthorized)
+			return
+		}
+		_ = json.Unmarshal(raw, &lastBattleCreate)
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"ok":true,"room_id":"mock","ws_path":"/ws","combat_bonus":0}`))
 	}))
@@ -185,6 +192,133 @@ func TestPlatformEndToEndLobbyFairStoreCloudSaveAndBridge(t *testing.T) {
 	volsResp.Body.Close()
 	if !volsData.OK || volsData.AnyVolumeExpires || len(volsData.Volumes) < 2 || volsData.Volumes[0].CurrentXP != 120 {
 		t.Fatalf("expected 2 permanent volumes with preserved Vol1 XP=120, got %+v", volsData)
+	}
+}
+
+func TestPersistenceRestartAndSecurityIdempotency(t *testing.T) {
+	secret := "prod-grade-test-secret-0123456789"
+	stateFile := filepath.Join(t.TempDir(), "tg_lobby_state.json")
+
+	svc1, err := NewService(secret, "http://127.0.0.1:19200", "ws://127.0.0.1:19200", "http://127.0.0.1:19180")
+	if err != nil {
+		t.Fatalf("NewService 1: %v", err)
+	}
+	if err := svc1.EnablePersistence(stateFile); err != nil {
+		t.Fatalf("EnablePersistence 1: %v", err)
+	}
+	ts1 := httptest.NewServer(svc1.Handler())
+
+	// Create player, purchase with receipt_id, save cloudsave & loadout, settle match
+	p := postJSON[loginResp](t, ts1.URL+"/api/v1/auth/login", map[string]any{
+		"channel": "wechat_mini", "platform_tier": "minigame_web", "external_user_id": "persist_wx_1", "nickname": "长存道友",
+	})
+	buy1 := postJSON[struct {
+		OK        bool `json:"ok"`
+		Duplicate bool `json:"duplicate"`
+	}](t, ts1.URL+"/api/v1/store/purchase", map[string]any{
+		"player_id": p.PlayerID, "sku_id": "ad_free_forever_card", "receipt_id": "rcpt_001",
+	})
+	buyDup := postJSON[struct {
+		OK        bool `json:"ok"`
+		Duplicate bool `json:"duplicate"`
+	}](t, ts1.URL+"/api/v1/store/purchase", map[string]any{
+		"player_id": p.PlayerID, "sku_id": "ad_free_forever_card", "receipt_id": "rcpt_001",
+	})
+	if !buy1.OK || buy1.Duplicate || !buyDup.OK || !buyDup.Duplicate {
+		t.Fatalf("expected first purchase non-dup and replay dup, got buy1=%+v buyDup=%+v", buy1, buyDup)
+	}
+
+	_ = postJSON[cloudSaveResp](t, ts1.URL+"/api/v1/cloudsave/put", map[string]any{
+		"player_id": p.PlayerID, "expected_revision": 0, "payload_json": `{"saved":true}`,
+	})
+	_ = postJSON[map[string]any](t, ts1.URL+"/api/v1/loadout/save", map[string]any{
+		"player_id": p.PlayerID,
+		"preset": map[string]any{
+			"slot": 5, "name": "持久化测试流派",
+			"skill_1_id": "skill_pozhen_leizhen", "skill_2_id": "skill_xuanjing_yufa",
+			"seal_id": "seal_pozhen_rui", "blueprint_id": "drill_supply_line",
+		},
+	})
+
+	// Unsigned settlement MUST be rejected with 401
+	settleBody, _ := json.Marshal(map[string]any{
+		"room_id": "room_persist_1", "victory": true, "waves_cleared": 5, "combat_bonus": 0,
+		"players": []map[string]any{
+			{"player_id": p.PlayerID, "built_count": 3, "kills_assist": 8, "pass_xp_earned": 150, "spirit_jade": 100},
+		},
+	})
+	uResp, err := http.Post(ts1.URL+"/api/v1/match/settle", "application/json", bytes.NewReader(settleBody))
+	if err != nil {
+		t.Fatalf("unsigned settle POST: %v", err)
+	}
+	_ = uResp.Body.Close()
+	if uResp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("expected 401 for unsigned /api/v1/match/settle, got %d", uResp.StatusCode)
+	}
+
+	// Signed settlement succeeds once, and duplicate signed replay is idempotent (no double jade/XP!)
+	doSignedSettle := func() (bool, bool) {
+		req, _ := http.NewRequest(http.MethodPost, ts1.URL+"/api/v1/match/settle", bytes.NewReader(settleBody))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-TG-Signature", svc1.signBodyHex(settleBody))
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil || resp.StatusCode != http.StatusOK {
+			t.Fatalf("signed settle failed: err=%v status=%d", err, resp.StatusCode)
+		}
+		defer resp.Body.Close()
+		var out struct {
+			OK        bool `json:"ok"`
+			Duplicate bool `json:"duplicate"`
+		}
+		_ = json.NewDecoder(resp.Body).Decode(&out)
+		return out.OK, out.Duplicate
+	}
+	ok1, dup1 := doSignedSettle()
+	ok2, dup2 := doSignedSettle()
+	if !ok1 || dup1 || !ok2 || !dup2 {
+		t.Fatalf("expected idempotent settlement (first dup=false, second dup=true), got (%v,%v) (%v,%v)", ok1, dup1, ok2, dup2)
+	}
+	jadeBeforeRestart := svc1.players[p.PlayerID].SpiritJade
+	xpBeforeRestart := svc1.players[p.PlayerID].PassXP
+	ts1.Close()
+
+	// Simulate full process restart: brand-new Service loads the same TG_STATE_FILE
+	svc2, err := NewService(secret, "http://127.0.0.1:19200", "ws://127.0.0.1:19200", "http://127.0.0.1:19180")
+	if err != nil {
+		t.Fatalf("NewService 2: %v", err)
+	}
+	if err := svc2.EnablePersistence(stateFile); err != nil {
+		t.Fatalf("EnablePersistence 2: %v", err)
+	}
+	ts2 := httptest.NewServer(svc2.Handler())
+	defer ts2.Close()
+
+	pReloaded := postJSON[loginResp](t, ts2.URL+"/api/v1/auth/login", map[string]any{
+		"channel": "wechat_mini", "platform_tier": "minigame_web", "external_user_id": "persist_wx_1", "nickname": "长存道友",
+	})
+	if pReloaded.PlayerID != p.PlayerID || !pReloaded.OwnsAdFreeCard || pReloaded.SpiritJade != jadeBeforeRestart || pReloaded.PassXP != xpBeforeRestart {
+		t.Fatalf("player state lost across restart! before=(id=%s jade=%d xp=%d) after=%+v", p.PlayerID, jadeBeforeRestart, xpBeforeRestart, pReloaded)
+	}
+
+	// CloudSave revision persisted
+	csResp, _ := http.Get(ts2.URL + "/api/v1/cloudsave/get?player_id=" + p.PlayerID)
+	var cs cloudSaveResp
+	_ = json.NewDecoder(csResp.Body).Decode(&cs)
+	_ = csResp.Body.Close()
+	if !cs.OK || cs.Revision != 1 || cs.PayloadJSON != `{"saved":true}` {
+		t.Fatalf("cloudsave lost across restart: %+v", cs)
+	}
+
+	// Duplicate settlement STILL blocked after restart!
+	reqAfter, _ := http.NewRequest(http.MethodPost, ts2.URL+"/api/v1/match/settle", bytes.NewReader(settleBody))
+	reqAfter.Header.Set("Content-Type", "application/json")
+	reqAfter.Header.Set("X-TG-Signature", svc2.signBodyHex(settleBody))
+	respAfter, _ := http.DefaultClient.Do(reqAfter)
+	var afterOut struct{ Duplicate bool `json:"duplicate"` }
+	_ = json.NewDecoder(respAfter.Body).Decode(&afterOut)
+	_ = respAfter.Body.Close()
+	if !afterOut.Duplicate {
+		t.Fatalf("expected settledRooms idempotency to survive restart!")
 	}
 }
 

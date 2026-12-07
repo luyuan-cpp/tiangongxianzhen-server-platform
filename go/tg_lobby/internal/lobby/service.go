@@ -80,25 +80,29 @@ type PartyRoom struct {
 }
 
 type Service struct {
-	mu             sync.RWMutex
-	secret         string
-	battleBaseURL  string
-	battlePublicWS string
-	publicCallback string
-	httpCli        *http.Client
-	policy         fairplay.Policy
-	catalog        []fairplay.StoreItem
-	catalogByID    map[string]fairplay.StoreItem
-	passVolumes    []fairplay.PassVolumeDef
-	passVolByID    map[string]fairplay.PassVolumeDef
-	seriesByID     map[string]fairplay.SeriesBundleDef
-	players        map[string]*PlayerRecord
-	byExternalKey  map[string]string
-	partiesByCode  map[string]*PartyRoom
-	partiesByID    map[string]*PartyRoom
-	matchQueues    map[int][]*matchQueueUnit
-	playerMatch    map[string]*matchTicketState
-	nextSeq        int
+	mu                sync.RWMutex
+	saveMu            sync.Mutex
+	stateFile         string
+	secret            string
+	battleBaseURL     string
+	battlePublicWS    string
+	publicCallback    string
+	httpCli           *http.Client
+	policy            fairplay.Policy
+	catalog           []fairplay.StoreItem
+	catalogByID       map[string]fairplay.StoreItem
+	passVolumes       []fairplay.PassVolumeDef
+	passVolByID       map[string]fairplay.PassVolumeDef
+	seriesByID        map[string]fairplay.SeriesBundleDef
+	players           map[string]*PlayerRecord
+	byExternalKey     map[string]string
+	settledRooms      map[string]int64
+	processedReceipts map[string]string
+	partiesByCode     map[string]*PartyRoom
+	partiesByID       map[string]*PartyRoom
+	matchQueues       map[int][]*matchQueueUnit
+	playerMatch       map[string]*matchTicketState
+	nextSeq           int
 }
 
 func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*Service, error) {
@@ -132,13 +136,15 @@ func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*
 		passVolumes:    vols,
 		passVolByID:    volByID,
 		seriesByID:     seriesByID,
-		players:        make(map[string]*PlayerRecord),
-		byExternalKey:  make(map[string]string),
-		partiesByCode:  make(map[string]*PartyRoom),
-		partiesByID:    make(map[string]*PartyRoom),
-		matchQueues:    make(map[int][]*matchQueueUnit),
-		playerMatch:    make(map[string]*matchTicketState),
-		nextSeq:        1000,
+		players:           make(map[string]*PlayerRecord),
+		byExternalKey:     make(map[string]string),
+		settledRooms:      make(map[string]int64),
+		processedReceipts: make(map[string]string),
+		partiesByCode:     make(map[string]*PartyRoom),
+		partiesByID:       make(map[string]*PartyRoom),
+		matchQueues:       make(map[int][]*matchQueueUnit),
+		playerMatch:       make(map[string]*matchTicketState),
+		nextSeq:           1000,
 	}, nil
 }
 
@@ -183,20 +189,25 @@ func corsMiddleware(next http.Handler) http.Handler {
 }
 
 func (s *Service) handleHealth(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	persisted := s.stateFile != ""
+	s.mu.RUnlock()
 	writeJSON(w, http.StatusOK, struct {
-		OK                bool   `json:"ok"`
-		Service           string `json:"service"`
-		UpstreamIsolated  bool   `json:"upstream_isolated"`
-		FairPlayValidated bool   `json:"fairplay_validated"`
-		CombatBonusMax    int    `json:"combat_bonus_max"`
-		PassVolumeCount   int    `json:"pass_volume_count"`
+		OK                 bool   `json:"ok"`
+		Service            string `json:"service"`
+		UpstreamIsolated   bool   `json:"upstream_isolated"`
+		FairPlayValidated  bool   `json:"fairplay_validated"`
+		PersistenceEnabled bool   `json:"persistence_enabled"`
+		CombatBonusMax     int    `json:"combat_bonus_max"`
+		PassVolumeCount    int    `json:"pass_volume_count"`
 	}{
-		OK:                true,
-		Service:           "tiangongxianzhen-tg-lobby",
-		UpstreamIsolated:  true,
-		FairPlayValidated: true,
-		CombatBonusMax:    0,
-		PassVolumeCount:   len(s.passVolumes),
+		OK:                 true,
+		Service:            "tiangongxianzhen-tg-lobby",
+		UpstreamIsolated:   true,
+		FairPlayValidated:  true,
+		PersistenceEnabled: persisted,
+		CombatBonusMax:     0,
+		PassVolumeCount:    len(s.passVolumes),
 	})
 }
 
@@ -279,6 +290,7 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) {
 		}
 		s.players[pid] = rec
 		s.byExternalKey[extKey] = pid
+		s.mustPersistLocked("login_create")
 	} else {
 		rec = s.players[pid]
 		rec.PlatformTier = req.PlatformTier
@@ -364,6 +376,7 @@ func (s *Service) handleCloudSavePut(w http.ResponseWriter, r *http.Request) {
 	}
 	rec.CloudRevision++
 	rec.CloudPayloadJSON = req.PayloadJSON
+	s.mustPersistLocked("cloudsave_put")
 	writeJSON(w, http.StatusOK, cloudSaveResp{
 		OK: true, PlayerID: rec.PlayerID, Revision: rec.CloudRevision, PayloadJSON: rec.CloudPayloadJSON,
 	})
@@ -435,13 +448,27 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		recipient = target
 	}
 
-	s.grantSkuLocked(recipient, item)
+	duplicate := false
+	if req.ReceiptID != "" {
+		if _, seen := s.processedReceipts[req.ReceiptID]; seen {
+			duplicate = true
+		} else {
+			s.processedReceipts[req.ReceiptID] = item.SkuID
+		}
+	}
+	if !duplicate {
+		s.grantSkuLocked(recipient, item)
+		s.mustPersistLocked("store_purchase")
+	}
 	msg := fmt.Sprintf("已直购 %s（0 数值纯外观/内容，永不过期）", item.Name)
-	if recipient.PlayerID != buyer.PlayerID {
+	if duplicate {
+		msg = fmt.Sprintf("订单 %s 已处理（幂等返回，绝不重复扣费）", req.ReceiptID)
+	} else if recipient.PlayerID != buyer.PlayerID {
 		msg = fmt.Sprintf("已成功赠礼 %s 给好友 %s（0 数值纯外观）", item.Name, recipient.Nickname)
 	}
 	writeJSON(w, http.StatusOK, struct {
 		OK                  bool     `json:"ok"`
+		Duplicate           bool     `json:"duplicate"`
 		SkuID               string   `json:"sku_id"`
 		CombatBonus         int      `json:"combat_bonus"`
 		OwnsAdFreeCard      bool     `json:"owns_ad_free_card"`
@@ -452,6 +479,7 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		OwnedSkus           []string `json:"owned_skus"`
 	}{
 		OK:                  true,
+		Duplicate:           duplicate,
 		SkuID:               item.SkuID,
 		CombatBonus:         0,
 		OwnsAdFreeCard:      recipient.OwnsAdFreeCard,
@@ -502,6 +530,7 @@ func (s *Service) handleCosmeticsEquip(w http.ResponseWriter, r *http.Request) {
 		}
 		rec.EquippedRoomThemeID = req.RoomThemeID
 	}
+	s.mustPersistLocked("cosmetics_equip")
 	writeJSON(w, http.StatusOK, struct {
 		OK                  bool   `json:"ok"`
 		EquippedSkinID      string `json:"equipped_skin_id"`
@@ -582,6 +611,7 @@ func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Reque
 	rec.SpiritJade += bonusJade
 	rec.VolumeXP[rec.ActivePassVolumeID] += bonusXP
 	rec.PassXP = rec.VolumeXP[rec.ActivePassVolumeID]
+	s.mustPersistLocked("voluntary_ad")
 
 	msg := "已发放自愿激励奖励（锦上添花，绝不强制弹窗）"
 	if rec.OwnsAdFreeCard {
@@ -724,6 +754,7 @@ func (s *Service) handlePassActivate(w http.ResponseWriter, r *http.Request) {
 	}
 	rec.ActivePassVolumeID = vol.VolumeID
 	rec.PassXP = rec.VolumeXP[vol.VolumeID]
+	s.mustPersistLocked("pass_activate")
 	writeJSON(w, http.StatusOK, struct {
 		OK                 bool   `json:"ok"`
 		ActivePassVolumeID string `json:"active_pass_volume_id"`
@@ -782,6 +813,7 @@ func (s *Service) handlePassClaim(w http.ResponseWriter, r *http.Request) {
 	if sku, exists := s.catalogByID[target.RewardSkuID]; exists {
 		s.grantSkuLocked(rec, sku)
 	}
+	s.mustPersistLocked("pass_claim")
 	writeJSON(w, http.StatusOK, struct {
 		OK        bool           `json:"ok"`
 		VolumeID  string         `json:"volume_id"`
@@ -1081,7 +1113,7 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 	})
 	s.mu.Unlock()
 
-	resp, err := s.httpCli.Post(s.battleBaseURL+"/internal/rooms", "application/json", bytes.NewReader(battlePayload))
+	resp, err := s.postBattleCreateRoom(battlePayload)
 	if err != nil {
 		writeErr(w, http.StatusBadGateway, "battle server unreachable: "+err.Error())
 		return
@@ -1127,14 +1159,14 @@ func (s *Service) handlePartyReconnect(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(r.Body)
+	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	sig := r.Header.Get("X-TG-Signature")
-	if sig != "" && !hmac.Equal([]byte(sig), []byte(s.signBodyHex(body))) {
-		writeErr(w, http.StatusUnauthorized, "invalid settlement signature")
+	if sig == "" || !hmac.Equal([]byte(sig), []byte(s.signBodyHex(body))) {
+		writeErr(w, http.StatusUnauthorized, "missing or invalid settlement signature")
 		return
 	}
 
@@ -1168,10 +1200,24 @@ func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if cb.RoomID != "" {
+		if _, already := s.settledRooms[cb.RoomID]; already {
+			writeJSON(w, http.StatusOK, struct {
+				OK          bool   `json:"ok"`
+				Duplicate   bool   `json:"duplicate"`
+				RoomID      string `json:"room_id"`
+				CombatBonus int    `json:"combat_bonus"`
+			}{OK: true, Duplicate: true, RoomID: cb.RoomID, CombatBonus: 0})
+			return
+		}
+	}
 	if room, ok := s.partiesByID[cb.RoomID]; ok {
 		room.Status = "finished"
 	}
 	nowMs := time.Now().UnixMilli()
+	if cb.RoomID != "" {
+		s.settledRooms[cb.RoomID] = nowMs
+	}
 	for _, p := range cb.Players {
 		rec, ok := s.players[p.PlayerID]
 		if !ok {
@@ -1203,11 +1249,23 @@ func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
 			rec.Achievements["ach_spring_visual_resonance"] = true
 		}
 	}
+	s.mustPersistLocked("match_settle")
 	writeJSON(w, http.StatusOK, struct {
 		OK          bool   `json:"ok"`
+		Duplicate   bool   `json:"duplicate"`
 		RoomID      string `json:"room_id"`
 		CombatBonus int    `json:"combat_bonus"`
-	}{OK: true, RoomID: cb.RoomID, CombatBonus: 0})
+	}{OK: true, Duplicate: false, RoomID: cb.RoomID, CombatBonus: 0})
+}
+
+func (s *Service) postBattleCreateRoom(payload []byte) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodPost, s.battleBaseURL+"/internal/rooms", bytes.NewReader(payload))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-TG-Signature", s.signBodyHex(payload))
+	return s.httpCli.Do(req)
 }
 
 func (s *Service) issueTicketLocked(room *PartyRoom, playerID string, isReconnect bool) (string, error) {

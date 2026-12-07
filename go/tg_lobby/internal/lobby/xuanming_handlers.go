@@ -1,7 +1,6 @@
 package lobby
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -165,6 +164,7 @@ func (s *Service) handleSeasonRetroTarget(w http.ResponseWriter, r *http.Request
 		return
 	}
 	rec.RetroTargetSeasonID = req.TargetSeasonID
+	s.mustPersistLocked("season_retro_target")
 	writeJSON(w, http.StatusOK, struct {
 		OK                  bool `json:"ok"`
 		RetroTargetSeasonID int  `json:"retro_target_season_id"`
@@ -296,6 +296,7 @@ func (s *Service) handleLoadoutSave(w http.ResponseWriter, r *http.Request) {
 	}
 	rec.Loadouts[req.Preset.Slot] = req.Preset
 	rec.ActiveLoadoutSlot = req.Preset.Slot
+	s.mustPersistLocked("loadout_save")
 	writeJSON(w, http.StatusOK, struct {
 		OK         bool                        `json:"ok"`
 		ActiveSlot int                         `json:"active_slot"`
@@ -325,6 +326,7 @@ func (s *Service) handleLoadoutEquip(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rec.ActiveLoadoutSlot = req.Slot
+	s.mustPersistLocked("loadout_equip")
 	writeJSON(w, http.StatusOK, struct {
 		OK         bool                        `json:"ok"`
 		ActiveSlot int                         `json:"active_slot"`
@@ -491,7 +493,7 @@ func (s *Service) handleMatchEnqueue(w http.ResponseWriter, r *http.Request) {
 	})
 	s.mu.Unlock()
 
-	resp, err := s.httpCli.Post(s.battleBaseURL+"/internal/rooms", "application/json", bytes.NewReader(battlePayload))
+	resp, err := s.postBattleCreateRoom(battlePayload)
 	if err != nil || resp.StatusCode != http.StatusOK {
 		if resp != nil {
 			_ = resp.Body.Close()
@@ -724,6 +726,7 @@ func (s *Service) handleBuySeriesBundle(w http.ResponseWriter, r *http.Request) 
 			s.grantSkuLocked(rec, item)
 		}
 	}
+	s.mustPersistLocked("buy_series_bundle")
 	writeJSON(w, http.StatusOK, struct {
 		OK            bool     `json:"ok"`
 		SeriesID      string   `json:"series_id"`
@@ -768,6 +771,7 @@ func (s *Service) handleFireworkClaim(w http.ResponseWriter, r *http.Request) {
 	}
 	rec.FireworkJadeThisWeek += grant
 	rec.SpiritJade += grant
+	s.mustPersistLocked("firework_claim")
 	writeJSON(w, http.StatusOK, struct {
 		OK             bool `json:"ok"`
 		GrantedJade    int  `json:"granted_jade"`
