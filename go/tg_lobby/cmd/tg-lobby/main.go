@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/luyuan-java/tiangongxianzhen-server-platform/go/tg_lobby/internal/lobby"
+	"github.com/luyuan-cpp/tiangongxianzhen-server-platform/go/tg_lobby/internal/lobby"
 )
 
 func main() {

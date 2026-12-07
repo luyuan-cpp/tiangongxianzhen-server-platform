@@ -1,6 +1,6 @@
 # 上游 `luyuan-cpp/xuanming-server-mmo` Bug 修复同步说明
 
-本仓库 (`luyuan-java/tiangongxianzhen-server-platform`) 以 [`luyuan-cpp/xuanming-server-mmo`](https://github.com/luyuan-cpp/xuanming-server-mmo) `main` 分支提交 `d2e7c20ca19b669aed2e3872407e13962d6280aa` 为干净单提交基线建立（未携带 1.4+ GB 历史包袱），并保留 `upstream` 上游远端同步链路。
+本仓库 (`luyuan-cpp/tiangongxianzhen-server-platform`) 以 [`luyuan-cpp/xuanming-server-mmo`](https://github.com/luyuan-cpp/xuanming-server-mmo) `main` 分支提交 `d2e7c20ca19b669aed2e3872407e13962d6280aa` 为干净单提交基线建立（未携带 1.4+ GB 历史包袱），并保留 `upstream` 上游远端同步链路。
 
 ## 零侵入隔离纪律
 

@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/luyuan-java/tiangongxianzhen-server-platform/go/tg_lobby/internal/fairplay"
+	"github.com/luyuan-cpp/tiangongxianzhen-server-platform/go/tg_lobby/internal/fairplay"
 )
 
 func TestFairPlayValidatorRejectsViolations(t *testing.T) {

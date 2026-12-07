@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luyuan-java/tiangongxianzhen-server-platform/go/tg_lobby/internal/fairplay"
+	"github.com/luyuan-cpp/tiangongxianzhen-server-platform/go/tg_lobby/internal/fairplay"
 )
 
 type PlayerRecord struct {
