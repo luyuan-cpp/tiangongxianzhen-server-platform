@@ -34,14 +34,29 @@ type PlayerRecord struct {
 	OwnsPermanentPass    bool
 	EquippedSkinID       string
 	EquippedMapSkinID    string
-	TrialMapSkinID       string // 1-match voluntary-ad trial of full-map skin set
+	TrialMapSkinID       string // 1-match voluntary-ad or free/light-card trial of full-map skin set
 	EquippedRoomThemeID  string
+	EquippedCoreSigilID  string
+	EquippedCardBgID     string
 	ExtraEncounterReroll bool
 	OwnedSkus            map[string]bool
-	ClaimedVolumeTiers   map[string]map[int]bool
+	ClaimedVolumeTiers   map[string]map[int]bool // Premium track claims
+	ClaimedFreeTiers     map[string]map[int]bool // Free track claims
 	Achievements         map[string]bool
 	CloudRevision        int
 	CloudPayloadJSON     string
+
+	// Zero-chore Light Card, Cosmetic Trials, Offer/Vault caps, Safe Gifting & Weekly Ad caps
+	LightCardExpiresAtMs int64
+	LightCardTrialWeekMs int64
+	LightCardTrialUsed   int
+	FreeTrialUsedSkus    map[string]bool
+	SkuPurchaseCounts    map[string]int
+	OfferPurchaseCounts  map[string]int
+	GiftWeekStartMs      int64
+	GiftsSentThisWeek    int
+	AdWeekStartMs        int64
+	AdClaimsThisWeek     map[string]int
 
 	// Xuanming-inspired zero-chore / zero-P2W progression & loadout state
 	RolloverPool         xuanming.RolloverPoolState
@@ -62,6 +77,8 @@ type PartyMember struct {
 	SkinID      string `json:"skin_id"`
 	MapSkinID   string `json:"map_skin_id"`
 	RoomThemeID string `json:"room_theme_id"`
+	CoreSigilID string `json:"core_sigil_id"`
+	CardBgID    string `json:"card_bg_id"`
 	Ready       bool   `json:"ready"`
 	CombatBonus int    `json:"combat_bonus"`
 }
@@ -94,10 +111,13 @@ type Service struct {
 	passVolumes       []fairplay.PassVolumeDef
 	passVolByID       map[string]fairplay.PassVolumeDef
 	seriesByID        map[string]fairplay.SeriesBundleDef
+	offers            []fairplay.FestivalOfferDef
+	offerByID         map[string]fairplay.FestivalOfferDef
 	players           map[string]*PlayerRecord
 	byExternalKey     map[string]string
 	settledRooms      map[string]int64
 	processedReceipts map[string]string
+	giftOrders        map[string]*GiftOrderRecord
 	partiesByCode     map[string]*PartyRoom
 	partiesByID       map[string]*PartyRoom
 	matchQueues       map[int][]*matchQueueUnit
@@ -116,6 +136,14 @@ func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*
 	for _, it := range cat {
 		byID[it.SkuID] = it
 	}
+	offers := fairplay.DefaultFestivalOffers()
+	if err := fairplay.ValidateOffers(offers, byID); err != nil {
+		return nil, err
+	}
+	offerByID := make(map[string]fairplay.FestivalOfferDef, len(offers))
+	for _, o := range offers {
+		offerByID[o.OfferID] = o
+	}
 	volByID := make(map[string]fairplay.PassVolumeDef, len(vols))
 	for _, v := range vols {
 		volByID[v.VolumeID] = v
@@ -125,21 +153,24 @@ func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*
 		seriesByID[sb.SeriesID] = sb
 	}
 	return &Service{
-		secret:         secret,
-		battleBaseURL:  strings.TrimRight(battleBaseURL, "/"),
-		battlePublicWS: strings.TrimRight(battlePublicWS, "/"),
-		publicCallback: strings.TrimRight(publicCallback, "/"),
-		httpCli:        &http.Client{Timeout: 5 * time.Second},
-		policy:         pol,
-		catalog:        cat,
-		catalogByID:    byID,
-		passVolumes:    vols,
-		passVolByID:    volByID,
-		seriesByID:     seriesByID,
+		secret:            secret,
+		battleBaseURL:     strings.TrimRight(battleBaseURL, "/"),
+		battlePublicWS:    strings.TrimRight(battlePublicWS, "/"),
+		publicCallback:    strings.TrimRight(publicCallback, "/"),
+		httpCli:           &http.Client{Timeout: 5 * time.Second},
+		policy:            pol,
+		catalog:           cat,
+		catalogByID:       byID,
+		passVolumes:       vols,
+		passVolByID:       volByID,
+		seriesByID:        seriesByID,
+		offers:            offers,
+		offerByID:         offerByID,
 		players:           make(map[string]*PlayerRecord),
 		byExternalKey:     make(map[string]string),
 		settledRooms:      make(map[string]int64),
 		processedReceipts: make(map[string]string),
+		giftOrders:        make(map[string]*GiftOrderRecord),
 		partiesByCode:     make(map[string]*PartyRoom),
 		partiesByID:       make(map[string]*PartyRoom),
 		matchQueues:       make(map[int][]*matchQueueUnit),
@@ -171,6 +202,7 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("/api/v1/party/reconnect", s.handlePartyReconnect)
 	mux.HandleFunc("/api/v1/match/settle", s.handleMatchSettle)
 	s.registerXuanmingRoutes(mux)
+	s.registerRevenueRoutes(mux)
 	return corsMiddleware(mux)
 }
 
@@ -224,20 +256,24 @@ type loginReq struct {
 }
 
 type loginResp struct {
-	OK                  bool     `json:"ok"`
-	PlayerID            string   `json:"player_id"`
-	SessionToken        string   `json:"session_token"`
-	Nickname            string   `json:"nickname"`
-	PlatformTier        string   `json:"platform_tier"`
-	SpiritJade          int      `json:"spirit_jade"`
-	PassXP              int      `json:"pass_xp"`
-	ActivePassVolumeID  string   `json:"active_pass_volume_id"`
-	OwnsAdFreeCard      bool     `json:"owns_ad_free_card"`
-	EquippedSkinID      string   `json:"equipped_skin_id"`
-	EquippedMapSkinID   string   `json:"equipped_map_skin_id"`
-	EquippedRoomThemeID string   `json:"equipped_room_theme_id"`
-	OwnedSkus           []string `json:"owned_skus"`
-	Achievements        []string `json:"achievements"`
+	OK                    bool     `json:"ok"`
+	PlayerID              string   `json:"player_id"`
+	SessionToken          string   `json:"session_token"`
+	Nickname              string   `json:"nickname"`
+	PlatformTier          string   `json:"platform_tier"`
+	SpiritJade            int      `json:"spirit_jade"`
+	PassXP                int      `json:"pass_xp"`
+	ActivePassVolumeID    string   `json:"active_pass_volume_id"`
+	OwnsAdFreeCard        bool     `json:"owns_ad_free_card"`
+	LightCardActive       bool     `json:"light_card_active"`
+	LightCardRemainingSec int64    `json:"light_card_remaining_sec"`
+	EquippedSkinID        string   `json:"equipped_skin_id"`
+	EquippedMapSkinID     string   `json:"equipped_map_skin_id"`
+	EquippedRoomThemeID   string   `json:"equipped_room_theme_id"`
+	EquippedCoreSigilID   string   `json:"equipped_core_sigil_id"`
+	EquippedCardBgID      string   `json:"equipped_card_bg_id"`
+	OwnedSkus             []string `json:"owned_skus"`
+	Achievements          []string `json:"achievements"`
 }
 
 func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -277,9 +313,14 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) {
 			ActivePassVolumeID: defaultVol,
 			VolumeXP:           map[string]int{defaultVol: 0},
 			OwnsAdFreeCard:     req.PlatformTier == "pc_console",
-			OwnedSkus:          make(map[string]bool),
-			ClaimedVolumeTiers: make(map[string]map[int]bool),
-			Achievements:       make(map[string]bool),
+			OwnedSkus:           make(map[string]bool),
+			ClaimedVolumeTiers:  make(map[string]map[int]bool),
+			ClaimedFreeTiers:    make(map[string]map[int]bool),
+			FreeTrialUsedSkus:   make(map[string]bool),
+			SkuPurchaseCounts:   make(map[string]int),
+			OfferPurchaseCounts: make(map[string]int),
+			AdClaimsThisWeek:    make(map[string]int),
+			Achievements:        make(map[string]bool),
 			CloudRevision:      0,
 			CloudPayloadJSON:   "{}",
 			RolloverPool:       xuanming.AdvanceRolloverPool(xuanming.RolloverPoolState{}, time.Now().UnixMilli()),
@@ -295,21 +336,26 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) {
 		rec = s.players[pid]
 		rec.PlatformTier = req.PlatformTier
 	}
+	nowMs := time.Now().UnixMilli()
 	resp := loginResp{
-		OK:                  true,
-		PlayerID:            rec.PlayerID,
-		SessionToken:        s.signBodyHex([]byte(rec.PlayerID + ":" + rec.ExternalUserID)),
-		Nickname:            rec.Nickname,
-		PlatformTier:        rec.PlatformTier,
-		SpiritJade:          rec.SpiritJade,
-		PassXP:              rec.VolumeXP[rec.ActivePassVolumeID],
-		ActivePassVolumeID:  rec.ActivePassVolumeID,
-		OwnsAdFreeCard:      rec.OwnsAdFreeCard,
-		EquippedSkinID:      rec.EquippedSkinID,
-		EquippedMapSkinID:   effectiveMapSkin(rec),
-		EquippedRoomThemeID: rec.EquippedRoomThemeID,
-		OwnedSkus:           sortedKeys(rec.OwnedSkus),
-		Achievements:        sortedKeys(rec.Achievements),
+		OK:                    true,
+		PlayerID:              rec.PlayerID,
+		SessionToken:          s.signBodyHex([]byte(rec.PlayerID + ":" + rec.ExternalUserID)),
+		Nickname:              rec.Nickname,
+		PlatformTier:          rec.PlatformTier,
+		SpiritJade:            rec.SpiritJade,
+		PassXP:                rec.VolumeXP[rec.ActivePassVolumeID],
+		ActivePassVolumeID:    rec.ActivePassVolumeID,
+		OwnsAdFreeCard:        rec.OwnsAdFreeCard,
+		LightCardActive:       isLightCardActive(rec, nowMs),
+		LightCardRemainingSec: lightCardRemainingSec(rec, nowMs),
+		EquippedSkinID:        rec.EquippedSkinID,
+		EquippedMapSkinID:     effectiveMapSkin(rec),
+		EquippedRoomThemeID:   rec.EquippedRoomThemeID,
+		EquippedCoreSigilID:   rec.EquippedCoreSigilID,
+		EquippedCardBgID:      rec.EquippedCardBgID,
+		OwnedSkus:             sortedKeys(rec.OwnedSkus),
+		Achievements:          sortedKeys(rec.Achievements),
 	}
 	s.mu.Unlock()
 	writeJSON(w, http.StatusOK, resp)
@@ -387,6 +433,24 @@ func (s *Service) handleStoreCatalog(w http.ResponseWriter, r *http.Request) {
 	if tier == "" {
 		tier = "all"
 	}
+	if isNoLicenseMinigame(tier) {
+		writeJSON(w, http.StatusOK, struct {
+			OK               bool                 `json:"ok"`
+			PlatformTier     string               `json:"platform_tier"`
+			IAPEnabled       bool                 `json:"iap_enabled"`
+			FairPlayVerified bool                 `json:"fairplay_verified"`
+			MaxCombatBonus   int                  `json:"max_combat_bonus"`
+			Items            []fairplay.StoreItem `json:"items"`
+		}{
+			OK:               true,
+			PlatformTier:     tier,
+			IAPEnabled:       false,
+			FairPlayVerified: true,
+			MaxCombatBonus:   0,
+			Items:            []fairplay.StoreItem{},
+		})
+		return
+	}
 	filtered := make([]fairplay.StoreItem, 0, len(s.catalog))
 	for _, it := range s.catalog {
 		if tier == "all" || it.PlatformTier == "all" || it.PlatformTier == tier {
@@ -396,12 +460,14 @@ func (s *Service) handleStoreCatalog(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, struct {
 		OK               bool                 `json:"ok"`
 		PlatformTier     string               `json:"platform_tier"`
+		IAPEnabled       bool                 `json:"iap_enabled"`
 		FairPlayVerified bool                 `json:"fairplay_verified"`
 		MaxCombatBonus   int                  `json:"max_combat_bonus"`
 		Items            []fairplay.StoreItem `json:"items"`
 	}{
 		OK:               true,
 		PlatformTier:     tier,
+		IAPEnabled:       true,
 		FairPlayVerified: true,
 		MaxCombatBonus:   0,
 		Items:            filtered,
@@ -431,6 +497,7 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	nowMs := time.Now().UnixMilli()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	buyer, ok := s.players[req.PlayerID]
@@ -438,8 +505,17 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "buyer not found")
 		return
 	}
+	if isNoLicenseMinigame(buyer.PlatformTier) {
+		writeErr(w, http.StatusForbidden, "iap disabled for no-license minigame tier")
+		return
+	}
 	recipient := buyer
-	if req.GiftToPlayerID != "" && req.GiftToPlayerID != req.PlayerID {
+	isGift := req.GiftToPlayerID != "" && req.GiftToPlayerID != req.PlayerID
+	if isGift {
+		if !item.Giftable {
+			writeErr(w, http.StatusForbidden, "sku is not giftable; only pure cosmetics and permanent pass volumes can be gifted")
+			return
+		}
 		target, tok := s.players[req.GiftToPlayerID]
 		if !tok {
 			writeErr(w, http.StatusNotFound, "gift recipient not found")
@@ -452,42 +528,96 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 	if req.ReceiptID != "" {
 		if _, seen := s.processedReceipts[req.ReceiptID]; seen {
 			duplicate = true
-		} else {
-			s.processedReceipts[req.ReceiptID] = item.SkuID
 		}
 	}
+
+	giftID := ""
 	if !duplicate {
-		s.grantSkuLocked(recipient, item)
+		// Pre-commit guards (fail-closed before mutating any state or recording receipt)
+		if isGift {
+			if recipient.OwnedSkus[item.SkuID] {
+				writeErr(w, http.StatusConflict, "gift recipient already owns sku")
+				return
+			}
+			syncGiftWeekLocked(buyer, nowMs)
+			if buyer.GiftsSentThisWeek >= WeeklyGiftLimit {
+				writeErr(w, http.StatusTooManyRequests, "weekly gift limit reached (max 5/week)")
+				return
+			}
+		}
+		if item.MaxPurchases > 0 && recipient.SkuPurchaseCounts != nil && recipient.SkuPurchaseCounts[item.SkuID] >= item.MaxPurchases {
+			writeErr(w, http.StatusConflict, "sku lifetime purchase limit reached")
+			return
+		}
+		if item.PerkDurationDays > 0 {
+			baseMs := nowMs
+			if recipient.LightCardExpiresAtMs > baseMs {
+				baseMs = recipient.LightCardExpiresAtMs
+			}
+			nextMs := baseMs + int64(item.PerkDurationDays)*xuanming.DayMs
+			if nextMs-nowMs > int64(LightCardMaxStackDays)*xuanming.DayMs {
+				writeErr(w, http.StatusConflict, "light card remaining duration exceeds 180-day stack cap")
+				return
+			}
+		}
+
+		if req.ReceiptID != "" {
+			s.processedReceipts[req.ReceiptID] = item.SkuID
+		}
+		s.grantSkuLocked(recipient, item, nowMs)
+		if isGift {
+			buyer.GiftsSentThisWeek++
+			s.nextSeq++
+			giftID = fmt.Sprintf("gift_%d", s.nextSeq)
+			s.giftOrders[giftID] = &GiftOrderRecord{
+				GiftID:      giftID,
+				SenderID:    buyer.PlayerID,
+				RecipientID: recipient.PlayerID,
+				SkuID:       item.SkuID,
+				ReceiptID:   req.ReceiptID,
+				CreatedAtMs: nowMs,
+			}
+		}
 		s.mustPersistLocked("store_purchase")
 	}
 	msg := fmt.Sprintf("已直购 %s（0 数值纯外观/内容，永不过期）", item.Name)
 	if duplicate {
 		msg = fmt.Sprintf("订单 %s 已处理（幂等返回，绝不重复扣费）", req.ReceiptID)
-	} else if recipient.PlayerID != buyer.PlayerID {
-		msg = fmt.Sprintf("已成功赠礼 %s 给好友 %s（0 数值纯外观）", item.Name, recipient.Nickname)
+	} else if isGift {
+		msg = fmt.Sprintf("已成功赠礼 %s 给好友 %s（0 数值纯外观，支持防拒付审计）", item.Name, recipient.Nickname)
 	}
 	writeJSON(w, http.StatusOK, struct {
-		OK                  bool     `json:"ok"`
-		Duplicate           bool     `json:"duplicate"`
-		SkuID               string   `json:"sku_id"`
-		CombatBonus         int      `json:"combat_bonus"`
-		OwnsAdFreeCard      bool     `json:"owns_ad_free_card"`
-		EquippedMapSkinID   string   `json:"equipped_map_skin_id"`
-		EquippedRoomThemeID string   `json:"equipped_room_theme_id"`
-		ActivePassVolumeID  string   `json:"active_pass_volume_id"`
-		Message             string   `json:"message"`
-		OwnedSkus           []string `json:"owned_skus"`
+		OK                    bool     `json:"ok"`
+		Duplicate             bool     `json:"duplicate"`
+		SkuID                 string   `json:"sku_id"`
+		GiftID                string   `json:"gift_id"`
+		CombatBonus           int      `json:"combat_bonus"`
+		OwnsAdFreeCard        bool     `json:"owns_ad_free_card"`
+		LightCardActive       bool     `json:"light_card_active"`
+		LightCardRemainingSec int64    `json:"light_card_remaining_sec"`
+		EquippedMapSkinID     string   `json:"equipped_map_skin_id"`
+		EquippedRoomThemeID   string   `json:"equipped_room_theme_id"`
+		EquippedCoreSigilID   string   `json:"equipped_core_sigil_id"`
+		EquippedCardBgID      string   `json:"equipped_card_bg_id"`
+		ActivePassVolumeID    string   `json:"active_pass_volume_id"`
+		Message               string   `json:"message"`
+		OwnedSkus             []string `json:"owned_skus"`
 	}{
-		OK:                  true,
-		Duplicate:           duplicate,
-		SkuID:               item.SkuID,
-		CombatBonus:         0,
-		OwnsAdFreeCard:      recipient.OwnsAdFreeCard,
-		EquippedMapSkinID:   effectiveMapSkin(recipient),
-		EquippedRoomThemeID: recipient.EquippedRoomThemeID,
-		ActivePassVolumeID:  recipient.ActivePassVolumeID,
-		Message:             msg,
-		OwnedSkus:           sortedKeys(recipient.OwnedSkus),
+		OK:                    true,
+		Duplicate:             duplicate,
+		SkuID:                 item.SkuID,
+		GiftID:                giftID,
+		CombatBonus:           0,
+		OwnsAdFreeCard:        recipient.OwnsAdFreeCard,
+		LightCardActive:       isLightCardActive(recipient, nowMs),
+		LightCardRemainingSec: lightCardRemainingSec(recipient, nowMs),
+		EquippedMapSkinID:     effectiveMapSkin(recipient),
+		EquippedRoomThemeID:   recipient.EquippedRoomThemeID,
+		EquippedCoreSigilID:   recipient.EquippedCoreSigilID,
+		EquippedCardBgID:      recipient.EquippedCardBgID,
+		ActivePassVolumeID:    recipient.ActivePassVolumeID,
+		Message:               msg,
+		OwnedSkus:             sortedKeys(recipient.OwnedSkus),
 	})
 }
 
@@ -497,6 +627,8 @@ func (s *Service) handleCosmeticsEquip(w http.ResponseWriter, r *http.Request) {
 		SkinID      string `json:"skin_id"`
 		MapSkinID   string `json:"map_skin_id"`
 		RoomThemeID string `json:"room_theme_id"`
+		CoreSigilID string `json:"core_sigil_id"`
+		CardBgID    string `json:"card_bg_id"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
@@ -530,27 +662,76 @@ func (s *Service) handleCosmeticsEquip(w http.ResponseWriter, r *http.Request) {
 		}
 		rec.EquippedRoomThemeID = req.RoomThemeID
 	}
+	if req.CoreSigilID != "" {
+		if !rec.OwnedSkus[req.CoreSigilID] {
+			writeErr(w, http.StatusForbidden, "core sigil not owned")
+			return
+		}
+		rec.EquippedCoreSigilID = req.CoreSigilID
+	}
+	if req.CardBgID != "" {
+		if !rec.OwnedSkus[req.CardBgID] {
+			writeErr(w, http.StatusForbidden, "card background not owned")
+			return
+		}
+		rec.EquippedCardBgID = req.CardBgID
+	}
 	s.mustPersistLocked("cosmetics_equip")
 	writeJSON(w, http.StatusOK, struct {
 		OK                  bool   `json:"ok"`
 		EquippedSkinID      string `json:"equipped_skin_id"`
 		EquippedMapSkinID   string `json:"equipped_map_skin_id"`
 		EquippedRoomThemeID string `json:"equipped_room_theme_id"`
+		EquippedCoreSigilID string `json:"equipped_core_sigil_id"`
+		EquippedCardBgID    string `json:"equipped_card_bg_id"`
 		CombatBonus         int    `json:"combat_bonus"`
 	}{
 		OK:                  true,
 		EquippedSkinID:      rec.EquippedSkinID,
 		EquippedMapSkinID:   effectiveMapSkin(rec),
 		EquippedRoomThemeID: rec.EquippedRoomThemeID,
+		EquippedCoreSigilID: rec.EquippedCoreSigilID,
+		EquippedCardBgID:    rec.EquippedCardBgID,
 		CombatBonus:         0,
 	})
 }
 
-func (s *Service) grantSkuLocked(rec *PlayerRecord, item fairplay.StoreItem) {
+func (s *Service) grantSkuLocked(rec *PlayerRecord, item fairplay.StoreItem, nowMs int64) {
+	if rec.OwnedSkus == nil {
+		rec.OwnedSkus = make(map[string]bool)
+	}
+	if rec.SkuPurchaseCounts == nil {
+		rec.SkuPurchaseCounts = make(map[string]int)
+	}
 	rec.OwnedSkus[item.SkuID] = true
+	rec.SkuPurchaseCounts[item.SkuID]++
+	if item.PerkDurationDays > 0 {
+		baseMs := nowMs
+		if rec.LightCardExpiresAtMs > baseMs {
+			baseMs = rec.LightCardExpiresAtMs
+		}
+		rec.LightCardExpiresAtMs = baseMs + int64(item.PerkDurationDays)*xuanming.DayMs
+	}
 	switch item.Category {
 	case "ad_free_card":
 		rec.OwnsAdFreeCard = true
+	case "light_card":
+		if item.SkuID == "light_card_90d" {
+			rec.OwnedSkus["sigil_taiji_fortune"] = true
+			if rec.EquippedCoreSigilID == "" {
+				rec.EquippedCoreSigilID = "sigil_taiji_fortune"
+			}
+		}
+	case "supporter_dlc":
+		rec.OwnedSkus["sigil_qingcheng_star"] = true
+		rec.OwnedSkus["card_bg_spring_gold"] = true
+		rec.OwnedSkus["emote_spring_wealth_pack"] = true
+		if rec.EquippedCoreSigilID == "" {
+			rec.EquippedCoreSigilID = "sigil_qingcheng_star"
+		}
+		if rec.EquippedCardBgID == "" {
+			rec.EquippedCardBgID = "card_bg_spring_gold"
+		}
 	case "coop_4pack", "coop_5pack":
 		rec.OwnedSkus["emote_spring_wealth_pack"] = true
 	case "permanent_pass":
@@ -564,6 +745,10 @@ func (s *Service) grantSkuLocked(rec *PlayerRecord, item fairplay.StoreItem) {
 		rec.EquippedMapSkinID = item.SkuID
 	case "room_theme":
 		rec.EquippedRoomThemeID = item.SkuID
+	case "core_sigil":
+		rec.EquippedCoreSigilID = item.SkuID
+	case "card_bg":
+		rec.EquippedCardBgID = item.SkuID
 	case "bundle":
 		rec.OwnedSkus["map_skin_spring_wealth_set"] = true
 		rec.OwnedSkus["skin_caishen_qdao"] = true
@@ -579,17 +764,25 @@ func (s *Service) grantSkuLocked(rec *PlayerRecord, item fairplay.StoreItem) {
 func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		PlayerID    string `json:"player_id"`
-		PlacementID string `json:"placement_id"` // post_match_jade_double | encounter_extra_reroll | trial_map_skin_1match
+		PlacementID string `json:"placement_id"` // post_match_jade_double | encounter_extra_reroll | trial_map_skin_1match | trial_showcase_1match
+		TargetSkuID string `json:"target_sku_id"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	nowMs := time.Now().UnixMilli()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rec, ok := s.players[req.PlayerID]
 	if !ok {
 		writeErr(w, http.StatusNotFound, "player not found")
+		return
+	}
+	syncAdWeekLocked(rec, nowMs)
+	weeklyCap := adWeeklyCapForPlacement(req.PlacementID)
+	if rec.AdClaimsThisWeek[req.PlacementID] >= weeklyCap {
+		writeErr(w, http.StatusTooManyRequests, "weekly voluntary ad cap reached (anti-chore limit)")
 		return
 	}
 	bonusJade := 30
@@ -601,6 +794,16 @@ func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Reque
 		rec.TrialMapSkinID = "map_skin_spring_wealth_set"
 		grantedTrialSkin = rec.TrialMapSkinID
 		bonusJade = 15
+	case "trial_showcase_1match":
+		target := "map_skin_qingcheng_jade_set"
+		if req.TargetSkuID != "" {
+			if it, ok := s.catalogByID[req.TargetSkuID]; ok && it.Category == "map_skin_set" {
+				target = req.TargetSkuID
+			}
+		}
+		rec.TrialMapSkinID = target
+		grantedTrialSkin = rec.TrialMapSkinID
+		bonusJade = 15
 	case "encounter_extra_reroll":
 		rec.ExtraEncounterReroll = true
 		grantedExtraReroll = true
@@ -608,12 +811,12 @@ func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Reque
 	case "post_match_jade_double":
 		bonusJade = 60
 	}
+	rec.AdClaimsThisWeek[req.PlacementID]++
 	rec.SpiritJade += bonusJade
-	rec.VolumeXP[rec.ActivePassVolumeID] += bonusXP
-	rec.PassXP = rec.VolumeXP[rec.ActivePassVolumeID]
+	s.addPassXPLocked(rec, bonusXP)
 	s.mustPersistLocked("voluntary_ad")
 
-	msg := "已发放自愿激励奖励（锦上添花，绝不强制弹窗）"
+	msg := "已发放自愿激励奖励（锦上添花，周上限零日清打卡，绝不强制弹窗）"
 	if rec.OwnsAdFreeCard {
 		msg = "永久免广告特权卡生效：直接跳过广告秒领奖励！"
 	}
@@ -625,6 +828,8 @@ func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Reque
 		BonusPassXP         int    `json:"bonus_pass_xp"`
 		GrantedTrialMapSkin string `json:"granted_trial_map_skin"`
 		GrantedExtraReroll  bool   `json:"granted_extra_reroll"`
+		WeeklyUsed          int    `json:"weekly_used"`
+		WeeklyCap           int    `json:"weekly_cap"`
 		CombatBonus         int    `json:"combat_bonus"`
 		Message             string `json:"message"`
 	}{
@@ -635,19 +840,25 @@ func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Reque
 		BonusPassXP:         bonusXP,
 		GrantedTrialMapSkin: grantedTrialSkin,
 		GrantedExtraReroll:  grantedExtraReroll,
+		WeeklyUsed:          rec.AdClaimsThisWeek[req.PlacementID],
+		WeeklyCap:           weeklyCap,
 		CombatBonus:         0,
 		Message:             msg,
 	})
 }
 
 type passTierView struct {
-	Tier        int    `json:"tier"`
-	RequiredXP  int    `json:"required_xp"`
-	RewardSkuID string `json:"reward_sku_id"`
-	RewardName  string `json:"reward_name"`
-	CombatBonus int    `json:"combat_bonus"`
-	Unlocked    bool   `json:"unlocked"`
-	Claimed     bool   `json:"claimed"`
+	Tier           int    `json:"tier"`
+	RequiredXP     int    `json:"required_xp"`
+	FreeRewardJade int    `json:"free_reward_jade"`
+	FreeRewardName string `json:"free_reward_name"`
+	RewardSkuID    string `json:"reward_sku_id"`
+	RewardName     string `json:"reward_name"`
+	CombatBonus    int    `json:"combat_bonus"`
+	Unlocked       bool   `json:"unlocked"`
+	FreeClaimed    bool   `json:"free_claimed"`
+	PremiumClaimed bool   `json:"premium_claimed"`
+	Claimed        bool   `json:"claimed"`
 }
 
 type passVolumeView struct {
@@ -680,7 +891,7 @@ func (s *Service) handlePassStatus(w http.ResponseWriter, r *http.Request) {
 		vol = s.passVolumes[0]
 	}
 	views := s.buildPassViewsLocked(rec, vol)
-	owned := rec.OwnedSkus[vol.SkuID] || rec.OwnsPermanentPass
+	owned := rec.OwnedSkus[vol.SkuID]
 	xp := rec.VolumeXP[vol.VolumeID]
 	s.mu.RUnlock()
 	writeJSON(w, http.StatusOK, struct {
@@ -769,12 +980,22 @@ func (s *Service) handlePassClaim(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		PlayerID string `json:"player_id"`
 		VolumeID string `json:"volume_id"`
-		Tier     int    `json:"tier"`
+		Tier     int    `json:"tier"`  // 0 = claim all unlocked rewards on selected track (Xuanming play-first-buy-later)
+		Track    string `json:"track"` // "" or "free" (default) | "premium" | "both"
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	track := req.Track
+	if track == "" {
+		track = "free"
+	}
+	if track != "free" && track != "premium" && track != "both" {
+		writeErr(w, http.StatusBadRequest, "track must be free, premium, or both")
+		return
+	}
+	nowMs := time.Now().UnixMilli()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rec, ok := s.players[req.PlayerID]
@@ -791,55 +1012,130 @@ func (s *Service) handlePassClaim(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "pass volume not found")
 		return
 	}
-	var target *fairplay.PassTierDef
-	for i := range vol.Tiers {
-		if vol.Tiers[i].Tier == req.Tier {
-			target = &vol.Tiers[i]
-			break
-		}
-	}
-	if target == nil {
-		writeErr(w, http.StatusNotFound, "pass tier not found")
+	ownedPremium := rec.OwnedSkus[vol.SkuID]
+	if (track == "premium" || track == "both") && !ownedPremium {
+		writeErr(w, http.StatusForbidden, "pass volume premium not unlocked; play first and unlock anytime")
 		return
 	}
-	if rec.VolumeXP[vol.VolumeID] < target.RequiredXP {
-		writeErr(w, http.StatusBadRequest, "insufficient pass xp")
-		return
+	if rec.ClaimedFreeTiers == nil {
+		rec.ClaimedFreeTiers = make(map[string]map[int]bool)
+	}
+	if rec.ClaimedFreeTiers[vol.VolumeID] == nil {
+		rec.ClaimedFreeTiers[vol.VolumeID] = make(map[int]bool)
+	}
+	if rec.ClaimedVolumeTiers == nil {
+		rec.ClaimedVolumeTiers = make(map[string]map[int]bool)
 	}
 	if rec.ClaimedVolumeTiers[vol.VolumeID] == nil {
 		rec.ClaimedVolumeTiers[vol.VolumeID] = make(map[int]bool)
 	}
-	rec.ClaimedVolumeTiers[vol.VolumeID][target.Tier] = true
-	if sku, exists := s.catalogByID[target.RewardSkuID]; exists {
-		s.grantSkuLocked(rec, sku)
+
+	xp := rec.VolumeXP[vol.VolumeID]
+	claimedCount := 0
+	grantedJade := 0
+	grantedSkus := make([]string, 0)
+
+	claimOne := func(t fairplay.PassTierDef) error {
+		if xp < t.RequiredXP {
+			return errors.New("insufficient pass xp")
+		}
+		didAny := false
+		if track == "free" || track == "both" {
+			if !rec.ClaimedFreeTiers[vol.VolumeID][t.Tier] {
+				rec.ClaimedFreeTiers[vol.VolumeID][t.Tier] = true
+				rec.SpiritJade += t.FreeRewardJade
+				grantedJade += t.FreeRewardJade
+				claimedCount++
+				didAny = true
+			}
+		}
+		if track == "premium" || track == "both" {
+			if !rec.ClaimedVolumeTiers[vol.VolumeID][t.Tier] {
+				rec.ClaimedVolumeTiers[vol.VolumeID][t.Tier] = true
+				if sku, exists := s.catalogByID[t.RewardSkuID]; exists {
+					s.grantSkuLocked(rec, sku, nowMs)
+					grantedSkus = append(grantedSkus, sku.SkuID)
+				}
+				claimedCount++
+				didAny = true
+			}
+		}
+		if !didAny && req.Tier > 0 {
+			return errors.New("pass tier already claimed")
+		}
+		return nil
 	}
-	s.mustPersistLocked("pass_claim")
+
+	if req.Tier == 0 {
+		for _, t := range vol.Tiers {
+			if xp >= t.RequiredXP {
+				_ = claimOne(t)
+			}
+		}
+	} else {
+		var target *fairplay.PassTierDef
+		for i := range vol.Tiers {
+			if vol.Tiers[i].Tier == req.Tier {
+				target = &vol.Tiers[i]
+				break
+			}
+		}
+		if target == nil {
+			writeErr(w, http.StatusNotFound, "pass tier not found")
+			return
+		}
+		if err := claimOne(*target); err != nil {
+			code := http.StatusBadRequest
+			if err.Error() == "pass tier already claimed" {
+				code = http.StatusConflict
+			}
+			writeErr(w, code, err.Error())
+			return
+		}
+	}
+	if claimedCount > 0 {
+		s.mustPersistLocked("pass_claim")
+	}
 	writeJSON(w, http.StatusOK, struct {
-		OK        bool           `json:"ok"`
-		VolumeID  string         `json:"volume_id"`
-		Owned     bool           `json:"owned"`
-		Expires   bool           `json:"expires"`
-		CurrentXP int            `json:"current_xp"`
-		Tiers     []passTierView `json:"tiers"`
+		OK           bool           `json:"ok"`
+		VolumeID     string         `json:"volume_id"`
+		Track        string         `json:"track"`
+		Owned        bool           `json:"owned"`
+		Expires      bool           `json:"expires"`
+		CurrentXP    int            `json:"current_xp"`
+		ClaimedCount int            `json:"claimed_count"`
+		GrantedJade  int            `json:"granted_jade"`
+		GrantedSkus  []string       `json:"granted_skus"`
+		CombatBonus  int            `json:"combat_bonus"`
+		Tiers        []passTierView `json:"tiers"`
 	}{
-		OK: true, VolumeID: vol.VolumeID, Owned: rec.OwnedSkus[vol.SkuID] || rec.OwnsPermanentPass,
-		Expires: false, CurrentXP: rec.VolumeXP[vol.VolumeID], Tiers: s.buildPassViewsLocked(rec, vol),
+		OK: true, VolumeID: vol.VolumeID, Track: track, Owned: ownedPremium,
+		Expires: false, CurrentXP: xp, ClaimedCount: claimedCount,
+		GrantedJade: grantedJade, GrantedSkus: grantedSkus, CombatBonus: 0,
+		Tiers: s.buildPassViewsLocked(rec, vol),
 	})
 }
 
 func (s *Service) buildPassViewsLocked(rec *PlayerRecord, vol fairplay.PassVolumeDef) []passTierView {
 	xp := rec.VolumeXP[vol.VolumeID]
-	claimedMap := rec.ClaimedVolumeTiers[vol.VolumeID]
+	premMap := rec.ClaimedVolumeTiers[vol.VolumeID]
+	freeMap := rec.ClaimedFreeTiers[vol.VolumeID]
 	out := make([]passTierView, 0, len(vol.Tiers))
 	for _, t := range vol.Tiers {
+		fc := freeMap != nil && freeMap[t.Tier]
+		pc := premMap != nil && premMap[t.Tier]
 		out = append(out, passTierView{
-			Tier:        t.Tier,
-			RequiredXP:  t.RequiredXP,
-			RewardSkuID: t.RewardSkuID,
-			RewardName:  t.RewardName,
-			CombatBonus: 0,
-			Unlocked:    xp >= t.RequiredXP,
-			Claimed:     claimedMap != nil && claimedMap[t.Tier],
+			Tier:           t.Tier,
+			RequiredXP:     t.RequiredXP,
+			FreeRewardJade: t.FreeRewardJade,
+			FreeRewardName: t.FreeRewardName,
+			RewardSkuID:    t.RewardSkuID,
+			RewardName:     t.RewardName,
+			CombatBonus:    0,
+			Unlocked:       xp >= t.RequiredXP,
+			FreeClaimed:    fc,
+			PremiumClaimed: pc,
+			Claimed:        fc || pc,
 		})
 	}
 	return out
@@ -919,6 +1215,8 @@ func (s *Service) handlePartyCreate(w http.ResponseWriter, r *http.Request) {
 			SkinID:      rec.EquippedSkinID,
 			MapSkinID:   effectiveMapSkin(rec),
 			RoomThemeID: rec.EquippedRoomThemeID,
+			CoreSigilID: rec.EquippedCoreSigilID,
+			CardBgID:    rec.EquippedCardBgID,
 			Ready:       true,
 			CombatBonus: 0,
 		}},
@@ -956,6 +1254,8 @@ func (s *Service) handlePartyJoin(w http.ResponseWriter, r *http.Request) {
 			m.SkinID = rec.EquippedSkinID
 			m.MapSkinID = effectiveMapSkin(rec)
 			m.RoomThemeID = rec.EquippedRoomThemeID
+			m.CoreSigilID = rec.EquippedCoreSigilID
+			m.CardBgID = rec.EquippedCardBgID
 			found = true
 		}
 	}
@@ -966,6 +1266,8 @@ func (s *Service) handlePartyJoin(w http.ResponseWriter, r *http.Request) {
 			SkinID:      rec.EquippedSkinID,
 			MapSkinID:   effectiveMapSkin(rec),
 			RoomThemeID: rec.EquippedRoomThemeID,
+			CoreSigilID: rec.EquippedCoreSigilID,
+			CardBgID:    rec.EquippedCardBgID,
 			Ready:       true,
 			CombatBonus: 0,
 		})
@@ -1036,6 +1338,8 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 			m.SkinID = rec.EquippedSkinID
 			m.MapSkinID = effectiveMapSkin(rec)
 			m.RoomThemeID = rec.EquippedRoomThemeID
+			m.CoreSigilID = rec.EquippedCoreSigilID
+			m.CardBgID = rec.EquippedCardBgID
 			if rec.ExtraEncounterReroll {
 				extraRerolls = 1
 				rec.ExtraEncounterReroll = false
@@ -1223,8 +1527,7 @@ func (s *Service) handleMatchSettle(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			continue
 		}
-		rec.VolumeXP[rec.ActivePassVolumeID] += p.PassXPEarned
-		rec.PassXP = rec.VolumeXP[rec.ActivePassVolumeID]
+		s.addPassXPLocked(rec, p.PassXPEarned)
 		// Rollover pool grants 2x Spirit Jade bonus from accumulated anti-chore weekly reservoir
 		rec.RolloverPool = xuanming.AdvanceRolloverPool(rec.RolloverPool, nowMs)
 		poolAvail := rec.RolloverPool.PoolCap - rec.RolloverPool.Used

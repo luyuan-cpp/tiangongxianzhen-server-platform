@@ -253,45 +253,50 @@ func (s *Service) handleLoadoutList(w http.ResponseWriter, r *http.Request) {
 	}
 	sort.Slice(presets, func(i, j int) bool { return presets[i].Slot < presets[j].Slot })
 	activeSlot := rec.ActiveLoadoutSlot
+	maxTotalSlots := s.maxWritableLoadoutSlotsLocked(rec, time.Now().UnixMilli())
 	s.mu.RUnlock()
 
 	writeJSON(w, http.StatusOK, struct {
-		OK                bool                          `json:"ok"`
-		ActiveSlot        int                           `json:"active_slot"`
-		MaxFreeSlots      int                           `json:"max_free_slots"`
-		CombatBonus       int                           `json:"combat_bonus"`
-		FreeSkills        []xuanming.CommanderSkillDef  `json:"free_skills"`
-		FreeSeals         []xuanming.ArraySealDef       `json:"free_seals"`
-		SavedPresets      []xuanming.BuildLoadoutPreset `json:"saved_presets"`
+		OK            bool                          `json:"ok"`
+		ActiveSlot    int                           `json:"active_slot"`
+		MaxFreeSlots  int                           `json:"max_free_slots"`
+		MaxTotalSlots int                           `json:"max_total_slots"`
+		CombatBonus   int                           `json:"combat_bonus"`
+		FreeSkills    []xuanming.CommanderSkillDef  `json:"free_skills"`
+		FreeSeals     []xuanming.ArraySealDef       `json:"free_seals"`
+		SavedPresets  []xuanming.BuildLoadoutPreset `json:"saved_presets"`
 	}{
-		OK:           true,
-		ActiveSlot:   activeSlot,
-		MaxFreeSlots: xuanming.MaxLoadoutPresets,
-		CombatBonus:  0,
-		FreeSkills:   xuanming.FreeCommanderSkills(),
-		FreeSeals:    xuanming.FreeArraySeals(),
-		SavedPresets: presets,
+		OK:            true,
+		ActiveSlot:    activeSlot,
+		MaxFreeSlots:  xuanming.MaxLoadoutPresets,
+		MaxTotalSlots: maxTotalSlots,
+		CombatBonus:   0,
+		FreeSkills:    xuanming.FreeCommanderSkills(),
+		FreeSeals:     xuanming.FreeArraySeals(),
+		SavedPresets:  presets,
 	})
 }
 
 func (s *Service) handleLoadoutSave(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		PlayerID string                     `json:"player_id"`
+		PlayerID string                      `json:"player_id"`
 		Preset   xuanming.BuildLoadoutPreset `json:"preset"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := xuanming.ValidateLoadout(req.Preset); err != nil {
-		writeErr(w, http.StatusBadRequest, err.Error())
-		return
-	}
+	nowMs := time.Now().UnixMilli()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rec, ok := s.players[req.PlayerID]
 	if !ok {
 		writeErr(w, http.StatusNotFound, "player not found")
+		return
+	}
+	maxSlots := s.maxWritableLoadoutSlotsLocked(rec, nowMs)
+	if err := xuanming.ValidateLoadoutForCap(req.Preset, maxSlots); err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	rec.Loadouts[req.Preset.Slot] = req.Preset
@@ -430,6 +435,8 @@ func (s *Service) handleMatchEnqueue(w http.ResponseWriter, r *http.Request) {
 				SkinID:      rec.EquippedSkinID,
 				MapSkinID:   effectiveMapSkin(rec),
 				RoomThemeID: rec.EquippedRoomThemeID,
+				CoreSigilID: rec.EquippedCoreSigilID,
+				CardBgID:    rec.EquippedCardBgID,
 				Ready:       true,
 				CombatBonus: 0,
 			})
@@ -701,11 +708,16 @@ func (s *Service) handleBuySeriesBundle(w http.ResponseWriter, r *http.Request) 
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	nowMs := time.Now().UnixMilli()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rec, ok := s.players[req.PlayerID]
 	if !ok {
 		writeErr(w, http.StatusNotFound, "player not found")
+		return
+	}
+	if isNoLicenseMinigame(rec.PlatformTier) {
+		writeErr(w, http.StatusForbidden, "iap disabled for no-license minigame tier")
 		return
 	}
 	quote, err := s.computeSeriesQuoteLocked(rec, req.SeriesID)
@@ -723,7 +735,7 @@ func (s *Service) handleBuySeriesBundle(w http.ResponseWriter, r *http.Request) 
 	}
 	for _, skuID := range quote.MissingSkus {
 		if item, exists := s.catalogByID[skuID]; exists {
-			s.grantSkuLocked(rec, item)
+			s.grantSkuLocked(rec, item, nowMs)
 		}
 	}
 	s.mustPersistLocked("buy_series_bundle")

@@ -13,13 +13,14 @@ import (
 
 // shortcut: single-file atomic JSON snapshot, move to PostgreSQL/SQLite before >10k concurrent accounts
 type persistedState struct {
-	Version           int                      `json:"version"`
-	SavedAtMs         int64                    `json:"saved_at_ms"`
-	NextSeq           int                      `json:"next_seq"`
-	Players           map[string]*PlayerRecord `json:"players"`
-	ByExternalKey     map[string]string        `json:"by_external_key"`
-	SettledRooms      map[string]int64         `json:"settled_rooms"`
-	ProcessedReceipts map[string]string        `json:"processed_receipts"`
+	Version           int                         `json:"version"`
+	SavedAtMs         int64                       `json:"saved_at_ms"`
+	NextSeq           int                         `json:"next_seq"`
+	Players           map[string]*PlayerRecord    `json:"players"`
+	ByExternalKey     map[string]string           `json:"by_external_key"`
+	SettledRooms      map[string]int64            `json:"settled_rooms"`
+	ProcessedReceipts map[string]string           `json:"processed_receipts"`
+	GiftOrders        map[string]*GiftOrderRecord `json:"gift_orders"`
 }
 
 // EnablePersistence loads existing state (if present) and enables crash-safe atomic writes on mutations.
@@ -72,6 +73,21 @@ func (s *Service) EnablePersistence(path string) error {
 			if rec.ClaimedVolumeTiers == nil {
 				rec.ClaimedVolumeTiers = make(map[string]map[int]bool)
 			}
+			if rec.ClaimedFreeTiers == nil {
+				rec.ClaimedFreeTiers = make(map[string]map[int]bool)
+			}
+			if rec.FreeTrialUsedSkus == nil {
+				rec.FreeTrialUsedSkus = make(map[string]bool)
+			}
+			if rec.SkuPurchaseCounts == nil {
+				rec.SkuPurchaseCounts = make(map[string]int)
+			}
+			if rec.OfferPurchaseCounts == nil {
+				rec.OfferPurchaseCounts = make(map[string]int)
+			}
+			if rec.AdClaimsThisWeek == nil {
+				rec.AdClaimsThisWeek = make(map[string]int)
+			}
 			if rec.Achievements == nil {
 				rec.Achievements = make(map[string]bool)
 			}
@@ -102,6 +118,9 @@ func (s *Service) EnablePersistence(path string) error {
 	if st.ProcessedReceipts != nil {
 		s.processedReceipts = st.ProcessedReceipts
 	}
+	if st.GiftOrders != nil {
+		s.giftOrders = st.GiftOrders
+	}
 	s.mu.Unlock()
 	return nil
 }
@@ -120,13 +139,14 @@ func (s *Service) persistLocked() error {
 		return nil
 	}
 	st := persistedState{
-		Version:           1,
+		Version:           2,
 		SavedAtMs:         time.Now().UnixMilli(),
 		NextSeq:           s.nextSeq,
 		Players:           s.players,
 		ByExternalKey:     s.byExternalKey,
 		SettledRooms:      s.settledRooms,
 		ProcessedReceipts: s.processedReceipts,
+		GiftOrders:        s.giftOrders,
 	}
 	raw, err := json.MarshalIndent(st, "", "  ")
 	if err != nil {

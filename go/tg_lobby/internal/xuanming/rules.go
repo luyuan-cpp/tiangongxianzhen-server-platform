@@ -237,8 +237,15 @@ func DefaultLoadoutPresets() []BuildLoadoutPreset {
 }
 
 func ValidateLoadout(p BuildLoadoutPreset) error {
-	if p.Slot < 1 || p.Slot > MaxLoadoutPresets {
-		return fmt.Errorf("preset slot must be 1..%d", MaxLoadoutPresets)
+	return ValidateLoadoutForCap(p, MaxLoadoutPresets)
+}
+
+func ValidateLoadoutForCap(p BuildLoadoutPreset, maxSlots int) error {
+	if maxSlots < MaxLoadoutPresets {
+		maxSlots = MaxLoadoutPresets
+	}
+	if p.Slot < 1 || p.Slot > maxSlots {
+		return fmt.Errorf("preset slot must be 1..%d", maxSlots)
 	}
 	if p.Skill1ID == "" || p.Skill2ID == "" || p.Skill1ID == p.Skill2ID {
 		return fmt.Errorf("loadout requires 2 distinct free commander skills")
