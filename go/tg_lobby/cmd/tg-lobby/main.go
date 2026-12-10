@@ -32,6 +32,9 @@ func main() {
 	if err != nil {
 		log.Fatalf("fairplay/lobby boot failed: %v", err)
 	}
+	if env == "production" {
+		svc.SetStrictReceiptMode(true)
+	}
 	if stateFile != "" {
 		if err := svc.EnablePersistence(stateFile); err != nil {
 			log.Fatalf("failed to load persistence state %s: %v", stateFile, err)

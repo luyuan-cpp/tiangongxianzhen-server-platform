@@ -13,14 +13,18 @@ import (
 
 // shortcut: single-file atomic JSON snapshot, move to PostgreSQL/SQLite before >10k concurrent accounts
 type persistedState struct {
-	Version           int                         `json:"version"`
-	SavedAtMs         int64                       `json:"saved_at_ms"`
-	NextSeq           int                         `json:"next_seq"`
-	Players           map[string]*PlayerRecord    `json:"players"`
-	ByExternalKey     map[string]string           `json:"by_external_key"`
-	SettledRooms      map[string]int64            `json:"settled_rooms"`
-	ProcessedReceipts map[string]string           `json:"processed_receipts"`
-	GiftOrders        map[string]*GiftOrderRecord `json:"gift_orders"`
+	Version           int                                    `json:"version"`
+	SavedAtMs         int64                                  `json:"saved_at_ms"`
+	NextSeq           int                                    `json:"next_seq"`
+	Players           map[string]*PlayerRecord               `json:"players"`
+	ByExternalKey     map[string]string                      `json:"by_external_key"`
+	SettledRooms      map[string]int64                       `json:"settled_rooms"`
+	ProcessedReceipts map[string]string                      `json:"processed_receipts"`
+	GiftOrders        map[string]*GiftOrderRecord            `json:"gift_orders"`
+	PaymentAudits     map[string]*PaymentAuditRecord         `json:"payment_audits"`
+	Puzzles           map[string]*TacticalPuzzleRecord       `json:"puzzles"`
+	PuzzleClears      map[string]map[string]*PuzzleClearRecord `json:"puzzle_clears"`
+	VowCards          map[string]*VowChallengeCardRecord     `json:"vow_cards"`
 }
 
 // EnablePersistence loads existing state (if present) and enables crash-safe atomic writes on mutations.
@@ -121,6 +125,19 @@ func (s *Service) EnablePersistence(path string) error {
 	if st.GiftOrders != nil {
 		s.giftOrders = st.GiftOrders
 	}
+	if st.PaymentAudits != nil {
+		s.paymentAudits = st.PaymentAudits
+	}
+	if st.Puzzles != nil {
+		s.puzzles = st.Puzzles
+	}
+	if st.PuzzleClears != nil {
+		s.puzzleClears = st.PuzzleClears
+	}
+	if st.VowCards != nil {
+		s.vowCards = st.VowCards
+	}
+	s.ensureOfficialPuzzlesLocked()
 	s.mu.Unlock()
 	return nil
 }
@@ -139,7 +156,7 @@ func (s *Service) persistLocked() error {
 		return nil
 	}
 	st := persistedState{
-		Version:           2,
+		Version:           3,
 		SavedAtMs:         time.Now().UnixMilli(),
 		NextSeq:           s.nextSeq,
 		Players:           s.players,
@@ -147,6 +164,10 @@ func (s *Service) persistLocked() error {
 		SettledRooms:      s.settledRooms,
 		ProcessedReceipts: s.processedReceipts,
 		GiftOrders:        s.giftOrders,
+		PaymentAudits:     s.paymentAudits,
+		Puzzles:           s.puzzles,
+		PuzzleClears:      s.puzzleClears,
+		VowCards:          s.vowCards,
 	}
 	raw, err := json.MarshalIndent(st, "", "  ")
 	if err != nil {

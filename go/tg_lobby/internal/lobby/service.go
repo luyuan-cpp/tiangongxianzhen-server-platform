@@ -57,6 +57,9 @@ type PlayerRecord struct {
 	GiftsSentThisWeek    int
 	AdWeekStartMs        int64
 	AdClaimsThisWeek     map[string]int
+	BestVowMask          int
+	BestVowCount         int
+	BestVowCopperSpent   int
 
 	// Xuanming-inspired zero-chore / zero-P2W progression & loadout state
 	RolloverPool         xuanming.RolloverPoolState
@@ -90,6 +93,7 @@ type PartyRoom struct {
 	Mode         string
 	MapID        string
 	MaxWaves     int
+	VowMask      int
 	Status       string // waiting | in_battle | finished
 	Affixes      []string
 	Members      []*PartyMember
@@ -101,6 +105,7 @@ type Service struct {
 	saveMu            sync.Mutex
 	stateFile         string
 	secret            string
+	strictReceipts    bool
 	battleBaseURL     string
 	battlePublicWS    string
 	publicCallback    string
@@ -118,6 +123,10 @@ type Service struct {
 	settledRooms      map[string]int64
 	processedReceipts map[string]string
 	giftOrders        map[string]*GiftOrderRecord
+	paymentAudits     map[string]*PaymentAuditRecord
+	puzzles           map[string]*TacticalPuzzleRecord
+	puzzleClears      map[string]map[string]*PuzzleClearRecord
+	vowCards          map[string]*VowChallengeCardRecord
 	partiesByCode     map[string]*PartyRoom
 	partiesByID       map[string]*PartyRoom
 	matchQueues       map[int][]*matchQueueUnit
@@ -152,7 +161,7 @@ func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*
 	for _, sb := range fairplay.DefaultSeriesBundles() {
 		seriesByID[sb.SeriesID] = sb
 	}
-	return &Service{
+	svc := &Service{
 		secret:            secret,
 		battleBaseURL:     strings.TrimRight(battleBaseURL, "/"),
 		battlePublicWS:    strings.TrimRight(battlePublicWS, "/"),
@@ -171,12 +180,18 @@ func NewService(secret, battleBaseURL, battlePublicWS, publicCallback string) (*
 		settledRooms:      make(map[string]int64),
 		processedReceipts: make(map[string]string),
 		giftOrders:        make(map[string]*GiftOrderRecord),
+		paymentAudits:     make(map[string]*PaymentAuditRecord),
+		puzzles:           make(map[string]*TacticalPuzzleRecord),
+		puzzleClears:      make(map[string]map[string]*PuzzleClearRecord),
+		vowCards:          make(map[string]*VowChallengeCardRecord),
 		partiesByCode:     make(map[string]*PartyRoom),
 		partiesByID:       make(map[string]*PartyRoom),
 		matchQueues:       make(map[int][]*matchQueueUnit),
 		playerMatch:       make(map[string]*matchTicketState),
 		nextSeq:           1000,
-	}, nil
+	}
+	svc.ensureOfficialPuzzlesLocked()
+	return svc, nil
 }
 
 func (s *Service) Handler() http.Handler {
@@ -203,6 +218,8 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("/api/v1/match/settle", s.handleMatchSettle)
 	s.registerXuanmingRoutes(mux)
 	s.registerRevenueRoutes(mux)
+	s.registerPaymentRoutes(mux)
+	s.registerPuzzleVowRoutes(mux)
 	return corsMiddleware(mux)
 }
 
@@ -223,6 +240,8 @@ func corsMiddleware(next http.Handler) http.Handler {
 func (s *Service) handleHealth(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	persisted := s.stateFile != ""
+	strictPay := s.strictReceipts
+	puzzleCount := len(s.puzzles)
 	s.mu.RUnlock()
 	writeJSON(w, http.StatusOK, struct {
 		OK                 bool   `json:"ok"`
@@ -230,16 +249,20 @@ func (s *Service) handleHealth(w http.ResponseWriter, r *http.Request) {
 		UpstreamIsolated   bool   `json:"upstream_isolated"`
 		FairPlayValidated  bool   `json:"fairplay_validated"`
 		PersistenceEnabled bool   `json:"persistence_enabled"`
+		StrictReceipts     bool   `json:"strict_receipts"`
 		CombatBonusMax     int    `json:"combat_bonus_max"`
 		PassVolumeCount    int    `json:"pass_volume_count"`
+		PuzzleCount        int    `json:"puzzle_count"`
 	}{
 		OK:                 true,
 		Service:            "tiangongxianzhen-tg-lobby",
 		UpstreamIsolated:   true,
 		FairPlayValidated:  true,
 		PersistenceEnabled: persisted,
+		StrictReceipts:     strictPay,
 		CombatBonusMax:     0,
 		PassVolumeCount:    len(s.passVolumes),
+		PuzzleCount:        puzzleCount,
 	})
 }
 
@@ -402,8 +425,12 @@ func (s *Service) handleCloudSaveGet(w http.ResponseWriter, r *http.Request) {
 
 func (s *Service) handleCloudSavePut(w http.ResponseWriter, r *http.Request) {
 	var req cloudSaveReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128<<10)).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if len(req.PayloadJSON) > 65536 || (req.PayloadJSON != "" && !json.Valid([]byte(req.PayloadJSON))) {
+		writeErr(w, http.StatusBadRequest, "payload_json must be valid JSON <= 64KiB")
 		return
 	}
 	s.mu.Lock()
@@ -477,7 +504,10 @@ func (s *Service) handleStoreCatalog(w http.ResponseWriter, r *http.Request) {
 type purchaseReq struct {
 	PlayerID       string `json:"player_id"`
 	SkuID          string `json:"sku_id"`
+	PaymentMethod  string `json:"payment_method"` // "" | "rmb" | "spirit_jade"
+	Channel        string `json:"channel"`
 	ReceiptID      string `json:"receipt_id"`
+	ReceiptSig     string `json:"receipt_sig"`
 	GiftToPlayerID string `json:"gift_to_player_id"`
 }
 
@@ -497,6 +527,9 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	payMethod := strings.ToLower(strings.TrimSpace(req.PaymentMethod))
+	useSpiritJade := payMethod == "spirit_jade"
+
 	nowMs := time.Now().UnixMilli()
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -505,13 +538,32 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "buyer not found")
 		return
 	}
-	if isNoLicenseMinigame(buyer.PlatformTier) {
+	if !useSpiritJade && isNoLicenseMinigame(buyer.PlatformTier) {
 		writeErr(w, http.StatusForbidden, "iap disabled for no-license minigame tier")
 		return
+	}
+	payChannel := req.Channel
+	if payChannel == "" {
+		payChannel = buyer.Channel
+	}
+	if useSpiritJade {
+		if item.SpiritJadePrice <= 0 {
+			writeErr(w, http.StatusBadRequest, "sku cannot be purchased with spirit_jade")
+			return
+		}
+	} else {
+		if err := s.verifyPaymentReceipt(payChannel, buyer.PlayerID, item.SkuID, item.PriceCents, req.ReceiptID, req.ReceiptSig); err != nil {
+			writeErr(w, http.StatusUnauthorized, err.Error())
+			return
+		}
 	}
 	recipient := buyer
 	isGift := req.GiftToPlayerID != "" && req.GiftToPlayerID != req.PlayerID
 	if isGift {
+		if useSpiritJade {
+			writeErr(w, http.StatusForbidden, "spirit_jade purchases cannot be gifted")
+			return
+		}
 		if !item.Giftable {
 			writeErr(w, http.StatusForbidden, "sku is not giftable; only pure cosmetics and permanent pass volumes can be gifted")
 			return
@@ -525,8 +577,12 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 	}
 
 	duplicate := false
-	if req.ReceiptID != "" {
-		if _, seen := s.processedReceipts[req.ReceiptID]; seen {
+	if req.ReceiptID != "" && !useSpiritJade {
+		if prevTarget, seen := s.processedReceipts[req.ReceiptID]; seen {
+			if prevTarget != item.SkuID && prevTarget != "sku:"+item.SkuID {
+				writeErr(w, http.StatusConflict, "receipt_id already claimed for a different item")
+				return
+			}
 			duplicate = true
 		}
 	}
@@ -534,6 +590,16 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 	giftID := ""
 	if !duplicate {
 		// Pre-commit guards (fail-closed before mutating any state or recording receipt)
+		if useSpiritJade {
+			if buyer.OwnedSkus[item.SkuID] && item.VaultSlotDelta == 0 {
+				writeErr(w, http.StatusConflict, "sku already owned")
+				return
+			}
+			if buyer.SpiritJade < item.SpiritJadePrice {
+				writeErr(w, http.StatusConflict, "insufficient spirit_jade")
+				return
+			}
+		}
 		if isGift {
 			if recipient.OwnedSkus[item.SkuID] {
 				writeErr(w, http.StatusConflict, "gift recipient already owns sku")
@@ -561,7 +627,9 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		if req.ReceiptID != "" {
+		if useSpiritJade {
+			buyer.SpiritJade -= item.SpiritJadePrice
+		} else if req.ReceiptID != "" {
 			s.processedReceipts[req.ReceiptID] = item.SkuID
 		}
 		s.grantSkuLocked(recipient, item, nowMs)
@@ -578,6 +646,21 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 				CreatedAtMs: nowMs,
 			}
 		}
+		if !useSpiritJade && req.ReceiptID != "" {
+			s.recordPaymentAuditLocked(PaymentAuditRecord{
+				ReceiptID:   req.ReceiptID,
+				Channel:     payChannel,
+				PlayerID:    buyer.PlayerID,
+				RecipientID: recipient.PlayerID,
+				TargetKind:  "sku",
+				TargetID:    item.SkuID,
+				GrantedSkus: []string{item.SkuID},
+				AmountCents: item.PriceCents,
+				GiftID:      giftID,
+				Status:      "settled",
+				CreatedAtMs: nowMs,
+			})
+		}
 		s.mustPersistLocked("store_purchase")
 	}
 	msg := fmt.Sprintf("已直购 %s（0 数值纯外观/内容，永不过期）", item.Name)
@@ -592,6 +675,7 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		SkuID                 string   `json:"sku_id"`
 		GiftID                string   `json:"gift_id"`
 		CombatBonus           int      `json:"combat_bonus"`
+		SpiritJade            int      `json:"spirit_jade"`
 		OwnsAdFreeCard        bool     `json:"owns_ad_free_card"`
 		LightCardActive       bool     `json:"light_card_active"`
 		LightCardRemainingSec int64    `json:"light_card_remaining_sec"`
@@ -608,6 +692,7 @@ func (s *Service) handleStorePurchase(w http.ResponseWriter, r *http.Request) {
 		SkuID:                 item.SkuID,
 		GiftID:                giftID,
 		CombatBonus:           0,
+		SpiritJade:            buyer.SpiritJade,
 		OwnsAdFreeCard:        recipient.OwnsAdFreeCard,
 		LightCardActive:       isLightCardActive(recipient, nowMs),
 		LightCardRemainingSec: lightCardRemainingSec(recipient, nowMs),
@@ -777,6 +862,10 @@ func (s *Service) handleVoluntaryRewardedAd(w http.ResponseWriter, r *http.Reque
 	rec, ok := s.players[req.PlayerID]
 	if !ok {
 		writeErr(w, http.StatusNotFound, "player not found")
+		return
+	}
+	if rec.PlatformTier == "pc_console" {
+		writeErr(w, http.StatusForbidden, "rewarded ads are disabled on pc_console buy-to-play tier")
 		return
 	}
 	syncAdWeekLocked(rec, nowMs)
@@ -1147,6 +1236,7 @@ type partyReq struct {
 	Mode     string   `json:"mode"`
 	MapID    string   `json:"map_id"`
 	MaxWaves int      `json:"max_waves"`
+	VowMask  int      `json:"vow_mask"`
 	Affixes  []string `json:"affixes"`
 	Ready    bool     `json:"ready"`
 }
@@ -1200,6 +1290,10 @@ func (s *Service) handlePartyCreate(w http.ResponseWriter, r *http.Request) {
 	if mapID == "" {
 		mapID = "default_spirit_valley"
 	}
+	if req.VowMask < 0 || req.VowMask > MaxValidVowMask {
+		writeErr(w, http.StatusBadRequest, fmt.Sprintf("vow_mask must be 0..%d", MaxValidVowMask))
+		return
+	}
 	room := &PartyRoom{
 		RoomID:       roomID,
 		RoomCode:     code,
@@ -1207,6 +1301,7 @@ func (s *Service) handlePartyCreate(w http.ResponseWriter, r *http.Request) {
 		Mode:         mode,
 		MapID:        mapID,
 		MaxWaves:     maxWaves,
+		VowMask:      req.VowMask,
 		Status:       "waiting",
 		Affixes:      append([]string(nil), req.Affixes...),
 		Members: []*PartyMember{{
@@ -1316,6 +1411,9 @@ func (s *Service) handlePartyAffix(w http.ResponseWriter, r *http.Request) {
 	if req.MapID != "" {
 		room.MapID = req.MapID
 	}
+	if req.VowMask >= 0 && req.VowMask <= MaxValidVowMask {
+		room.VowMask = req.VowMask
+	}
 	writeJSON(w, http.StatusOK, s.partyRespLocked(room, "", ""))
 }
 
@@ -1366,20 +1464,28 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 	room.MapID = mapID
 
 	type seed struct {
-		PlayerID    string `json:"player_id"`
-		Nickname    string `json:"nickname"`
-		SkinID      string `json:"skin_id"`
-		RoomThemeID string `json:"room_theme_id"`
-		Skill1ID    string `json:"skill_1_id"`
-		Skill2ID    string `json:"skill_2_id"`
-		SealID      string `json:"seal_id"`
-		CombatBonus int    `json:"combat_bonus"`
+		PlayerID        string `json:"player_id"`
+		Nickname        string `json:"nickname"`
+		SkinID          string `json:"skin_id"`
+		RoomThemeID     string `json:"room_theme_id"`
+		TurretVfxID     string `json:"turret_vfx_id"`
+		BlueprintSealID string `json:"blueprint_seal_id"`
+		IsFriendPass    bool   `json:"is_friend_pass"`
+		Skill1ID        string `json:"skill_1_id"`
+		Skill2ID        string `json:"skill_2_id"`
+		SealID          string `json:"seal_id"`
+		CombatBonus     int    `json:"combat_bonus"`
 	}
 	seeds := make([]seed, 0, len(room.Members))
 	for _, m := range room.Members {
 		ld := s.activeLoadoutLocked(m.PlayerID)
+		vfxID := ""
+		if pRec, exists := s.players[m.PlayerID]; exists && pRec.OwnedSkus["vfx_golden_ingot_array"] {
+			vfxID = "vfx_golden_ingot_array"
+		}
 		seeds = append(seeds, seed{
 			PlayerID: m.PlayerID, Nickname: m.Nickname, SkinID: m.SkinID, RoomThemeID: m.RoomThemeID,
+			TurretVfxID: vfxID, BlueprintSealID: m.CoreSigilID, IsFriendPass: len(sharedDlcs) > 0,
 			Skill1ID: ld.Skill1ID, Skill2ID: ld.Skill2ID, SealID: ld.SealID, CombatBonus: 0,
 		})
 	}
@@ -1395,6 +1501,7 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 		ExtraRerolls        int      `json:"extra_rerolls"`
 		WeeklyAffixID       int      `json:"weekly_affix_id"`
 		SeasonID            int      `json:"season_id"`
+		VowMask             int      `json:"vow_mask"`
 		Affixes             []string `json:"affixes"`
 		SharedThemeID       string   `json:"shared_theme_id"`
 		SharedMapSkinID     string   `json:"shared_map_skin_id"`
@@ -1409,6 +1516,7 @@ func (s *Service) handlePartyStart(w http.ResponseWriter, r *http.Request) {
 		ExtraRerolls:        extraRerolls,
 		WeeklyAffixID:       weeklyAffix.ID,
 		SeasonID:            activeSeason.ActiveSeasonID,
+		VowMask:             room.VowMask,
 		Affixes:             room.Affixes,
 		SharedThemeID:       sharedTheme,
 		SharedMapSkinID:     sharedMapSkin,
@@ -1583,24 +1691,32 @@ func (s *Service) issueTicketLocked(room *PartyRoom, playerID string, isReconnec
 		return "", errors.New("player is not in party")
 	}
 	sharedTheme, _ := computeSharedVisualThemeLocked(room)
+	vfxID := ""
+	if pRec, ok := s.players[member.PlayerID]; ok && pRec.OwnedSkus["vfx_golden_ingot_array"] {
+		vfxID = "vfx_golden_ingot_array"
+	}
 	payload, _ := json.Marshal(struct {
-		RoomID      string `json:"room_id"`
-		PlayerID    string `json:"player_id"`
-		Nickname    string `json:"nickname"`
-		SkinID      string `json:"skin_id"`
-		RoomThemeID string `json:"room_theme_id"`
-		CombatBonus int    `json:"combat_bonus"`
-		ExpiresUnix int64  `json:"expires_unix"`
-		IsReconnect bool   `json:"is_reconnect"`
+		RoomID          string `json:"room_id"`
+		PlayerID        string `json:"player_id"`
+		Nickname        string `json:"nickname"`
+		SkinID          string `json:"skin_id"`
+		RoomThemeID     string `json:"room_theme_id"`
+		TurretVfxID     string `json:"turret_vfx_id"`
+		BlueprintSealID string `json:"blueprint_seal_id"`
+		CombatBonus     int    `json:"combat_bonus"`
+		ExpiresUnix     int64  `json:"expires_unix"`
+		IsReconnect     bool   `json:"is_reconnect"`
 	}{
-		RoomID:      room.RoomID,
-		PlayerID:    member.PlayerID,
-		Nickname:    member.Nickname,
-		SkinID:      member.SkinID,
-		RoomThemeID: sharedTheme,
-		CombatBonus: 0,
-		ExpiresUnix: time.Now().Add(30 * time.Minute).Unix(),
-		IsReconnect: isReconnect,
+		RoomID:          room.RoomID,
+		PlayerID:        member.PlayerID,
+		Nickname:        member.Nickname,
+		SkinID:          member.SkinID,
+		RoomThemeID:     sharedTheme,
+		TurretVfxID:     vfxID,
+		BlueprintSealID: member.CoreSigilID,
+		CombatBonus:     0,
+		ExpiresUnix:     time.Now().Add(30 * time.Minute).Unix(),
+		IsReconnect:     isReconnect,
 	})
 	enc := base64.RawURLEncoding.EncodeToString(payload)
 	mac := hmac.New(sha256.New, []byte(s.secret))

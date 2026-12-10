@@ -364,7 +364,9 @@ func (s *Service) handleBuyOffer(w http.ResponseWriter, r *http.Request) {
 		OfferID            string `json:"offer_id"`
 		ChosenSkuID        string `json:"chosen_sku_id"`
 		ExpectedPriceCents int    `json:"expected_price_cents"`
+		Channel            string `json:"channel"`
 		ReceiptID          string `json:"receipt_id"`
+		ReceiptSig         string `json:"receipt_sig"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
@@ -400,9 +402,21 @@ func (s *Service) handleBuyOffer(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusForbidden, "iap disabled for no-license minigame tier")
 		return
 	}
+	payChannel := req.Channel
+	if payChannel == "" {
+		payChannel = rec.Channel
+	}
+	if err := s.verifyPaymentReceipt(payChannel, rec.PlayerID, offer.OfferID, offer.PriceCents, req.ReceiptID, req.ReceiptSig); err != nil {
+		writeErr(w, http.StatusUnauthorized, err.Error())
+		return
+	}
 
 	if req.ReceiptID != "" {
-		if _, seen := s.processedReceipts[req.ReceiptID]; seen {
+		if prevTarget, seen := s.processedReceipts[req.ReceiptID]; seen {
+			if prevTarget != "offer:"+offer.OfferID {
+				writeErr(w, http.StatusConflict, "receipt_id already claimed for a different item")
+				return
+			}
 			writeJSON(w, http.StatusOK, struct {
 				OK          bool     `json:"ok"`
 				Duplicate   bool     `json:"duplicate"`
@@ -462,6 +476,18 @@ func (s *Service) handleBuyOffer(w http.ResponseWriter, r *http.Request) {
 
 	if req.ReceiptID != "" {
 		s.processedReceipts[req.ReceiptID] = "offer:" + offer.OfferID
+		s.recordPaymentAuditLocked(PaymentAuditRecord{
+			ReceiptID:   req.ReceiptID,
+			Channel:     payChannel,
+			PlayerID:    rec.PlayerID,
+			RecipientID: rec.PlayerID,
+			TargetKind:  "offer",
+			TargetID:    offer.OfferID,
+			GrantedSkus: toGrant,
+			AmountCents: offer.PriceCents,
+			Status:      "settled",
+			CreatedAtMs: nowMs,
+		})
 	}
 	for _, skuID := range toGrant {
 		if item, ok := s.catalogByID[skuID]; ok {

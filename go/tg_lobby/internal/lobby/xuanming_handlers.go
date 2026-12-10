@@ -463,20 +463,27 @@ func (s *Service) handleMatchEnqueue(w http.ResponseWriter, r *http.Request) {
 	season := xuanming.ResolveActiveSeason(nowMs)
 
 	type seed struct {
-		PlayerID    string `json:"player_id"`
-		Nickname    string `json:"nickname"`
-		SkinID      string `json:"skin_id"`
-		RoomThemeID string `json:"room_theme_id"`
-		Skill1ID    string `json:"skill_1_id"`
-		Skill2ID    string `json:"skill_2_id"`
-		SealID      string `json:"seal_id"`
-		CombatBonus int    `json:"combat_bonus"`
+		PlayerID        string `json:"player_id"`
+		Nickname        string `json:"nickname"`
+		SkinID          string `json:"skin_id"`
+		RoomThemeID     string `json:"room_theme_id"`
+		TurretVfxID     string `json:"turret_vfx_id"`
+		BlueprintSealID string `json:"blueprint_seal_id"`
+		Skill1ID        string `json:"skill_1_id"`
+		Skill2ID        string `json:"skill_2_id"`
+		SealID          string `json:"seal_id"`
+		CombatBonus     int    `json:"combat_bonus"`
 	}
 	seeds := make([]seed, 0, len(members))
 	for _, m := range members {
 		ld := s.activeLoadoutLocked(m.PlayerID)
+		vfxID := ""
+		if pRec, ok := s.players[m.PlayerID]; ok && pRec.OwnedSkus["vfx_golden_ingot_array"] {
+			vfxID = "vfx_golden_ingot_array"
+		}
 		seeds = append(seeds, seed{
 			PlayerID: m.PlayerID, Nickname: m.Nickname, SkinID: m.SkinID, RoomThemeID: m.RoomThemeID,
+			TurretVfxID: vfxID, BlueprintSealID: m.CoreSigilID,
 			Skill1ID: ld.Skill1ID, Skill2ID: ld.Skill2ID, SealID: ld.SealID, CombatBonus: 0,
 		})
 	}
@@ -703,6 +710,9 @@ func (s *Service) handleBuySeriesBundle(w http.ResponseWriter, r *http.Request) 
 		PlayerID           string `json:"player_id"`
 		SeriesID           string `json:"series_id"`
 		ExpectedPriceCents int    `json:"expected_price_cents"`
+		Channel            string `json:"channel"`
+		ReceiptID          string `json:"receipt_id"`
+		ReceiptSig         string `json:"receipt_sig"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
@@ -732,6 +742,48 @@ func (s *Service) handleBuySeriesBundle(w http.ResponseWriter, r *http.Request) 
 	if req.ExpectedPriceCents > 0 && req.ExpectedPriceCents != quote.DiscountPriceCents {
 		writeErr(w, http.StatusConflict, "series bundle quote changed; refresh required")
 		return
+	}
+	payChannel := req.Channel
+	if payChannel == "" {
+		payChannel = rec.Channel
+	}
+	if err := s.verifyPaymentReceipt(payChannel, rec.PlayerID, quote.SeriesID, quote.DiscountPriceCents, req.ReceiptID, req.ReceiptSig); err != nil {
+		writeErr(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+	if req.ReceiptID != "" {
+		if prevTarget, seen := s.processedReceipts[req.ReceiptID]; seen {
+			if prevTarget != "series:"+quote.SeriesID {
+				writeErr(w, http.StatusConflict, "receipt_id already claimed for a different item")
+				return
+			}
+			writeJSON(w, http.StatusOK, struct {
+				OK          bool     `json:"ok"`
+				Duplicate   bool     `json:"duplicate"`
+				SeriesID    string   `json:"series_id"`
+				GrantedSkus []string `json:"granted_skus"`
+				PaidCents   int      `json:"paid_cents"`
+				CombatBonus int      `json:"combat_bonus"`
+				OwnedSkus   []string `json:"owned_skus"`
+			}{
+				OK: true, Duplicate: true, SeriesID: quote.SeriesID, GrantedSkus: []string{},
+				PaidCents: quote.DiscountPriceCents, CombatBonus: 0, OwnedSkus: sortedKeys(rec.OwnedSkus),
+			})
+			return
+		}
+		s.processedReceipts[req.ReceiptID] = "series:" + quote.SeriesID
+		s.recordPaymentAuditLocked(PaymentAuditRecord{
+			ReceiptID:   req.ReceiptID,
+			Channel:     payChannel,
+			PlayerID:    rec.PlayerID,
+			RecipientID: rec.PlayerID,
+			TargetKind:  "series",
+			TargetID:    quote.SeriesID,
+			GrantedSkus: quote.MissingSkus,
+			AmountCents: quote.DiscountPriceCents,
+			Status:      "settled",
+			CreatedAtMs: nowMs,
+		})
 	}
 	for _, skuID := range quote.MissingSkus {
 		if item, exists := s.catalogByID[skuID]; exists {
